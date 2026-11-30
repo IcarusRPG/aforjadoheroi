@@ -101,15 +101,72 @@ export function montarRegistro(meta: Omit<MetaSave, 'versaoSave'>, jogo: DadosJo
   return { formato: FORMATO_SAVE, versaoSave: VERSAO_SAVE, meta: { ...meta, versaoSave: VERSAO_SAVE }, jogo };
 }
 
+/* ------------------------------ armazém (Fase 4C) ------------------------------ */
+
+/**
+ * Onde os 3 slots ficam. As telas não sabem qual é: falam com lerSlot/gravarSlot/apagarSlot.
+ * - local: as chaves antigas `fdg.save.<slot>` (antes das contas; hoje só para a migração e o
+ *   jogo sem servidor de contas);
+ * - conta: a cópia local da conta (`fdg.save.<user>.<slot>`) que sincroniza com a nuvem;
+ * - convidado: não grava nada.
+ */
+export interface SaveStore {
+  readonly tipo: 'local' | 'conta' | 'convidado';
+  ler(slot: IdSlot): string | null;
+  /** Grava o JSON do registro; false se não deu. */
+  gravar(slot: IdSlot, json: string): boolean;
+  apagar(slot: IdSlot): void;
+}
+
+/** As chaves antigas, de antes das contas (gravação segura: temporária → confere → troca). */
+export const armazemLocal: SaveStore = {
+  tipo: 'local',
+  ler(slot) {
+    try { return localStorage.getItem(chaveSlot(slot)); } catch { return null; }
+  },
+  gravar(slot, json) {
+    try {
+      localStorage.setItem(CHAVE_TMP, json);
+      const volta = localStorage.getItem(CHAVE_TMP);
+      if (volta !== json || !validarRegistro(JSON.parse(volta))) throw new Error('save conferido diferente do gravado');
+      localStorage.setItem(chaveSlot(slot), json);
+      localStorage.removeItem(CHAVE_TMP);
+      return true;
+    } catch (erro) {
+      try { localStorage.removeItem(CHAVE_TMP); } catch { /* sem armazenamento */ }
+      console.warn(`Não foi possível gravar o save ${slot}.`, erro);
+      return false;
+    }
+  },
+  apagar(slot) {
+    try { localStorage.removeItem(chaveSlot(slot)); } catch { /* sem armazenamento */ }
+  },
+};
+
+/** O convidado não gera save nenhum (nem manual, nem automático, nem local). */
+export const armazemConvidado: SaveStore = {
+  tipo: 'convidado',
+  ler: () => null,
+  gravar: () => false,
+  apagar: () => {},
+};
+
+let armazem: SaveStore = armazemLocal;
+export const armazemAtual = (): SaveStore => armazem;
+export function usarArmazem(a: SaveStore): void { armazem = a; }
+
+/** Os saves antigos deste aparelho (de antes das contas), para a oferta de "Levar para a sua conta". */
+export function savesAntigos(): Partial<Record<IdSlot, string>> {
+  const r: Partial<Record<IdSlot, string>> = {};
+  for (const s of SLOTS) { const v = armazemLocal.ler(s); if (v !== null) r[s] = v; }
+  return r;
+}
+export function apagarSavesAntigos(): void { for (const s of SLOTS) armazemLocal.apagar(s); }
+
 /* ------------------------------ slots ------------------------------ */
 
 export function lerSlot(slot: IdSlot): InfoSlot {
-  let bruto: string | null = null;
-  try {
-    bruto = localStorage.getItem(chaveSlot(slot));
-  } catch {
-    return { slot, estado: 'vazio' };
-  }
+  const bruto = armazem.ler(slot);
   if (bruto === null) return { slot, estado: 'vazio' };
   try {
     const r: unknown = JSON.parse(bruto);
@@ -133,25 +190,15 @@ export function maisRecente(): Extract<InfoSlot, { estado: 'ok' }> | null {
 
 export const temAlgumSave = (): boolean => listarSlots().some((s) => s.estado !== 'vazio');
 
-/** Gravação segura: temporária → confere → troca. Devolve false (e não mexe no slot) se falhar. */
+/** Grava no armazém atual. Devolve false (e não mexe no slot) se falhar. */
 export function gravarSlot(slot: IdSlot, registro: RegistroSave): boolean {
-  try {
-    const json = JSON.stringify(registro);
-    localStorage.setItem(CHAVE_TMP, json);
-    const volta = localStorage.getItem(CHAVE_TMP);
-    if (volta !== json || !validarRegistro(JSON.parse(volta))) throw new Error('save conferido diferente do gravado');
-    localStorage.setItem(chaveSlot(slot), json);
-    localStorage.removeItem(CHAVE_TMP);
-    return true;
-  } catch (erro) {
-    try { localStorage.removeItem(CHAVE_TMP); } catch { /* sem armazenamento */ }
-    console.warn(`Não foi possível gravar o save ${slot}.`, erro);
-    return false;
-  }
+  let json: string;
+  try { json = JSON.stringify(registro); } catch { return false; }
+  return armazem.gravar(slot, json);
 }
 
 export function apagarSlot(slot: IdSlot): void {
-  try { localStorage.removeItem(chaveSlot(slot)); } catch { /* sem armazenamento */ }
+  armazem.apagar(slot);
 }
 
 /** Pede ao navegador para não limpar os saves por falta de espaço (uma vez por sessão). */
