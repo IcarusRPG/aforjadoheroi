@@ -1,8 +1,9 @@
 import type { Genero } from './assets';
 import {
-  VERSAO_SAVE, agora, gravarSlot, lerSlot, maisRecente, montarRegistro, pedirPersistencia,
+  VERSAO_SAVE, agora, armazemLocal, gravarSlot, lerSlot, maisRecente, montarRegistro, pedirPersistencia,
   type DadosJogo, type IdSlot, type MetaSave, type RegistroSave,
 } from './saves';
+import { levarAntigosNosTestes } from '../nuvem/conta';
 
 /**
  * Estado do jogo em memória. As opções ficam em `fdg.opcoes`; o resto (herói, sonho, campanha e tempo
@@ -305,10 +306,10 @@ function migrarSaveAntigo(): void {
       if (dados.config && localStorage.getItem(CHAVE_OPCOES) === null) gravarOpcoes({ ...configPadrao(), ...dados.config });
     } catch { /* sem armazenamento */ }
     const jogo = lerJogo(dados);
-    if (jogo.personagem && lerSlot('auto').estado === 'vazio') {
+    if (jogo.personagem && armazemLocal.ler('auto') === null) {
       const reg = montarRegistro(metaDe(jogo, 'auto'), copia(jogo) as unknown as DadosJogo);
       if (dados.personagem?.criadoEm) reg.meta.salvoEm = new Date(Math.max(Date.parse(dados.personagem.criadoEm) || 0, 0)).toISOString();
-      if (!gravarSlot('auto', reg)) return;
+      if (!armazemLocal.gravar('auto', JSON.stringify(reg))) return;
     }
     localStorage.removeItem(CHAVE_ANTIGA);
   } catch (erro) {
@@ -325,12 +326,30 @@ estado.config = lerOpcoes();
  */
 export function iniciarEstado(): void {
   migrarSaveAntigo();
+  levarAntigosNosTestes();
   estado.config = lerOpcoes();
   const recente = maisRecente();
   if (recente) Object.assign(estado, jogoDoRegistro(recente.registro));
 }
 
 export const getEstado = (): Readonly<EstadoJogo> => estado;
+
+/**
+ * Fase 4C: o armazém de saves mudou (entrou numa conta, virou convidado, saiu). Fora de um jogo em
+ * andamento, o jogo em memória passa a ser o save mais recente do armazém novo (ou nenhum).
+ */
+export function recarregarDoArmazem(): void {
+  const config = estado.config;
+  Object.assign(estado, padrao(), { config });
+  const recente = maisRecente();
+  if (recente) Object.assign(estado, jogoDoRegistro(recente.registro));
+}
+
+/** Grava o jogo em andamento no automático agora (convidado que acabou de criar conta). */
+export function salvarAgora(): boolean {
+  if (!estado.personagem) return false;
+  return gravarSlot('auto', montarRegistro(metaDe(estado, 'auto'), copia(retratoAtual(false)) as unknown as DadosJogo));
+}
 
 /** Autosave: grava o jogo atual no slot automático (sempre por cima). Sem herói, não há o que salvar. */
 function salvar(): void {

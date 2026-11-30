@@ -21,6 +21,7 @@ import './styles/fase5c.css';
 import './styles/fase6.css';
 import './styles/fase6-forja.css';
 import './styles/paisagem.css';
+import './styles/conta.css';
 
 import { instalarProtecoes } from './core/carregar';
 import { definirConstrutorLocal, iniciarEstado, marcarAnimacoes } from './core/estado';
@@ -42,6 +43,9 @@ import { telaMapa } from './screens/mapa';
 import { telaIntroFullmun } from './screens/introFullmun';
 import { telaLateral } from './screens/lateral';
 import { telaSalao } from './screens/salao';
+import { rotaDeConta, telaContaLink, telaEntrada, telaPrivacidade } from './screens/entrada';
+import { verificarSessaoAoAbrir } from './screens/conta';
+import { iniciarConta } from './nuvem/conta';
 
 // Antes de tudo: pedaço que não veio depois de um deploy, erros não tratados e service workers antigos.
 instalarProtecoes();
@@ -63,12 +67,22 @@ registrarTela('mapa', telaMapa);
 registrarTela('introFullmun', telaIntroFullmun);
 registrarTela('lateral', telaLateral);
 registrarTela('salao', telaSalao);
+registrarTela('entrada', telaEntrada);
+registrarTela('privacidade', telaPrivacidade);
+registrarTela('contaLink', telaContaLink);
 
 // Saves: o nome do lugar no card vem dos capítulos e mapas; depois migra o save antigo e abre o mais recente.
 definirConstrutorLocal(localDoJogo);
+// Fase 4C: a conta escolhe onde ficam os saves (nuvem, convidado) antes de abrir o save mais recente.
+iniciarConta();
 iniciarEstado();
 
-void irPara('loading', undefined, { som: false, duracao: 0 });
+// A página de privacidade e os links do e-mail abrem direto, sem o carregamento do jogo.
+const rota = rotaDeConta();
+if (rota?.nome === 'privacidade') void irPara('privacidade', undefined, { som: false, duracao: 0 });
+else if (rota?.nome === 'contaLink') void irPara('contaLink', { tipo: rota.tipo, token: rota.token }, { som: false, duracao: 0 });
+else void irPara('loading', undefined, { som: false, duracao: 0 });
+void verificarSessaoAoAbrir();
 
 // Só no `npm run dev`: acesso ao áudio pelo console para testes.
 if (import.meta.env.DEV) {

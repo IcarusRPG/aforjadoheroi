@@ -1,16 +1,17 @@
 import { ASSETS, src } from '../core/assets';
 import { audio } from '../core/audio';
 import { classePorId, nomeDaClasse } from '../core/classes';
-import { emCena, salvarManual } from '../core/estado';
+import { carregarSlot, emCena, salvarManual } from '../core/estado';
 import { racaPorId } from '../core/regras';
 import {
-  SLOTS, agora, apagarSlot, aplicarCopia, formatarData, formatarTempo, lerCopia, lerSlot, listarSlots, montarCopia,
+  SLOTS, agora, apagarSlot, armazemAtual, aplicarCopia, formatarData, formatarTempo, lerCopia, lerSlot, listarSlots, montarCopia,
   nomeArquivoCopia, tempoRelativo, type IdSlot, type InfoSlot, type MetaSave, type RegistroSave,
 } from '../core/saves';
 import { fmt, textos } from '../core/textos';
 import { nomeAto, tituloAto } from '../narrativa/capitulo';
 import { avisar } from '../core/toasts';
 import { botao, confirmar, h } from '../core/ui';
+import { iconeNuvem, oferecerContaAoSalvar } from './conta';
 
 /**
  * Telas de Salvar (menu de pausa) e Carregar (menu inicial), com os 3 cards: o automático em cima,
@@ -64,7 +65,7 @@ function selo(slot: IdSlot): HTMLElement {
 }
 
 /** Card de um slot (ocupado, vazio ou danificado), com os botões passados. */
-export function cardSave(info: InfoSlot, acoes: Node[] = [], aviso?: string): HTMLElement {
+export function cardSave(info: InfoSlot, acoes: Node[] = [], aviso?: string, nuvem = true): HTMLElement {
   const tipo = info.slot === 'auto' ? 'auto' : 'manual';
   const card = h('article', { class: `save-card ${tipo} ${info.estado}`, 'data-slot': info.slot, 'aria-label': T().nomeSlot[info.slot] });
   if (info.estado === 'vazio') {
@@ -91,6 +92,9 @@ export function cardSave(info: InfoSlot, acoes: Node[] = [], aviso?: string): HT
       ),
     );
   }
+  // Fase 4C: com conta, o ícone de nuvem (sincronizado, enviando ou pendente).
+  const icone = nuvem ? iconeNuvem(info.slot) : null;
+  if (icone) card.append(icone);
   if (acoes.length) card.append(h('div', { class: 'save-acoes' }, ...acoes));
   return card;
 }
@@ -125,6 +129,8 @@ function abrirPainel(titulo: string, classe: string): { corpo: HTMLElement; roda
 
 /** Tela Salvar (menu de pausa). No meio de uma cena, o save volta ao começo dela. */
 export function abrirSalvar(): void {
+  // Fase 4C: convidado não salva; o botão oferece criar conta (e salvar o jogo atual).
+  if (armazemAtual().tipo === 'convidado') { oferecerContaAoSalvar(); return; }
   audio.sfx('ui-click');
   const { corpo } = abrirPainel(T().tituloSalvar, 'saves-salvar');
   const aviso = emCena() ? T().inicioCena : undefined;
@@ -183,6 +189,13 @@ export function abrirCarregar(aoCarregar: (slot: IdSlot) => void): void {
   montar();
 }
 
+/** O "Ver" do aviso de um save manual novo vindo de outro aparelho: a tela Carregar. */
+export function abrirCarregarDaConta(): void {
+  abrirCarregar((slot) => {
+    if (carregarSlot(slot)) void import('./menu').then((m) => m.retomarJogo());
+  });
+}
+
 /* ------------------------------ cópia de segurança ------------------------------ */
 
 function baixar(nome: string, conteudo: string) {
@@ -213,7 +226,7 @@ export function abrirCopia(aoMudar: () => void): void {
     const lista = h('div', { class: 'saves-lista saves-previa' },
       ...SLOTS.map((s) => {
         const r: RegistroSave | null = copia.slots[s];
-        return cardSave(r ? { slot: s, estado: 'ok', meta: r.meta, registro: r } : { slot: s, estado: 'vazio' });
+        return cardSave(r ? { slot: s, estado: 'ok', meta: r.meta, registro: r } : { slot: s, estado: 'vazio' }, [], undefined, false);
       }));
     const sim = await confirmar({ texto: h('div', {}, h('p', {}, T().importarPergunta), lista), ok: T().substituir, cancelar: T().cancelar, classe: 'confirmar-importar' });
     if (!sim) return;

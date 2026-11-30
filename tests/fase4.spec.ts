@@ -677,7 +677,7 @@ test('save antigo da Fase 3 (parado em "Capítulo 02 · Em breve") migra para o 
   expect(s.relacoes).toMatchObject({ artho: 2, nyme: 2, aylin: 1, kobanu: 0 });
   expect(s.capitulo).toBe(1);
   expect(s.parte).toBe('templo');
-  const salvo = await page.evaluate(() => ((a) => ({ ...(a?.jogo ?? {}), versaoSave: a?.versaoSave, config: JSON.parse(localStorage.getItem('fdg.opcoes') ?? '{}') }))(JSON.parse(localStorage.getItem('fdg.save.auto') ?? 'null')));
+  const salvo = await page.evaluate(() => ((a) => ({ ...(a?.jogo ?? {}), versaoSave: a?.versaoSave, config: JSON.parse(localStorage.getItem('fdg.opcoes') ?? '{}') }))(JSON.parse(localStorage.getItem('fdg.save.teste1.auto') ?? 'null')));
   expect(salvo.versaoSave).toBe(7);
 });
 

@@ -49,10 +49,58 @@ Em **Collections → saves**, confira:
 
 ## Por que cada regra
 
-- **`@request.auth.verified = true`:** só contas ativadas (pelo código do e-mail ou pelo Google)
+- **`@request.auth.verified = true`:** só contas ativadas (pelo link do e-mail ou pelo Google)
   guardam saves.
 - **`@request.body.user = @request.auth.id` no Create:** ninguém cria save em nome de outra conta.
 - **`@request.body.user:isset = false || …` no Update:** ninguém "passa" o save para outra conta.
 - **Índice único `(user, slot)`:** cada conta tem no máximo 3 saves, um por slot. O jogo atualiza o
   slot existente em vez de criar outro.
 - **Cascade delete:** quando a conta é excluída, os saves vão junto.
+
+## Contas (Fase 4C): o que ajustar no painel
+
+### Ativação pelo link, não pelo código
+
+O cadastro ativa a conta pelo **link de verificação** do e-mail, e não pelo código (OTP).
+
+No PocketBase, um `authWithOTP` que ativa uma conta ainda não verificada **troca a senha por uma
+aleatória**, para proteger contra quem cadastra o e-mail de outra pessoa antes dela. A pessoa criaria
+a senha, ativaria a conta e depois não conseguiria entrar com ela.
+
+O jogo usa `requestVerification` e `confirmVerification`, que não mexem na senha.
+
+### Modelos de e-mail
+
+Em **Settings → Mail settings**, troque o link do botão destes modelos (o texto já está em português):
+
+| Modelo | Link do botão |
+|---|---|
+| **Verification** (ativação) | `{APP_URL}/#/confirmar-email/{TOKEN}` |
+| **Password reset** | `{APP_URL}/#/redefinir-senha/{TOKEN}` |
+
+Em **Settings → Application**, o **Application URL** é `https://game.icarusrpg.com.br/aforjadoheroi`.
+
+**Sugestão de texto para a verificação:**
+> Olá! Toque no botão para ativar sua conta de A Forja do Herói. Se não foi você, ignore este e-mail.
+
+### OTP pode ser desligado
+
+O jogo não usa o OTP. Desligar em **Collections → users → Options → OTP** diminui o que fica exposto,
+mas não é obrigatório.
+
+### Google
+
+O OAuth2 do Google precisa ter como **Authorized redirect URI** (no Google Cloud) o endereço
+`https://api.icarusrpg.com.br/api/oauth2-redirect`.
+
+O jogo abre a janela do Google no próprio toque, então o Safari do iPhone não bloqueia.
+
+### Regras da coleção `users` para revisar
+
+- **`birthDate` é opcional no servidor.** A idade mínima (12 anos) só é conferida no jogo, e quem criar
+  a conta direto pela API passa sem ela.
+  - Para garantir no servidor, é preciso um hook (`pb_hooks`) que recuse `birthDate` vazia ou de menor
+    no `create`.
+  - Isso não vale para o Google: o cadastro dele é completado depois.
+- **Update da própria conta:** confira se o campo `verified` não pode ser mudado pelo próprio usuário.
+  No PocketBase ele já é protegido, mas vale olhar se nenhuma regra extra o liberou.

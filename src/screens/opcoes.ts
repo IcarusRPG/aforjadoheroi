@@ -7,6 +7,7 @@ import { abrirModal, botao, h } from '../core/ui';
 import { abrirCreditos } from './creditos';
 import { VERSAO_JOGO } from '../core/erros';
 import { definirTutorial, tutorialLigado, zerarDicas } from '../core/tutorial';
+import { T as TC, abrirPainelConta } from './conta';
 
 function controleVolume(rotulo: string, chave: 'musica' | 'efeitos', aoMudar?: () => void): HTMLElement {
   const id = `vol-${chave}`;
@@ -80,6 +81,8 @@ export function abrirOpcoes(): void {
     dicaIphone('opcao-dica-iphone'),
     h('div', { class: 'opcao opcao-linha' }, h('label', { for: 'opcao-dicas' }, t.dicas), dicas),
     h('div', { class: 'opcao' }, rever, aviso),
+    // Fase 4C: Opções → Conta.
+    h('div', { class: 'opcao' }, botao(TC.painel.titulo, () => { fechar(); abrirPainelConta(); }, { classe: 'btn-discreto opcao-conta' })),
     // Créditos: fecha as Opções e abre por cima; ao fechar os créditos, as Opções voltam.
     h('div', { class: 'opcao' }, botao(textos.menu.creditos, () => { fechar(); abrirCreditos(() => abrirOpcoes()); }, { classe: 'btn-discreto opcao-creditos' })),
     h('p', { class: 'opcoes-versao' }, t.versao.replace('{v}', VERSAO_JOGO)),

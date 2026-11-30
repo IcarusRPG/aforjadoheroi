@@ -7,7 +7,7 @@ export async function devagar(page: Page): Promise<void> {
 }
 
 /** Do carregamento até o menu: toca em "começar" e pula a abertura assim que der. */
-export async function irAteMenu(page: Page, caminho = './'): Promise<void> {
+export async function irAteMenu(page: Page, caminho = './?test=1'): Promise<void> {
   await page.goto(caminho);
   const comecar = page.locator('.loading-comecar');
   await expect(comecar).toBeVisible({ timeout: 90_000 });

@@ -68,11 +68,18 @@ test('motor lateral: câmera só na horizontal, faixa de chão, pulo (botão e E
     expect(dFrente / dCam).toBeLessThan(1.35);
   }
   // Faixa de chão: para cima até o fundo (escala 0,9) e para baixo até a frente (1,0).
-  await page.keyboard.down('ArrowUp'); await page.waitForTimeout(1500); await page.keyboard.up('ArrowUp');
+  // Segura a seta até o herói parar no limite (máquina lenta leva mais que 1,5 s).
+  await page.keyboard.down('ArrowUp');
+  await expect.poll(async () => (await lat(page)).y, { timeout: 6000, intervals: [100] }).toBe(585);
+  await page.waitForTimeout(300);
+  await page.keyboard.up('ArrowUp');
   const cima = await lat(page);
   expect(cima.y).toBe(585);
   expect(cima.escala).toBeCloseTo(0.9, 2);
-  await page.keyboard.down('ArrowDown'); await page.waitForTimeout(1800); await page.keyboard.up('ArrowDown');
+  await page.keyboard.down('ArrowDown');
+  await expect.poll(async () => (await lat(page)).y, { timeout: 6000, intervals: [100] }).toBe(790);
+  await page.waitForTimeout(300);
+  await page.keyboard.up('ArrowDown');
   const baixo = await lat(page);
   expect(baixo.y).toBe(790);
   expect(baixo.escala).toBeCloseTo(1, 2);

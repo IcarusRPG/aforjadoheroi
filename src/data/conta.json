@@ -1,0 +1,180 @@
+{
+  "_sobre": "Fase 4C: textos das contas, do convidado, da sincronização e da privacidade.",
+  "entrada": {
+    "titulo": "Como você quer jogar?",
+    "texto": "Crie uma conta para salvar sua jornada e continuar de qualquer aparelho.",
+    "criar": "Criar conta",
+    "entrar": "Entrar",
+    "google": "Continuar com Google",
+    "convidado": "Jogar como convidado",
+    "semServidor": "As contas estão indisponíveis nesta versão do jogo.",
+    "privacidade": "Política de privacidade"
+  },
+  "ola": "Olá, {nome}",
+  "seloConvidado": "Convidado",
+  "campos": {
+    "nome": "Nome",
+    "nomeAjuda": "O nome da sua conta (não do herói).",
+    "email": "E-mail",
+    "nascimento": "Data de nascimento",
+    "idade": "{n} anos",
+    "idade1": "1 ano",
+    "senha": "Senha",
+    "senhaNova": "Nova senha",
+    "senhaAtual": "Senha atual",
+    "confirmar": "Confirmar senha",
+    "mostrar": "Mostrar",
+    "ocultar": "Ocultar",
+    "aceitePre": "Li e aceito a ",
+    "aceiteLink": "Política de privacidade",
+    "aceitePos": "."
+  },
+  "validacao": {
+    "nome": "Informe seu nome.",
+    "nomeTamanho": "O nome precisa ter de 2 a 40 caracteres.",
+    "email": "E-mail inválido.",
+    "senha": "A senha precisa ter pelo menos 8 caracteres.",
+    "confirmar": "As senhas não são iguais.",
+    "nascimento": "Informe sua data de nascimento.",
+    "nascimentoInvalida": "Data de nascimento inválida.",
+    "aceite": "Para criar a conta, aceite a Política de privacidade.",
+    "menor": "Para criar uma conta, peça ajuda a um responsável. Você pode jogar agora como convidado."
+  },
+  "erros": {
+    "sem-conexao": "Sem conexão. Tente de novo em instantes.",
+    "muitas-tentativas": "Muitas tentativas. Espere um pouco e tente de novo.",
+    "email-em-uso": "Já existe uma conta com este e-mail.",
+    "credenciais": "E-mail ou senha incorretos.",
+    "senhaAtual": "A senha atual está incorreta.",
+    "token-invalido": "Este link expirou. Peça um novo.",
+    "popup-bloqueado": "Seu navegador bloqueou a janela do Google. Permita popups ou crie uma conta com e-mail.",
+    "cancelado": "O login com o Google foi cancelado.",
+    "desconhecido": "Algo deu errado. Tente de novo em instantes."
+  },
+  "criar": {
+    "titulo": "Criar conta",
+    "enviar": "Criar conta",
+    "jaTenho": "Já tenho conta"
+  },
+  "ativacao": {
+    "titulo": "Ative sua conta",
+    "texto": "Enviamos um link de ativação para {email}. Abra o e-mail e toque no link. Não chegou? Veja o spam.",
+    "naoAtivada": "Sua conta ainda não foi ativada. Toque no link que enviamos para {email} ou peça um novo.",
+    "jaAtivei": "Já ativei",
+    "ainda": "Sua conta ainda não foi ativada. Toque no link do e-mail e volte aqui.",
+    "reenviar": "Reenviar e-mail de ativação",
+    "reenviarEm": "Reenviar em {s} s",
+    "reenviado": "Enviamos um novo link de ativação. Veja também o spam.",
+    "trocar": "Trocar e-mail",
+    "criada": "Conta criada! Boas-vindas, {nome}!"
+  },
+  "confirmarEmail": {
+    "titulo": "Ativação da conta",
+    "ativando": "Ativando sua conta…",
+    "ok": "Conta ativada! Agora entre com seu e-mail e senha.",
+    "entrar": "Entrar",
+    "expirou": "Este link expirou ou já foi usado.",
+    "reenviar": "Reenviar e-mail de ativação",
+    "reenviado": "Enviamos um novo link de ativação para {email}. Veja também o spam.",
+    "irJogo": "Ir para o jogo"
+  },
+  "entrar": {
+    "titulo": "Entrar",
+    "enviar": "Entrar",
+    "esqueci": "Esqueci minha senha",
+    "criar": "Criar conta"
+  },
+  "esqueci": {
+    "titulo": "Esqueci minha senha",
+    "texto": "Informe o e-mail da sua conta. Vamos mandar um link para criar uma nova senha.",
+    "enviar": "Enviar link",
+    "enviado": "Se existir uma conta com este e-mail, enviamos um link para criar uma nova senha."
+  },
+  "redefinir": {
+    "titulo": "Criar nova senha",
+    "enviar": "Salvar nova senha",
+    "ok": "Senha alterada! Entre com a nova senha.",
+    "pedirNovo": "Pedir um novo link"
+  },
+  "completar": {
+    "titulo": "Complete seu cadastro",
+    "texto": "Falta pouco: precisamos da sua data de nascimento para liberar os saves.",
+    "enviar": "Concluir",
+    "excluida": "Para criar uma conta, peça ajuda a um responsável. Você pode jogar agora como convidado."
+  },
+  "convidado": {
+    "titulo": "Jogar como convidado",
+    "aviso": "Como convidado, seu progresso **não será salvo**. Se fechar o jogo, a aventura recomeça. Você pode criar uma conta a qualquer momento pelo MENU.",
+    "assimMesmo": "Jogar assim mesmo",
+    "criar": "Criar conta",
+    "salvar": "Convidados não salvam o jogo. **Criar conta e salvar agora?**",
+    "salvarSim": "Criar conta",
+    "salvarEntrar": "Entrar",
+    "salvarNao": "Agora não",
+    "salvo": "Pronto! Sua jornada agora está salva."
+  },
+  "antigos": {
+    "titulo": "Saves deste aparelho",
+    "texto": "Encontramos saves deste aparelho de antes das contas. Levar para a sua conta?",
+    "levar": "Levar",
+    "descartar": "Descartar",
+    "levados": "Saves levados para a sua conta."
+  },
+  "conflito": {
+    "titulo": "Saves diferentes",
+    "texto": "Este aparelho e a nuvem têm saves diferentes. Escolha qual fica em cada slot. O outro fica guardado por 7 dias (MENU → Conta → Desfazer).",
+    "aparelho": "Neste aparelho",
+    "nuvem": "Na nuvem",
+    "recente": "Mais recente",
+    "usarEste": "Usar este",
+    "todosRecentes": "Usar o mais recente em todos",
+    "autoAparelho": "O save automático deste aparelho era o mais recente e foi para a nuvem.",
+    "autoNuvem": "O save automático da nuvem era o mais recente e foi baixado."
+  },
+  "sinc": {
+    "sincronizado": "Sincronizado",
+    "sincronizadoHa": "Sincronizado {quando}",
+    "sincronizando": "Sincronizando…",
+    "pendente": "Pendente: sem conexão",
+    "pendenteEnvio": "Pendente: aguardando envio",
+    "agora": "Sincronizar agora",
+    "icone": {
+      "sincronizado": "Sincronizado com a nuvem",
+      "enviando": "Enviando para a nuvem",
+      "pendente": "Pendente: ainda não está na nuvem"
+    },
+    "novoManual": "Um save manual mais novo chegou de outro aparelho.",
+    "ver": "Ver"
+  },
+  "painel": {
+    "titulo": "Conta",
+    "conectado": "Conectado como {nome} ({email})",
+    "formaSenha": "Entrou com e-mail e senha",
+    "formaGoogle": "Entrou com o Google",
+    "editarNome": "Editar nome",
+    "salvarNome": "Salvar nome",
+    "nomeSalvo": "Nome atualizado.",
+    "trocarSenha": "Trocar senha",
+    "senhaTrocada": "Senha alterada.",
+    "sair": "Sair",
+    "excluir": "Excluir minha conta",
+    "excluirTexto": "Isso apaga sua conta e todos os seus saves, aqui e na nuvem. Não dá para desfazer. Para confirmar, digite EXCLUIR.",
+    "excluirPalavra": "EXCLUIR",
+    "excluirOk": "Excluir conta",
+    "excluida": "Sua conta e seus saves foram apagados.",
+    "backups": "Saves guardados (7 dias)",
+    "backupDe": "{slot}: o save {origem}, guardado {quando}",
+    "origemAparelho": "deste aparelho",
+    "origemNuvem": "da nuvem",
+    "desfazer": "Desfazer",
+    "desfeito": "Pronto: o save guardado voltou.",
+    "convidadoTexto": "Você está jogando como convidado: seu progresso não é salvo. Crie uma conta para salvar sua jornada e continuar de qualquer aparelho.",
+    "fechar": "Fechar",
+    "voltar": "Voltar",
+    "cancelar": "Cancelar"
+  },
+  "privacidade": {
+    "titulo": "Política de privacidade",
+    "voltar": "Voltar ao jogo"
+  }
+}

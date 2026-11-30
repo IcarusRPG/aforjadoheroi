@@ -1,0 +1,295 @@
+/* ==========================================================================
+   Fase 4C: tela de entrada, painéis da conta, conflito, ícones de nuvem, privacidade.
+   Celular: alvos de 44 px, campos de 16 px (o iPhone não dá zoom), 100dvh.
+   ========================================================================== */
+
+/* ---------- telas de entrada, privacidade e links do e-mail ---------- */
+.tela-entrada {
+  position: relative;
+  height: 100dvh;
+  display: flex;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.tela-entrada.entrou { opacity: 1; }
+.tela-entrada .menu-wallpaper { position: fixed; }
+.tela-entrada .menu-sombra { position: fixed; }
+.tela-entrada.entrou .menu-wallpaper { opacity: 1; transform: none; }
+.tela-entrada.entrou .menu-sombra { opacity: 1; }
+.entrada-conteudo {
+  position: relative;
+  z-index: 1;
+  /* margin: auto centraliza sem cortar o topo quando o cartão é mais alto que a tela (ele rola). */
+  margin: auto;
+  width: min(480px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+.entrada-logo { width: min(260px, 62vw); height: auto; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6)); }
+.entrada-cartao {
+  width: 100%;
+  padding: clamp(18px, 4vw, 30px);
+  border: 1px solid var(--borda-forte);
+  border-radius: 10px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(242, 212, 138, 0.10), transparent 60%),
+    linear-gradient(180deg, rgba(52, 39, 26, 0.96), rgba(22, 16, 11, 0.98));
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(242, 212, 138, 0.08);
+  text-align: center;
+}
+.entrada-titulo { margin: 0 0 0.5rem; font-family: var(--fonte-titulo); color: var(--ouro-claro); font-size: clamp(1.25rem, 4.6vw, 1.6rem); }
+.entrada-texto { margin: 0 0 1.1rem; color: var(--marmore-suave); line-height: 1.5; }
+.entrada-mensagem { margin: 0 0 1rem; padding: 0.7rem 0.8rem; border-radius: 6px; border: 1px solid rgba(229, 138, 122, 0.6); background: rgba(229, 138, 122, 0.12); color: var(--marmore); line-height: 1.45; }
+.entrada-mensagem.ok { border-color: rgba(159, 211, 138, 0.6); background: rgba(159, 211, 138, 0.12); }
+.entrada-botoes { display: grid; gap: 0.7rem; }
+.entrada-botoes .btn { min-height: 48px; width: 100%; }
+.entrada-google::before {
+  content: 'G';
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 0.55rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #4285f4;
+  font: 700 0.85rem/1 var(--fonte-texto);
+  vertical-align: -4px;
+}
+.entrada-convidado.btn-discreto { margin-top: 0.4rem; font-size: 0.95rem; }
+.entrada-privacidade { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.8rem; color: var(--ouro-claro); font-size: 0.9rem; }
+
+/* privacidade */
+.privacidade { text-align: left; }
+.privacidade h2 { margin: 1.1rem 0 0.3rem; font-family: var(--fonte-titulo); font-size: 1rem; color: var(--ouro); }
+.privacidade p { margin: 0 0 0.45rem; color: var(--marmore); line-height: 1.55; }
+.privacidade-voltar { margin-top: 1.2rem; width: 100%; min-height: 48px; }
+.conta-link-cartao .btn { width: 100%; min-height: 48px; margin-top: 0.4rem; }
+
+/* Celular deitado (pouca altura): sem o logo, botões em duas colunas. */
+@media (max-height: 500px) {
+  .entrada-logo { display: none; }
+  .entrada-conteudo { width: min(620px, 100%); }
+  .entrada-cartao { padding: 14px 18px; }
+  .entrada-titulo { margin-bottom: 0.3rem; }
+  .entrada-texto { margin-bottom: 0.7rem; }
+  .entrada-botoes { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .entrada-convidado, .entrada-google { grid-column: 1 / -1; }
+  .entrada-convidado.btn-discreto { margin-top: 0; }
+  .entrada-privacidade { margin-top: 0.3rem; }
+}
+
+/* ---------- painéis da conta ---------- */
+.conta-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(5, 4, 3, 0.78);
+  animation: aparecer 0.2s ease;
+}
+.conta-fundo.saindo { opacity: 0; transition: opacity 0.2s ease; }
+.conta-caixa {
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  max-height: calc(100dvh - 24px);
+  border: 1px solid var(--borda-forte);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(50, 37, 25, 0.98), rgba(20, 15, 11, 0.99));
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+}
+.conta-conflito { width: min(760px, 100%); }
+.conta-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--borda);
+}
+.conta-titulo { margin: 0; font-family: var(--fonte-titulo); color: var(--ouro-claro); font-size: 1.15rem; }
+.conta-fechar { min-height: 44px; min-width: 88px; }
+.conta-corpo { padding: 1rem; overflow-y: auto; display: grid; gap: 0.9rem; }
+.conta-msg { margin: 0.8rem 1rem 0; padding: 0.65rem 0.8rem; border-radius: 6px; border: 1px solid rgba(229, 138, 122, 0.6); background: rgba(229, 138, 122, 0.12); color: var(--marmore); line-height: 1.45; }
+.conta-msg.ok { border-color: rgba(159, 211, 138, 0.6); background: rgba(159, 211, 138, 0.12); }
+.conta-texto { margin: 0; color: var(--marmore); line-height: 1.55; }
+.conta-texto strong { color: var(--ouro-claro); }
+
+.conta-form { display: grid; gap: 0.85rem; }
+.conta-campo { display: grid; gap: 0.3rem; text-align: left; }
+.conta-campo label { color: var(--ouro-claro); font-size: 0.95rem; font-weight: 600; }
+.conta-linha { display: flex; gap: 0.5rem; align-items: center; }
+.conta-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: rgba(10, 8, 6, 0.75);
+  color: var(--marmore);
+  font: 16px/1.2 var(--fonte-texto);
+  color-scheme: dark;
+}
+.conta-input:focus-visible { outline: 2px solid var(--ouro-claro); outline-offset: 1px; }
+.conta-input[aria-invalid='true'] { border-color: var(--negativo); }
+.conta-mostrar {
+  min-height: 48px;
+  min-width: 88px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: rgba(214, 169, 74, 0.1);
+  color: var(--ouro-claro);
+  font: 600 0.9rem var(--fonte-texto);
+  cursor: pointer;
+}
+.conta-idade { min-width: 4.5rem; color: var(--ouro-claro); font-weight: 600; white-space: nowrap; }
+.conta-ajuda { margin: 0; color: var(--texto-suave); font-size: 0.85rem; }
+.conta-erro { margin: 0; color: var(--negativo); font-size: 0.9rem; }
+.conta-aceite-rotulo { display: flex; gap: 0.6rem; align-items: center; min-height: 44px; color: var(--marmore); font-weight: 400 !important; cursor: pointer; }
+.conta-aceite-caixa { width: 24px; height: 24px; flex: none; accent-color: var(--ouro); }
+.conta-aceite a { color: var(--ouro-claro); }
+.conta-enviar { min-height: 48px; width: 100%; }
+.conta-acoes { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; }
+.conta-acoes .btn { min-height: 48px; }
+.conta-acoes-coluna { flex-direction: column; }
+.conta-acoes-coluna .btn { width: 100%; }
+.conta-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem; }
+.conta-link {
+  min-height: 44px;
+  padding: 0 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--ouro-claro);
+  font: 600 0.95rem var(--fonte-texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.conta-link-forte { color: var(--marmore); }
+
+/* painel da Conta */
+.conta-conectado, .conta-forma { margin: 0; color: var(--marmore); }
+.conta-conectado strong { color: var(--ouro-claro); }
+.conta-forma { color: var(--texto-suave); font-size: 0.9rem; }
+.conta-secao { border-top: 1px solid var(--borda); padding-top: 0.8rem; }
+.conta-secao > summary { min-height: 44px; display: flex; align-items: center; color: var(--ouro-claro); font-weight: 600; cursor: pointer; }
+.conta-secao > .conta-form { margin-top: 0.5rem; }
+.conta-secao-sinc { display: grid; gap: 0.5rem; }
+.conta-sinc { margin: 0; color: var(--marmore-suave); }
+.conta-sincronizar, .conta-salvar-nome, .conta-trocar-senha { min-height: 48px; }
+.conta-backups { border-top: 1px solid var(--borda); padding-top: 0.8rem; display: grid; gap: 0.5rem; }
+.conta-backups h3 { margin: 0; font-family: var(--fonte-titulo); color: var(--ouro); font-size: 1rem; }
+.conta-backup { display: flex; gap: 0.6rem; align-items: center; justify-content: space-between; }
+.conta-backup p { margin: 0; color: var(--marmore-suave); font-size: 0.92rem; }
+.conta-desfazer { min-height: 44px; flex: none; }
+.conta-fim { border-top: 1px solid var(--borda); padding-top: 0.9rem; }
+
+/* conflito */
+.conflito-todos { min-height: 48px; width: 100%; }
+.conflito-lista { display: grid; gap: 1rem; }
+.conflito-slot { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; padding-bottom: 1rem; border-bottom: 1px dashed var(--borda); }
+.conflito-rotulo { display: flex; gap: 0.5rem; align-items: center; margin: 0 0 0.35rem; color: var(--ouro-claro); font-weight: 600; }
+.conflito-recente { padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--ouro); color: var(--madeira-escura); font-size: 0.75rem; font-weight: 700; }
+.conflito-lado { display: flex; flex-direction: column; }
+.conflito-lado .save-card { flex: 1; }
+@media (max-width: 640px) {
+  .conflito-slot { grid-template-columns: 1fr; }
+}
+
+/* ---------- ícone de nuvem nos cards ---------- */
+.save-card { position: relative; }
+.save-nuvem {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+}
+.save-nuvem svg { width: 26px; height: 26px; }
+.save-nuvem.sincronizado { color: var(--positivo); }
+.save-nuvem.enviando { color: var(--luz); animation: nuvem-pulsa 1s ease-in-out infinite; }
+.save-nuvem.pendente { color: var(--negativo); }
+@keyframes nuvem-pulsa { 50% { opacity: 0.45; } }
+
+/* ---------- menu: "Olá, nome" / selo "Convidado" ---------- */
+.menu-conta {
+  display: block;
+  margin: 0.9rem auto 0;
+  min-height: 44px;
+  max-width: min(80vw, 320px);
+  padding: 0 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--vidro);
+  color: var(--ouro-claro);
+  font: 600 0.9rem var(--fonte-texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.6s ease 1.1s;
+}
+.tela-menu.entrou .menu-conta { opacity: 1; }
+.menu-conta.convidado { color: var(--marmore-suave); }
+.selo-convidado {
+  justify-self: end;
+  margin: 0 0 -0.4rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  color: var(--marmore-suave);
+  font-size: 0.8rem;
+}
+
+/* ---------- aviso com botão (save novo de outro aparelho) ---------- */
+.aviso-nuvem {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  gap: 0.7rem;
+  align-items: center;
+  width: min(460px, calc(100% - 32px));
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: 10px;
+  background: var(--vidro-forte);
+  color: var(--marmore);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.aviso-nuvem span { flex: 1; }
+.aviso-nuvem-ver { min-height: 44px; flex: none; }
+
+/* celular: painel em tela cheia */
+@media (max-width: 560px), (max-height: 480px) {
+  .conta-fundo { padding: 0; }
+  .conta-caixa { width: 100%; height: 100dvh; max-height: none; border-radius: 0; border: 0; }
+  .conta-topo { padding-top: max(0.7rem, env(safe-area-inset-top)); }
+  .conta-corpo { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+
+/* Celular deitado: o "Olá, nome" vai para o canto de baixo, à esquerda (a coluna dos botões não tem altura sobrando). */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tela-menu .menu-conta {
+    position: absolute;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    margin: 0;
+    max-width: 40vw;
+  }
+}

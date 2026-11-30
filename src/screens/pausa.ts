@@ -15,6 +15,8 @@ import { abrirCaderno } from './caderno';
 import { cadernoTemNovidade } from '../core/caderno';
 import { abrirOpcoes } from './opcoes';
 import { abrirSalvar } from './saves';
+import { modoConta } from '../nuvem/conta';
+import { T as TC, abrirPainelConta } from './conta';
 
 /**
  * Menu de pausa compartilhado (cenas e mapas): Continuar · Itens · Compêndio · Diário · Opções ·
@@ -66,10 +68,14 @@ export function abrirMenuPausa(o: {
     botao(textos.cenas.diario.titulo, () => abrirDiario()),
     o.ajuda ? botao(o.ajuda.rotulo, () => { fechar(); o.ajuda!.abrir(); }, { classe: 'btn-ajuda-fullmun' }) : null,
     botao(textos.sonho.opcoes, () => abrirOpcoes()),
+    // Fase 4C: a Conta (ou criar conta, para o convidado).
+    botao(TC.painel.titulo, () => abrirPainelConta(), { classe: 'btn-conta' }),
     botaoTelaCheia('btn btn-tela-cheia-pausa', true),
     o.destravar ? botao(textos.mapa.destravar, () => o.destravar!(), { classe: 'btn-destravar', som: 'ui-back' }) : null,
     botao(textos.sonho.voltarMenu, () => { fechar(); void irPara('menu'); }, { som: 'ui-back' }),
   );
+  // O selo "Convidado" no canto do MENU.
+  if (modoConta() !== 'conta') corpo.prepend(h('p', { class: 'selo-convidado' }, TC.seloConvidado));
   fecharModal = abrirModal(textos.cenas.pausa, corpo, textos.cenas.fechar, () => o.aoFechar?.());
   return fechar;
 }

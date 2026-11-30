@@ -19,7 +19,7 @@ export function semear(page: Page, campanha: Record<string, unknown>, o: { confi
     sessionStorage.setItem('semeado', '1');
     localStorage.setItem('fdg.opcoes', JSON.stringify(cf));
     const campanha = { ato: 1, parte: 1, cena: 'inicio', modo: 'falas', flags: ['fim_capitulo_02', 'nyme_caiu'], caminho: [], usadas: [], pvAtual: null, bonusProximoTeste: 0, cenaAntesDaBatalha: null, local: { tela: 'capitulo' }, ...c };
-    localStorage.setItem('fdg.save.auto', JSON.stringify({
+    localStorage.setItem('fdg.save.teste1.auto', JSON.stringify({
       formato: 'forja-do-heroi-save', versaoSave: 7,
       meta: { nomeHeroi: h.nome, raca: h.raca, variante: null, genero: h.genero, classe: h.classe, ato: campanha.ato, parte: campanha.parte, local: '', tempoDeJogo: 60, salvoEm: new Date().toISOString(), tipo: 'auto', versaoSave: 7 },
       jogo: { personagem: h, sonho: { concluido: true, ouvidas: ['solem', 'justar', 'irae'] }, campanha, tempoDeJogo: 60 },
@@ -33,7 +33,7 @@ export const f = (page: Page, m: string, ...args: unknown[]) =>
 export const foto = (page: Page, info: TestInfo, nome: string) => page.screenshot({ path: `tests/screenshots/${info.project.name}-fase6-${nome}.png` });
 export const umAparelho = (info: TestInfo) => info.project.name === 'pixel-7';
 export const textoFala = (page: Page) => page.locator('.palco-cena .cena-texto').last().innerText();
-export const salvoAuto = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('fdg.save.auto') ?? 'null'));
+export const salvoAuto = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('fdg.save.teste1.auto') ?? 'null'));
 
 export async function continuar(page: Page) {
   await irAteMenu(page, './?test=1');

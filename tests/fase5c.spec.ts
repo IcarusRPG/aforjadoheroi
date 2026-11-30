@@ -19,7 +19,7 @@ function semear(page: Page, campanha: Record<string, unknown>, config: Record<st
     sessionStorage.setItem('semeado', '1');
     localStorage.setItem('fdg.opcoes', JSON.stringify(cf));
     const campanha = { capitulo: 1, parte: 'fullmun', cena: null, modo: 'falas', flags: [], caminho: [], usadas: [], pvAtual: null, bonusProximoTeste: 0, cenaAntesDaBatalha: null, local: { tela: 'capitulo' }, ...c };
-    localStorage.setItem('fdg.save.auto', JSON.stringify({
+    localStorage.setItem('fdg.save.teste1.auto', JSON.stringify({
       formato: 'forja-do-heroi-save', versaoSave: 6,
       meta: { nomeHeroi: h.nome, raca: h.raca, variante: null, genero: h.genero, classe: h.classe, capitulo: 1, local: '', tempoDeJogo: 60, salvoEm: new Date().toISOString(), tipo: 'auto', versaoSave: 6 },
       jogo: { personagem: h, sonho: { concluido: true, ouvidas: ['solem', 'justar', 'irae'] }, campanha, tempoDeJogo: 60 },
@@ -45,7 +45,7 @@ const f = (page: Page, m: string, ...args: unknown[]) =>
 const foto = (page: Page, info: TestInfo, nome: string) => page.screenshot({ path: `tests/screenshots/${info.project.name}-fase5c-${nome}.png` });
 const umAparelho = (info: TestInfo) => info.project.name === 'pixel-7';
 const textoFala = (page: Page) => page.locator('.palco-cena .cena-texto').innerText();
-const salvoAuto = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('fdg.save.auto') ?? 'null'));
+const salvoAuto = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('fdg.save.teste1.auto') ?? 'null'));
 
 async function continuar(page: Page) {
   await irAteMenu(page, './?test=1');
@@ -173,8 +173,8 @@ test('saves antigos: o antigo Capítulo 02 vira "Capítulo 01 · Templo de Sóle
     if (sessionStorage.getItem('semeado')) return;
     sessionStorage.setItem('semeado', '1');
     localStorage.setItem('fdg.opcoes', JSON.stringify(cf));
-    localStorage.setItem('fdg.save.manual1', JSON.stringify(a));
-    localStorage.setItem('fdg.save.manual2', JSON.stringify(b));
+    localStorage.setItem('fdg.save.teste1.manual1', JSON.stringify(a));
+    localStorage.setItem('fdg.save.teste1.manual2', JSON.stringify(b));
   }, [
     registroAntigo({ nome: 'Templo', salvoEm: new Date(agora - 60_000).toISOString(), capitulo: 2, local: 'Templo de Sólem — Biblioteca',
       campanha: { cena: 'c02-artho', modo: 'escolhas', atraso: 2, flags: ['nyme_seguindo'], local: { tela: 'mapa', mapa: 'templo-biblioteca', x: 236, y: 610 } } }),
@@ -204,7 +204,7 @@ test('migração: um save antigo em "Capítulo 03 · Em breve" abre o Ato I, Par
     if (sessionStorage.getItem('semeado')) return;
     sessionStorage.setItem('semeado', '1');
     localStorage.setItem('fdg.opcoes', JSON.stringify(cf));
-    localStorage.setItem('fdg.save.auto', JSON.stringify(a));
+    localStorage.setItem('fdg.save.teste1.auto', JSON.stringify(a));
   }, [registroAntigo({ nome: 'Breve', salvoEm: new Date().toISOString(), capitulo: 3, local: '', campanha: { cena: 'inicio', flags: ['fim_capitulo_02', 'nyme_caiu'] } }), CONFIG] as const);
   await irAteMenu(page, './?test=1');
   await expect(page.locator('.menu-continuar-info')).toContainText('Ato I');

@@ -18,7 +18,7 @@ export interface Tela {
 export type NomeTela =
   | 'loading' | 'intro' | 'menu' | 'criacao' | 'prologo' | 'sonho' | 'despertar'
   | 'introFullmun' | 'capitulo' | 'mapa' | 'batalha' | 'fimCapitulo' | 'gameOver' | 'emBreve'
-  | 'lateral' | 'salao';
+  | 'lateral' | 'salao' | 'entrada' | 'privacidade' | 'contaLink';
 type Fabrica = (params?: unknown) => Tela;
 
 const fabricas = new Map<NomeTela, Fabrica>();

@@ -14,6 +14,8 @@ import { ATOS } from '../narrativa/capitulo';
 import { abrirCarregar, abrirCopia, nomeCapitulo, resumoContinuar } from './saves';
 import { tutorialRespondido } from '../core/tutorial';
 import { perguntarTutorial } from './tutorial';
+import { modoConta, usuarioAtual } from '../nuvem/conta';
+import { T as TC, abrirPainelConta, mostrarPendenciasDoInicio } from './conta';
 
 /** Retoma o jogo que está em memória (recém-carregado de um slot) no ponto em que foi salvo. */
 /** A dica do iPhone aparece no menu inicial uma única vez (depois, só em Opções). */
@@ -68,14 +70,16 @@ async function novoJogo(): Promise<void> {
 
 export function telaMenu(): Tela {
   const t = textos.menu;
-  const recente = maisRecente();
+  // Fase 4C: o convidado não tem Continuar, Carregar nem a cópia de segurança.
+  const convidado = modoConta() !== 'conta';
+  const recente = convidado ? null : maisRecente();
   const continuar = recente
     ? botao(t.continuar, () => carregarERetomar(recente.slot), { classe: 'btn-principal btn-continuar', som: 'ui-confirm' })
     : null;
   if (continuar && recente) continuar.append(h('span', { class: 'menu-continuar-info' }, resumoContinuar(recente.meta)));
   const botoes = h('nav', { class: 'menu-botoes', 'aria-label': 'Menu principal' },
     continuar,
-    temAlgumSave() ? botao(t.carregar, () => abrirCarregar(carregarERetomar), { classe: 'btn-carregar' }) : null,
+    !convidado && temAlgumSave() ? botao(t.carregar, () => abrirCarregar(carregarERetomar), { classe: 'btn-carregar' }) : null,
     botao(t.novoJogo, () => void novoJogo(), { classe: recente ? 'btn-novo-jogo' : 'btn-principal btn-novo-jogo', som: 'ui-confirm' }),
     // O Compêndio usa o save mais recente (que é o que está em memória ao abrir o jogo).
     temSave() ? botao(t.compendio, () => abrirCompendio()) : null,
@@ -84,7 +88,7 @@ export function telaMenu(): Tela {
   );
   // Navegador limpo (aparelho novo): sem saves, o Carregar não aparece; a cópia de segurança fica
   // num link discreto para importar os saves de outro aparelho.
-  if (!temAlgumSave()) {
+  if (!convidado && !temAlgumSave()) {
     const importar = h('button', { type: 'button', class: 'saves-link menu-importar' }, textos.saves.importar);
     importar.addEventListener('click', () => abrirCopia(() => void irPara('menu', undefined, { duracao: 200 })));
     botoes.append(importar);
@@ -99,6 +103,9 @@ export function telaMenu(): Tela {
         h('img', { class: 'menu-logo-forja', src: src(ASSETS.logoForja), alt: 'A Forja do Herói', draggable: 'false' }),
       ),
       botoes,
+      // Fase 4C: "Olá, {nome}" (com conta) ou o selo "Convidado", embaixo dos botões; um toque abre a Conta.
+      h('button', { type: 'button', class: `menu-conta ${convidado ? 'convidado' : ''}`.trim(), onclick: () => abrirPainelConta() },
+        convidado ? TC.seloConvidado : TC.ola.replace('{nome}', usuarioAtual()?.name ?? '')),
     ),
     h('div', { class: 'menu-versao' }, t.versao),
     // Fase 5: tela cheia (Android e desktop); no iPhone, a dica de "Adicionar à Tela de Início" (uma vez só),
@@ -112,6 +119,8 @@ export function telaMenu(): Tela {
     aoEntrar() {
       audio.tocarMusica(ASSETS.musicaMenu, 2000);
       requestAnimationFrame(() => el.classList.add('entrou'));
+      // Conflitos de saves da abertura do jogo (já conectado) aparecem aqui; depois, o menu se refaz.
+      void mostrarPendenciasDoInicio().then((mostrou) => { if (mostrou) void irPara('menu', undefined, { duracao: 200 }); });
       // Foco no primeiro botão para quem usa teclado, sem mostrar o anel de foco no mouse.
       if (!ehToque()) setTimeout(() => (botoes.querySelector('button') as HTMLButtonElement | null)?.focus({ preventScroll: true }), 1500);
     },

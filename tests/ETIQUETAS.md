@@ -27,6 +27,7 @@ etiqueta **`@layout`**.
 | `@sonho` | sonho dos deuses |
 | `@cap01` | Capítulo 01: Füllmun, Mirtilo, missões, biblioteca, templo, tragédia |
 | `@saves` | salvar, carregar, migrar, exportar |
+| `@conta` | contas, convidado, saves na nuvem, privacidade (Fase 4C) |
 | `@caderno` | caderno dos deuses |
 | `@interface` | dado, menus, pausa, Compêndio, tutorial, horizontal, créditos |
 | `@ato1-p1` | Ato I, O alçapão |

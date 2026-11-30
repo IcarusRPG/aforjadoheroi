@@ -50,7 +50,7 @@ function semearSlots(page: Page, slots: Partial<Record<Slot, unknown>>) {
   return page.addInitScript((s) => {
     if (sessionStorage.getItem('semeado')) return;
     sessionStorage.setItem('semeado', '1');
-    for (const [k, v] of Object.entries(s)) localStorage.setItem(`fdg.save.${k}`, typeof v === 'string' ? v : JSON.stringify(v));
+    for (const [k, v] of Object.entries(s)) localStorage.setItem(`fdg.save.teste1.${k}`, typeof v === 'string' ? v : JSON.stringify(v));
     // A ajuda de Füllmun (Fase 4D) já foi vista: estes testes são dos saves.
     if (!localStorage.getItem('fdg.opcoes')) localStorage.setItem('fdg.opcoes', JSON.stringify({ musica: 0.7, efeitos: 0.8, mudo: false, ajudaFullmunVista: true }));
   }, slots);
@@ -61,7 +61,7 @@ const st = (page: Page): Promise<Estado> => page.evaluate(() => (window as unkno
 const f = (page: Page, m: string, ...args: unknown[]) =>
   page.evaluate(([mm, aa]) => (window as unknown as { __fdg?: Record<string, (...x: unknown[]) => unknown> }).__fdg?.[mm as string]?.(...(aa as unknown[])), [m, args] as const);
 const saves = async (page: Page): Promise<Estado[]> => (await f(page, 'saves')) as Estado[];
-const slotCru = (page: Page, s: Slot) => page.evaluate((k) => localStorage.getItem(`fdg.save.${k}`), s);
+const slotCru = (page: Page, s: Slot) => page.evaluate((k) => localStorage.getItem(`fdg.save.teste1.${k}`), s);
 const foto = (page: Page, projeto: string, nome: string) => page.screenshot({ path: `tests/screenshots/${projeto}-fase4b-${nome}.png` });
 
 async function continuar(page: Page) {
@@ -106,10 +106,10 @@ test('bustos: a fala do herói mostra o busto certo nas 8 combinações de raça
     if (!c) return;
     sessionStorage.removeItem('combo');
     const [r, g] = c.split(',');
-    const a = JSON.parse(localStorage.getItem('fdg.save.auto')!);
+    const a = JSON.parse(localStorage.getItem('fdg.save.teste1.auto')!);
     Object.assign(a.jogo.personagem, { raca: r, genero: g, variante: r === 'azakar' ? 'sombra' : null });
     Object.assign(a.jogo.campanha, { cena: 'c01-aylin', modo: 'falas', local: { tela: 'capitulo' } });
-    localStorage.setItem('fdg.save.auto', JSON.stringify(a));
+    localStorage.setItem('fdg.save.teste1.auto', JSON.stringify(a));
   });
   // A primeira é a do save semeado (Ayoran homem); as outras entram trocando o herói antes de cada carga.
   const combinacoes = [['ayoran', 'm'], ['ayoran', 'f'], ['arake', 'm'], ['arake', 'f'], ['azakar', 'm'], ['azakar', 'f'], ['nyashi', 'm'], ['nyashi', 'f']];
@@ -166,7 +166,7 @@ test('menu de pausa: busto pequeno, nome, raça, classe e PV', { tag: ['@interfa
   const nomes = await page.locator('.pausa-botoes > .btn:not(.btn-tela-cheia)').allTextContents();
   const telaCheia = await page.locator('.pausa-botoes > .btn-tela-cheia').count();
   expect(telaCheia).toBe(await page.evaluate(() => (/iPhone|iPad/.test(navigator.userAgent) || !document.fullscreenEnabled ? 0 : 1)));
-  expect(nomes.map((n) => n.trim())).toEqual(['Continuar', 'Salvar', 'Itens', 'Caderno', 'Compêndio', 'Diário', 'Opções', 'Voltar ao menu']);
+  expect(nomes.map((n) => n.trim())).toEqual(['Continuar', 'Salvar', 'Itens', 'Caderno', 'Compêndio', 'Diário', 'Opções', 'Conta', 'Voltar ao menu']);
   await foto(page, info.project.name, 'pausa');
 });
 
