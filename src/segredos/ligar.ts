@@ -281,6 +281,8 @@ export function ganchosSegredos() {
       meiaNoite: () => verificarMeiaNoite(),
       /** Abre uma tela direto (a batalha dos ratos, por exemplo), com os parâmetros dela. */
       abrirTela: (nome: NomeTela, params?: unknown) => void irPara(nome, params),
+      /** Abre o Compêndio na aba pedida. */
+      compendio: async (aba: 'personagens' | 'bencaos' = 'bencaos') => (await import('../screens/compendio')).abrirCompendio(aba),
     },
   };
 }

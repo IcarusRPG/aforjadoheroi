@@ -8,6 +8,10 @@ import {
 } from '../core/progresso';
 import { textos } from '../core/textos';
 import { h } from '../core/ui';
+import { fmt } from '../core/textos';
+import { IDS_BENCAOS } from '../segredos/bonus';
+import { IMAGEM_ALETRIS } from '../segredos/cena';
+import { bencaosDaJornada, feitoDe } from '../segredos/registro';
 
 /**
  * Compêndio: três abas (Personagens, Bestiário, Vozes). Fichas não liberadas aparecem como silhueta
@@ -36,7 +40,7 @@ function seloRelacao(id: string): HTMLElement {
   return h('span', { class: 'selo-relacao' }, coracoes(nivel), h('span', { class: 'nivel-nome' }, nomeNivel(nivel)));
 }
 
-export function abrirCompendio(aba: 'personagens' | 'bestiario' | 'vozes' = 'personagens'): void {
+export function abrirCompendio(aba: 'personagens' | 'bestiario' | 'vozes' | 'bencaos' = 'personagens'): void {
   audio.sfx('compendio');
   marcarCompendioVisto();
   const lista = h('div', { class: 'compendio-lista', role: 'list' });
@@ -140,8 +144,39 @@ export function abrirCompendio(aba: 'personagens' | 'bestiario' | 'vozes' = 'per
     lista.replaceChildren(...itens, ...(link ? [h('div', { class: 'compendio-rodape', role: 'listitem' }, link)] : []));
   }
 
-  const ABAS = { personagens: [T().personagens, personagens], bestiario: [T().bestiario, bestiario], vozes: [T().vozes, vozes] } as const;
-  const mostrar = (id: keyof typeof ABAS) => {
+  /**
+   * Fase 6D: Bênçãos de Alétris. A página só existe depois da primeira bênção; as que faltam aparecem
+   * como silhueta com "???", sem dica.
+   */
+  function bencaos() {
+    const B = textos.bencaos;
+    const genero = getEstado().personagem?.genero ?? 'm';
+    const feitas = bencaosDaJornada();
+    const topo = h('div', { class: 'compendio-bencaos-topo', role: 'listitem' },
+      h('img', { class: 'compendio-bencaos-img', src: src(IMAGEM_ALETRIS), alt: 'Alétris', draggable: 'false' }),
+      h('div', {},
+        h('h3', { class: 'compendio-bencaos-titulo' }, B.paginaTitulo),
+        h('p', { class: 'compendio-bencaos-contador' }, fmt(B.contador, genero, { n: feitas.length, total: IDS_BENCAOS.length }))));
+    // As descobertas na ordem em que aconteceram; depois, uma silhueta "???" por bênção que falta (a
+    // posição na lista não diz nada sobre qual falta).
+    const faltam = IDS_BENCAOS.length - feitas.length;
+    const itens = [...feitas.map((b) => b.id), ...Array.from({ length: faltam }, () => null)].map((id) => {
+      const b = id ? feitas.find((x) => x.id === id) : undefined;
+      if (!id || !b) return h('div', { class: 'compendio-bencao bloqueada', role: 'listitem' }, h('span', { class: 'silhueta', 'aria-hidden': 'true' }, '?'), T().desconhecido);
+      return h('div', { class: 'compendio-bencao', role: 'listitem', 'data-bencao': id },
+        b.frase ? h('p', { class: 'bencao-c-frase' }, `“${b.frase}”`) : null,
+        h('p', { class: 'bencao-c-linha' }, h('strong', {}, `${B.oQueFez}: `), feitoDe(id)),
+        h('p', { class: 'bencao-c-linha' }, h('strong', {}, `${B.onde}: `), b.local),
+        h('p', { class: 'bencao-c-linha' }, h('strong', {}, `${B.recompensa}: `), fmt(b.recompensa, genero)));
+    });
+    lista.replaceChildren(topo, ...itens);
+  }
+
+  const ABAS = {
+    personagens: [T().personagens, personagens], bestiario: [T().bestiario, bestiario], vozes: [T().vozes, vozes],
+    ...(bencaosDaJornada().length ? { bencaos: [textos.bencaos.pagina, bencaos] } : {}),
+  } as Record<string, readonly [string, () => void]>;
+  const mostrar = (id: string) => {
     voltarDaFicha();
     for (const b of abas.children) b.setAttribute('aria-selected', String((b as HTMLElement).dataset.aba === id));
     ABAS[id][1]();
@@ -149,11 +184,11 @@ export function abrirCompendio(aba: 'personagens' | 'bestiario' | 'vozes' = 'per
   };
   for (const [id, [rotulo]] of Object.entries(ABAS)) {
     const b = h('button', { type: 'button', class: 'compendio-aba', role: 'tab', 'data-aba': id }, rotulo);
-    b.addEventListener('click', () => { audio.sfx('ui-click'); mostrar(id as keyof typeof ABAS); });
+    b.addEventListener('click', () => { audio.sfx('ui-click'); mostrar(id); });
     abas.append(b);
   }
   document.body.append(fundo);
-  mostrar(aba);
+  mostrar(ABAS[aba] ? aba : 'personagens');
   (abas.querySelector('[aria-selected="true"]') as HTMLElement | null)?.focus({ preventScroll: true });
 }
 
