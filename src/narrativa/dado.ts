@@ -35,6 +35,8 @@ export interface Dado {
   rolar(valor: number, o?: { curto?: boolean; silencioso?: boolean }): Promise<void>;
   /** Pula a animação (o número final aparece na hora). */
   pular(): void;
+  /** Mostra a face pedida, parada, sem animação (a prévia da escolha do dado). */
+  mostrar(valor: number): void;
 }
 
 const esperar = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
@@ -43,7 +45,7 @@ const esperar = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
  * Cria um dado. `tamanho` em px; `cinza` para o dado de um adversário (o da Nyme na Rasteira);
  * `dado` para forçar um modelo (a prévia das Opções e da criação).
  */
-export function criarDado(o: { tamanho?: number; cinza?: boolean; dado?: DefDado; classe?: string } = {}): Dado {
+export function criarDado(o: { tamanho?: number; cinza?: boolean; dado?: DefDado; classe?: string; previa?: boolean } = {}): Dado {
   const tamanho = o.tamanho ?? 132;
   const def = o.dado ?? dadoEscolhido();
   const numero = h('span', { class: 'dado-numero', 'aria-hidden': 'true' });
@@ -72,16 +74,18 @@ export function criarDado(o: { tamanho?: number; cinza?: boolean; dado?: DefDado
     corpo.style.filter = '';
     el.classList.remove('rolando');
     el.classList.add('parado');
-    el.classList.toggle('dado-critico', valor === 20);
-    el.classList.toggle('dado-falha', valor === 1);
-    destaque.hidden = valor !== 20 && valor !== 1;
-    destaque.textContent = valor === 20 ? 'CRÍTICO!' : valor === 1 ? 'FALHA!' : '';
-    if (valor === 20 || valor === 1) el.setAttribute('aria-label', `d20: ${valor}, ${destaque.textContent}`);
+    // A prévia (escolha do dado) não mostra "CRÍTICO!"/"FALHA!": só o desenho na face.
+    const especial = !o.previa && (valor === 20 || valor === 1);
+    el.classList.toggle('dado-critico', especial && valor === 20);
+    el.classList.toggle('dado-falha', especial && valor === 1);
+    destaque.hidden = !especial;
+    destaque.textContent = !especial ? '' : valor === 20 ? 'CRÍTICO!' : 'FALHA!';
+    if (especial) el.setAttribute('aria-label', `d20: ${valor}, ${destaque.textContent}`);
     else el.setAttribute('aria-label', `d20: ${valor}`);
     // Pulso do número; partículas no crítico; tremor na falha.
     corpo.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
-    if (valor === 20) faiscas();
-    if (valor === 1) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 300 });
+    if (especial && valor === 20) faiscas();
+    if (especial && valor === 1) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 300 });
   }
 
   function faiscas() {
@@ -158,5 +162,15 @@ export function criarDado(o: { tamanho?: number; cinza?: boolean; dado?: DefDado
     finalizar(valor);
   }
 
-  return { el, rolar, pular: () => pularAgora?.() };
+  function mostrar(valor: number) {
+    for (const a of animacoes.splice(0)) a.cancel();
+    numero.textContent = String(valor);
+    el.dataset.valor = String(valor);
+    el.classList.remove('rolando', 'dado-critico', 'dado-falha');
+    el.classList.add('parado');
+    destaque.hidden = true;
+    el.setAttribute('aria-label', `d20: ${valor}`);
+  }
+
+  return { el, rolar, pular: () => pularAgora?.(), mostrar };
 }

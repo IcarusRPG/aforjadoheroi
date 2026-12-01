@@ -10,15 +10,17 @@ import { LISTA_DADOS, criarDado, dadoEscolhido } from '../narrativa/dado';
 export function escolhaDoDado(aoMudar?: (id: string) => void): HTMLElement {
   const grupo = h('div', { class: 'escolha-dado', role: 'radiogroup', 'aria-label': 'Seu dado' });
   const opcoes = LISTA_DADOS.map((d) => {
-    const dado = criarDado({ dado: d, tamanho: 84 });
-    void dado.rolar(20, { silencioso: true }).then(() => dado.el.classList.remove('dado-critico'));
+    // Prévia: o dado parado na face 20, sem "CRÍTICO!" por cima (ele continua nas rolagens de verdade).
+    const dado = criarDado({ dado: d, tamanho: 84, previa: true });
+    dado.mostrar(20);
     const b = h('button', { type: 'button', class: 'escolha-dado-opcao', role: 'radio', 'data-dado': d.id, 'aria-label': d.nome },
       dado.el, h('span', { class: 'escolha-dado-nome' }, d.nome)) as HTMLButtonElement;
     b.addEventListener('click', () => {
       atualizarConfig({ dado: d.id });
       audio.sfx('ui-click');
       marcar();
-      void dado.rolar(1 + Math.floor(Math.random() * 20));
+      // Gira uma vez e para no 20, ainda sem o texto de crítico.
+      void dado.rolar(20);
       aoMudar?.(d.id);
     });
     return b;
