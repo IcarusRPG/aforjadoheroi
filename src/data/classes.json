@@ -48,7 +48,7 @@
     },
     {
       "id": "arcanista",
-      "nome": { "m": "Arcanista (Mago)", "f": "Arcanista (Mago)" },
+      "nome": { "m": "Arcanista (Mago)", "f": "Arcanista (Maga)" },
       "selo": { "m": "Atributo-chave do Mago", "f": "Atributo-chave do Mago" },
       "papel": "Conjurador arcano",
       "jogavelDemo": true,

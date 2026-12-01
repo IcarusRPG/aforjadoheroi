@@ -1778,7 +1778,7 @@
           "vai_para": "f-dagna-aberta"
         },
         {
-          "texto": "“Meus pés bastam, obrigado.”",
+          "texto": "“Meus pés bastam, {obrigado|obrigada}.”",
           "efeitos": {
             "relacao": {
               "dagna": -1

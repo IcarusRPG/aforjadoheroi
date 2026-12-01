@@ -6,6 +6,7 @@ import { getEstado, type Campanha, type EstadoMissao, type ParteCapitulo, type P
 import type { IdPericia } from '../core/pericias';
 import { textos } from '../core/textos';
 import { atrasoFinal, cestoIntacto, contador, estadoMissao, qtdItem, relacao } from '../core/progresso';
+import { flexionar } from '../core/genero';
 
 /**
  * Formato dos capítulos (src/data/capitulos/capNN.json): uma lista de cenas com fundo, música, falas,
@@ -311,7 +312,7 @@ export function interpolar(texto: string, p: Personagem | null = getEstado().per
   return texto
     .replace(/\{nome\}/g, p?.nome ?? 'Herói')
     .replace(/\{[Dd]ivindade\}/g, () => dadosDeus(getEstado().campanha.divindade)?.nome ?? 'Sólem')
-    .replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (_m, a: string, b: string) => (p?.genero === 'f' ? b : a));
+    .replace(/\{[^{}|]*\|[^{}|]*\}/g, (m) => flexionar(m, p?.genero));
 }
 
 /** Os deuses do Caderno (nome, Alfar ou Baldur, domínio e imagem do panteão). */

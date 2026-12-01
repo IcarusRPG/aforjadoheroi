@@ -195,7 +195,7 @@
       "e ainda hoje observam Icarus, em silêncio.",
       "Em Füllmun, uma vila onde nada nunca acontecia, uma criança adotada cresceu entre livros e lendas…",
       "e com um sonho que voltava todas as noites.",
-      "Mãos divinas apontando. Uma voz que começa a dizer… \"O escolhido…\"",
+      "Mãos divinas apontando. Uma voz que começa a dizer… \"{O escolhido|A escolhida}…\"",
       "E então, o céu escureceu.",
       "Faça o seu juramento."
     ]
@@ -258,7 +258,7 @@
     "voltarMenu": "Voltar ao menu",
     "dicaTeclado": "Setas ou WASD para andar · E ou Espaço para interagir · Esc para pausar",
     "dicaToque": "Use o joystick para andar · toque em ✦ perto de algo",
-    "escolhido": "O escolhido…",
+    "escolhido": "{O escolhido|A escolhida}…",
     "pularClimax": "Clique para pular",
     "pularClimaxToque": "Toque para pular",
     "vozes": {

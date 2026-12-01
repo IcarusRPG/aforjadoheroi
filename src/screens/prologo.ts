@@ -1,6 +1,7 @@
 import { ASSETS, urlAsset } from '../core/assets';
 import { irPara, type Tela } from '../core/telas';
-import { textos } from '../core/textos';
+import { fmt, textos } from '../core/textos';
+import { getEstado } from '../core/estado';
 import { h } from '../core/ui';
 import { telaSequenciaTexto, telaVideo } from '../core/video';
 
@@ -26,7 +27,7 @@ export function telaPrologo(): Tela {
   const usarTexto = () => {
     if (saiu) return;
     atual?.aoSair?.();
-    atual = telaSequenciaTexto({ linhas: textos.prologo.linhas, aoTerminar: fim });
+    atual = telaSequenciaTexto({ linhas: textos.prologo.linhas.map((l) => fmt(l, getEstado().personagem?.genero ?? 'm')), aoTerminar: fim });
     el.replaceChildren(atual.el);
     atual.aoEntrar?.();
   };

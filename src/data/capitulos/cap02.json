@@ -73,7 +73,7 @@
       "musica": "fullmun",
       "escolhas": [
         {
-          "texto": "Ficar parado e levantar as mãos",
+          "texto": "Ficar {parado|parada} e levantar as mãos",
           "vai_para": "c02-maos"
         },
         {
@@ -838,7 +838,7 @@
           "texto": "Você não percebe quando Artho entrou. Ele observa vocês dois, com um meio sorriso."
         },
         {
-          "texto": "Vocês dois trabalham bem juntos.",
+          "texto": "{Vocês dois trabalham bem juntos|Vocês duas trabalham bem juntas}.",
           "quem": "artho"
         },
         {

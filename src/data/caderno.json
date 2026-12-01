@@ -101,7 +101,7 @@
     { "id": "livro-guerra", "data": "Tarde, na biblioteca do templo", "gatilho": { "flag": "leu_livro_guerra" }, "texto": "Finalmente: a guerra existiu. Devotos de Béllica, Odincia e Nocturna marcharam contra os seguidores dos Baldurs. As páginas seguintes foram arrancadas." },
     { "id": "livro-povos", "data": "Tarde, na biblioteca do templo", "gatilho": { "flag": "leu_livro_povos" }, "texto": "Cada povo tem um deus por trás. Os Nyashi, Eternus. Os Ogbari, Mentis. Os dragões, Draconara." },
     { "id": "livro-solem", "data": "Tarde, na biblioteca do templo", "gatilho": { "flag": "leu_livro_solem" }, "texto": "Depois de uma guerra antiga, Sólem fortaleceu uma barreira no Núcleo. A mesma barreira das preces do Artho?" },
-    { "id": "alcapao", "data": "Tarde, na biblioteca do templo", "gatilho": { "flag": "artho_alcapao" }, "texto": "\"Quando você estiver {pronto|pronta}.\" Pronto pra quê, Artho?" },
+    { "id": "alcapao", "data": "Tarde, na biblioteca do templo", "gatilho": { "flag": "artho_alcapao" }, "texto": "\"Quando você estiver {pronto|pronta}.\" {Pronto|Pronta} pra quê, Artho?" },
     { "id": "fim-cap02", "sozinha": true, "gatilho": { "flag": "fim_capitulo_02" }, "texto": "Não consigo escrever sobre hoje." },
     { "id": "alcapao-aberto", "data": "Noite, debaixo do templo", "gatilho": { "flag": "desceu_alcapao" }, "texto": "Artho me deu uma tocha e trancou o alçapão. Ele ficou lá em cima. Sozinho." },
     { "id": "memoria-liessa", "data": "No túnel", "gatilho": { "flag": "memoria_liessa" }, "texto": "Lembrei da Liessa na porta. 'Queremos que você tenha certeza do que deseja ser.' Eu ainda não tenho." },

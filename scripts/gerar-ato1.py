@@ -66,7 +66,7 @@ cena("c1-02-lutar", [
 ], fundo="cena-artho-alcapao-aberto", musica=TRAGEDIA_CALMA, seguir={"vai_para": "c1-02-pronto"})
 cena("c1-02-silencio", [
     N("Você aperta a tocha e assente, em silêncio."),
-    A("Bom {menino|menina}."),
+    A("{Bom menino|Boa menina}."),
 ], fundo="cena-artho-alcapao-aberto", musica=TRAGEDIA_CALMA, seguir={"vai_para": "c1-02-pronto"})
 cena("c1-02-pronto", [
     A("“Quando você estiver {pronto|pronta}”… Lembra? Você está, {nome}. Mais do que imagina."),

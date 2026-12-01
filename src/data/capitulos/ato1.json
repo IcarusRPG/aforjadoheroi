@@ -197,7 +197,7 @@
         },
         {
           "quem": "artho",
-          "texto": "Bom {menino|menina}."
+          "texto": "{Bom menino|Boa menina}."
         }
       ],
       "musica": "tragedia@34*0.35",

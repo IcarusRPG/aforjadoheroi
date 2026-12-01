@@ -321,7 +321,7 @@ export function telaSonho(): Tela {
     await esperar(1700);
     if (pulou || saiu) return;
     // 5. "O escolhido…", mais devagar.
-    caixa.mostrar({ texto: T.escolhido, cor: '#ffd25a', velocidade: 7, interativa: false });
+    caixa.mostrar({ texto: fmt(T.escolhido, getEstado().personagem?.genero ?? 'm'), cor: '#ffd25a', velocidade: 7, interativa: false });
     registrar('escolhido');
     await esperar(3200);
     if (pulou || saiu) return;

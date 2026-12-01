@@ -58,7 +58,7 @@ test('criação completa: Azakar mulher, Sombra, Curandeiro, Paladina', { tag: [
   await expect(page.locator('.card-classe')).toHaveCount(8);
   await expect(page.locator('.card-classe:not(.bloqueado)')).toHaveCount(5);
   await expect(page.locator('.card-classe.bloqueado')).toHaveCount(3);
-  for (const nome of ['Guerreira', 'Paladina', 'Ladina', 'Arcanista (Mago)', 'Monja']) await expect(cardClasse(page, nome)).toBeVisible();
+  for (const nome of ['Guerreira', 'Paladina', 'Ladina', 'Arcanista (Maga)', 'Monja']) await expect(cardClasse(page, nome)).toBeVisible();
   // Retrato do card conforme raça e gênero.
   await expect(cardClasse(page, 'Paladina').locator('img')).toHaveAttribute('data-retrato', /azakar-f-paladino/);
   // Indisponível: não seleciona e mostra o aviso no toque.

@@ -1,5 +1,6 @@
 import TEXTOS from '../data/textos.json';
 import type { Genero } from './assets';
+import { flexionar } from './genero';
 
 export const textos = TEXTOS;
 
@@ -11,7 +12,8 @@ const FLEXAO = TEXTOS.flexao as Flexao;
  * (herói/heroína, o/a, seu/sua…), a forma do gênero do personagem.
  */
 export function fmt(texto: string, genero: Genero | null = 'm', vars: Record<string, string | number> = {}): string {
-  return texto.replace(/\{(\w+)\}/g, (inteiro, chave: string) => {
+  // Fase 6C: também o trecho inteiro {masculino|feminino} (src/core/genero.ts).
+  return flexionar(texto, genero ?? 'm').replace(/\{(\w+)\}/g, (inteiro, chave: string) => {
     if (chave in vars) return String(vars[chave]);
     const f = FLEXAO[chave];
     return f ? f[genero ?? 'm'] : inteiro;
