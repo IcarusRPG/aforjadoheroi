@@ -4,7 +4,8 @@ import { ASSETS, SFX_ATO1, src, urlAsset } from '../core/assets';
 import { audio } from '../core/audio';
 import { verificarCaderno } from '../core/caderno';
 import { importar } from '../core/carregar';
-import { classePorId, nomeDaClasse, pmPrimeiroNivel, pvPrimeiroNivel } from '../core/classes';
+import { classePorId, nomeDaClasse } from '../core/classes';
+import { pmDaClasse, pvDaClasse } from '../core/progresso';
 import { animacoesReduzidas, atualizarCampanha, getEstado, marcarFlag } from '../core/estado';
 import { garantirEtapa } from '../core/etapas';
 import { estadoProgresso, registrarGanchos } from '../core/ganchos';
@@ -280,8 +281,9 @@ export function telaSalao(): Tela {
     etapaForja = 'cura';
     const pvAntes = getEstado().campanha.pvAtual ?? pvAntesDaForjaDe(p);
     const pvMaxAntes = pvAntesDaForjaDe(p);
-    const pvNovo = classe ? pvPrimeiroNivel(classe, p.atributosFinais) : pvMaxAntes;
-    const pmNovo = classe ? pmPrimeiroNivel(classe, p.atributosFinais, p.raca) : 0;
+    // Fase 6D: os bônus das bênçãos de Alétris entram depois dos valores da classe (pvDaClasse/pmDaClasse).
+    const pvNovo = pvDaClasse(p) ?? pvMaxAntes;
+    const pmNovo = pmDaClasse(p) ?? 0;
     const numPv = h('span', { class: 'forja-num', 'data-num': 'pv' }, `${pvAntes}/${pvMaxAntes}`);
     const numPm = h('span', { class: 'forja-num', 'data-num': 'pm' }, '0');
     const seguir4 = botao(textos.cenas.continuar, () => {}, { classe: 'btn-principal', desabilitado: true });
@@ -369,8 +371,8 @@ export function telaSalao(): Tela {
       estatuasTela: motor ? Object.fromEntries(MAPA.estatuas.map((e) => { const q = naTela(e.foco.x, e.foco.y); return [e.id, { x: Math.round(q.x), y: Math.round(q.y) }]; })) : null,
       coluna: efeitos?.estado() ?? null,
       forja: etapaForja,
-      pvMaxForja: classe ? pvPrimeiroNivel(classe, p.atributosFinais) : null,
-      pmMaxForja: classe ? pmPrimeiroNivel(classe, p.atributosFinais, p.raca) : null,
+      pvMaxForja: pvDaClasse(p),
+      pmMaxForja: pmDaClasse(p),
     }),
   });
 

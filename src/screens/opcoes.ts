@@ -2,6 +2,10 @@ import { audio } from '../core/audio';
 import { animacoesReduzidas, atualizarConfig, getEstado, tremoresLigados, type Config } from '../core/estado';
 import { botaoTelaCheia, dicaIphone, suportaTelaCheia } from '../core/telaCheia';
 import { escolhaDoDado } from './escolhaDado';
+import { segredosDasOpcoes } from '../segredos/ligar';
+import { dadoEscolhido } from '../narrativa/dado';
+import { telaAtual } from '../core/telas';
+import { localAtual } from '../segredos/registro';
 import { textos } from '../core/textos';
 import { abrirModal, botao, h } from '../core/ui';
 import { abrirCreditos } from './creditos';
@@ -69,6 +73,13 @@ export function abrirOpcoes(): void {
     zerarDicas();
     aviso.textContent = t.dicasZeradas;
   }, { classe: 'btn-discreto opcao-rever-dicas' });
+  // Fase 6D: trocar a cor do dado 7 vezes seguidas (o Dado arco-íris aparece logo depois da bênção).
+  const caixaDado = h('div', { class: 'opcao opcao-dado' }, h('p', { class: 'opcao-rotulo' }, t.dado));
+  const local = telaAtual() === 'menu' ? textos.bencaos.localOpcoes : `${textos.bencaos.localOpcoes} · ${localAtual()}`;
+  const trocou = segredosDasOpcoes(dadoEscolhido().id, local, () => {
+    caixaDado.querySelector('.escolha-dado')?.replaceWith(escolhaDoDado(trocou));
+  });
+  caixaDado.append(escolhaDoDado(trocou));
   const corpo = h('div', { class: 'opcoes' },
     controleVolume(t.musica, 'musica'),
     controleVolume(t.efeitos, 'efeitos', testarEfeito),
@@ -76,7 +87,7 @@ export function abrirOpcoes(): void {
     h('div', { class: 'opcao opcao-linha' }, h('label', { for: 'opcao-tremores' }, t.tremores), tremores),
     h('div', { class: 'opcao opcao-linha' }, h('label', { for: 'opcao-animacoes' }, t.animacoesReduzidas), reduzidas),
     h('p', { class: 'opcao-nota' }, t.animacoesDica),
-    h('div', { class: 'opcao opcao-dado' }, h('p', { class: 'opcao-rotulo' }, t.dado), escolhaDoDado()),
+    caixaDado,
     telaCheia,
     dicaIphone('opcao-dica-iphone'),
     h('div', { class: 'opcao opcao-linha' }, h('label', { for: 'opcao-dicas' }, t.dicas), dicas),

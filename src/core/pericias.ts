@@ -1,6 +1,6 @@
 import ORIGENS_JSON from '../data/origens.json';
 import { racaPorId } from './regras';
-import type { Atributo, Personagem } from './estado';
+import { atributosDe, bonusDe, type Atributo, type Personagem } from './estado';
 
 /**
  * Perícias do sistema Icarus (as usadas até aqui) e o bônus do herói em cada uma.
@@ -30,6 +30,8 @@ export const PERICIAS = {
   audicao: { nome: 'Audição', atributo: 'SAB' },
   visao: { nome: 'Visão', atributo: 'SAB' },
   vontade: { nome: 'Vontade', atributo: 'SAB' },
+  // Fase 6D: a bênção dos círculos (Alétris).
+  acrobacia: { nome: 'Acrobacia', atributo: 'DES' },
 } as const satisfies Record<string, { nome: string; atributo: Atributo }>;
 
 export type IdPericia = keyof typeof PERICIAS;
@@ -42,16 +44,19 @@ export interface ParteBonus { rotulo: string; valor: number }
 /** Partes do bônus do herói na perícia (sem o d20). `extra` = bônus do próximo teste. */
 export function bonusPericia(p: Personagem, pericia: IdPericia, extra = 0): { total: number; partes: ParteBonus[] } {
   const def = PERICIAS[pericia];
-  const partes: ParteBonus[] = [{ rotulo: def.atributo, valor: p.atributosFinais[def.atributo] }];
+  const partes: ParteBonus[] = [{ rotulo: def.atributo, valor: atributosDe(p)[def.atributo] }];
   const origem = ORIGENS.find((o) => o.id === p.origem);
   if (origem && origem.pericia === def.nome) partes.push({ rotulo: 'origem', valor: origem.bonusPericia });
   const variante = racaPorId(p.raca)?.variantes?.find((v) => v.id === p.variante) as { pericias?: Record<string, number> } | undefined;
   const racial = variante?.pericias?.[def.nome];
   if (racial) partes.push({ rotulo: 'raça', valor: racial });
+  // Fase 6D: bênção de Alétris na perícia (Acrobacia, Vontade).
+  const bencao = bonusDe(p).pericias[pericia];
+  if (bencao) partes.push({ rotulo: 'bênção', valor: bencao });
   if (extra) partes.push({ rotulo: 'bônus', valor: extra });
   return { total: partes.reduce((s, x) => s + x.valor, 0), partes };
 }
 
-/** PV e Defesa antes da Forja (sem classe). */
-export const pvAntesDaForjaDe = (p: Personagem): number => 10 + p.atributosFinais.CON;
-export const defesaDe = (p: Personagem): number => 10 + p.atributosFinais.DES;
+/** PV e Defesa antes da Forja (sem classe), com os bônus das bênçãos de Alétris somados por último. */
+export const pvAntesDaForjaDe = (p: Personagem): number => 10 + atributosDe(p).CON + bonusDe(p).pv;
+export const defesaDe = (p: Personagem): number => 10 + atributosDe(p).DES + bonusDe(p).defesa;

@@ -4,6 +4,7 @@ import {
   type DadosJogo, type IdSlot, type MetaSave, type RegistroSave,
 } from './saves';
 import { levarAntigosNosTestes } from '../nuvem/conta';
+import { atributosComBonus, bonusVazio, normalizarBencaos, type BonusPermanentes, type RegistroBencao } from '../segredos/bonus';
 
 /**
  * Estado do jogo em memória. As opções ficam em `fdg.opcoes`; o resto (herói, sonho, campanha e tempo
@@ -31,7 +32,16 @@ export interface Personagem {
   /** Pedras da Forja (fase futura). */
   pedras?: { tolerancia: boolean; egide: boolean; verdade: boolean; preco: boolean };
   criadoEm: string;
+  /** Fase 6D: as bênçãos de Alétris desta jornada (uma vez cada). Saves antigos: lista vazia. */
+  bencaosAletris?: RegistroBencao[];
+  /** Fase 6D: bônus das bênçãos, separados da base; somados depois da classe em todo recálculo. */
+  bonusPermanentes?: BonusPermanentes;
 }
+
+/** Atributos da ficha: os da criação (`atributosFinais`, que nunca mudam) + os das bênçãos de Alétris. */
+export const atributosDe = (p: Personagem): MapaAtributos => atributosComBonus(p.atributosFinais, p.bonusPermanentes);
+/** Bônus permanentes (PV, PM, Defesa, perícias) das bênçãos. */
+export const bonusDe = (p: Personagem | null | undefined): BonusPermanentes => p?.bonusPermanentes ?? bonusVazio();
 
 export interface Config {
   /** 0 a 1 */
@@ -245,7 +255,7 @@ function migrar(c: Campanha, versao: number | undefined): Campanha {
 function lerJogo(dados: Partial<EstadoJogo> & { versaoSave?: number }): Pick<EstadoJogo, 'personagem' | 'sonho' | 'campanha' | 'tempoDeJogo'> {
   const base = padrao();
   return {
-    personagem: (dados.personagem as Personagem | undefined) ?? null,
+    personagem: dados.personagem ? normalizarBencaos(dados.personagem as Personagem) : null,
     sonho: {
       concluido: dados.sonho?.concluido === true,
       ouvidas: Array.isArray(dados.sonho?.ouvidas) ? dados.sonho!.ouvidas.filter((x) => typeof x === 'string') : [],
@@ -287,6 +297,7 @@ function metaDe(jogo: Pick<EstadoJogo, 'personagem' | 'sonho' | 'campanha' | 'te
     salvoEm: agora().toISOString(),
     tipo,
     dado: estado.config.dado ?? 'azul',
+    ...(p.bencaosAletris?.some((b) => b.id === 'nome') ? { escolhidoAletris: true } : {}),
   };
 }
 
@@ -319,6 +330,8 @@ function migrarSaveAntigo(): void {
 
 const estado: EstadoJogo = padrao();
 estado.config = lerOpcoes();
+/** Fase 6D: de qual slot veio o jogo em memória (o menu grava uma bênção nele, sem mexer nos outros). */
+let slotDeOrigem: IdSlot = 'auto';
 
 /**
  * Abre o jogo: migra o save antigo e carrega as opções e o save mais recente (para o Compêndio do
@@ -329,7 +342,7 @@ export function iniciarEstado(): void {
   levarAntigosNosTestes();
   estado.config = lerOpcoes();
   const recente = maisRecente();
-  if (recente) Object.assign(estado, jogoDoRegistro(recente.registro));
+  if (recente) { Object.assign(estado, jogoDoRegistro(recente.registro)); slotDeOrigem = recente.slot; }
 }
 
 export const getEstado = (): Readonly<EstadoJogo> => estado;
@@ -342,7 +355,7 @@ export function recarregarDoArmazem(): void {
   const config = estado.config;
   Object.assign(estado, padrao(), { config });
   const recente = maisRecente();
-  if (recente) Object.assign(estado, jogoDoRegistro(recente.registro));
+  if (recente) { Object.assign(estado, jogoDoRegistro(recente.registro)); slotDeOrigem = recente.slot; }
 }
 
 /** Grava o jogo em andamento no automático agora (convidado que acabou de criar conta). */
@@ -388,8 +401,23 @@ export function carregarSlot(slot: IdSlot): boolean {
   const info = lerSlot(slot);
   if (info.estado !== 'ok') return false;
   Object.assign(estado, jogoDoRegistro(info.registro));
+  slotDeOrigem = slot;
   inicioCena = null;
   return true;
+}
+
+/**
+ * Fase 6D: grava a jornada em memória depois de uma bênção. Jogando, é o autosave de sempre; fora do
+ * jogo (tela de título, Opções do menu), grava no próprio slot de onde ela veio, sem trocar o automático.
+ */
+export function gravarJornada(): void {
+  if (!estado.personagem) return;
+  if (contando || slotDeOrigem === 'auto') { salvar(); return; }
+  const info = lerSlot(slotDeOrigem);
+  const jogo = info.estado === 'ok'
+    ? { ...(info.registro.jogo as unknown as Pick<EstadoJogo, 'personagem' | 'sonho' | 'campanha' | 'tempoDeJogo'>), personagem: estado.personagem, campanha: estado.campanha }
+    : retratoAtual(false);
+  gravarSlot(slotDeOrigem, montarRegistro(metaDe(jogo, 'manual'), copia(jogo) as unknown as DadosJogo));
 }
 
 /* ---------- tempo de jogo: só com a aba visível e fora do menu e da criação ---------- */
@@ -439,7 +467,8 @@ export function marcarAnimacoes(): void {
 
 /** Salva um herói novo (e zera o progresso do sonho, que é dele). */
 export function salvarPersonagem(p: Personagem): void {
-  estado.personagem = p;
+  estado.personagem = normalizarBencaos(p);
+  slotDeOrigem = 'auto';
   estado.sonho = { concluido: false, ouvidas: [] };
   estado.campanha = campanhaNova();
   estado.tempoDeJogo = 0;

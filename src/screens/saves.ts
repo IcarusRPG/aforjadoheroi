@@ -79,10 +79,12 @@ export function cardSave(info: InfoSlot, acoes: Node[] = [], aviso?: string, nuv
     card.append(
       h('div', { class: 'save-retratos' },
         h('img', { class: 'save-busto', src: src(ASSETS.bustoHeroi(m.raca, m.genero)), alt: '', draggable: 'false' }),
-        h('img', { class: 'save-dado', src: src(`img/dados/${m.dado ?? 'azul'}-128.webp`), alt: '', 'data-dado': m.dado ?? 'azul', draggable: 'false' })),
+        // Fase 6D: o Dado arco-íris usa o desenho do azul (as cores giram pelo CSS).
+        h('img', { class: 'save-dado', src: src(`img/dados/${m.dado === 'arco-iris' ? 'azul' : m.dado ?? 'azul'}-128.webp`), alt: '', 'data-dado': m.dado ?? 'azul', draggable: 'false' })),
       h('div', { class: 'save-info' },
         selo(info.slot),
         h('p', { class: 'save-nome' }, m.nomeHeroi),
+        m.escolhidoAletris ? h('p', { class: 'titulo-aletris save-titulo-aletris' }, fmt(textos.bencaos.titulo, m.genero)) : null,
         h('p', { class: 'save-detalhe' }, racaEClasse(m)),
         h('p', { class: 'save-detalhe save-local' }, capituloELocal(m)),
         h('p', { class: 'save-detalhe save-tempo' }, fmt(T().deJogo, 'm', { tempo: formatarTempo(m.tempoDeJogo) })),

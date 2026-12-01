@@ -31,6 +31,7 @@ import NPCS from '../data/npcs.json';
 import OBJETOS from '../data/objetos.json';
 import { montarMapa, type ObjetoMontado, type TipoObjeto } from '../exploracao/montagem';
 import { camadaNumeros, mostrarNumero, textoDoNumero } from '../core/numeros';
+import { segredosDoMapa } from '../segredos/ligar';
 const TIPOS_OBJETOS = OBJETOS as unknown as Record<string, TipoObjeto>;
 
 /**
@@ -157,6 +158,7 @@ export function telaMapa(params?: unknown): Tela {
 
   let saiu = false;
   let motor: Motor | null = null;
+  const circulos = segredosDoMapa();
   let palco: Palco | null = null;
   let fecharPausa: (() => void) | null = null;
   let ocupado = false;
@@ -873,7 +875,11 @@ export function telaMapa(params?: unknown): Tela {
       aoEntrarGatilho,
       aoSairGatilho: (id) => gatilhosDentro.delete(id),
       aoPasso: () => audio.sfx('step-marble', { taxa: 0.8 + Math.random() * 0.2, ganho: 0.3 }),
-      aoAtualizar: () => { atualizarSeguidores(); atualizarSetaDestino(); atualizarIndicadores(); },
+      aoAtualizar: () => {
+        atualizarSeguidores(); atualizarSetaDestino(); atualizarIndicadores();
+        // Fase 6D: andar em círculos (a direção do movimento do herói, quadro a quadro).
+        if (motor) { const q = motor.posicao(); circulos.posicao(q.x, q.y); }
+      },
     });
     if (saiu) return m.destruir();
     motor = m;

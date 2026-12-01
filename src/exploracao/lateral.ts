@@ -85,6 +85,8 @@ export interface MotorLateral {
   limites(x0: number, x1: number): void;
   /** Parede invisível à esquerda (Parte 5). */
   paredeEsquerda(x: number | null): void;
+  /** Fase 6D: a cada quadro com parede, o x do herói e se ele está empurrando contra ela. */
+  aoParede(fn: ((x: number, parede: number, empurrando: boolean) => void) | null): void;
   /** Luz da tocha: raio relativo (1 = normal; 0 = apagada) e luz ambiente (0 a 1), com transição. */
   luz(o: { raio?: number; ambiente?: number; ms?: number }): Promise<void>;
   /** Silhueta dourada fraca do herói (no escuro total). */
@@ -157,6 +159,8 @@ export function criarMotorLateral(o: OpcoesLateral): Promise<MotorLateral> {
         const cam = this.cameras.main;
         let lim: [number, number] = [...o.limites];
         let parede: number | null = null;
+        let ouvinteParede: ((x: number, parede: number, empurrando: boolean) => void) | null = null;
+        let empurrandoParede = false;
         const mundoW = o.paineis.reduce((m, p) => Math.max(m, p.x + p.w), 0);
         cam.setBounds(0, 0, mundoW, o.altura);
         const zoomCamera = () => cam.height / o.altura;
@@ -372,7 +376,10 @@ export function criarMotorLateral(o: OpcoesLateral): Promise<MotorLateral> {
             else if (!noAr && Math.abs(e.y) < 0.05) direcao = 'frente';
           }
           const minX = Math.max(lim[0] + 40, parede ?? -Infinity);
+          // Fase 6D: tentou passar da parede invisível (o alcapão conta as batidas).
+          empurrandoParede = parede !== null && x < parede + 0.5 && vx < 0;
           x = Phaser.Math.Clamp(x, minX, lim[1] - 40);
+          if (parede !== null) ouvinteParede?.(x, parede, empurrandoParede);
           const [a, b] = faixa(x);
           y = Phaser.Math.Clamp(y, a, b);
           // Sprite
@@ -453,6 +460,7 @@ export function criarMotorLateral(o: OpcoesLateral): Promise<MotorLateral> {
           alcancePulo(f) { fatorPulo = f; },
           limites(x0, x1) { lim = [x0, x1]; },
           paredeEsquerda(px) { parede = px; },
+          aoParede(fn) { ouvinteParede = fn; },
           luz(op) {
             return new Promise<void>((ok) => {
               const ms = op.ms ?? 0;

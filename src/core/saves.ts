@@ -38,6 +38,8 @@ export interface MetaSave {
   versaoSave: number;
   /** Dado escolhido quando o jogo foi salvo (aparece no card). */
   dado?: string;
+  /** Fase 6D: o herói tem o título "Escolhid{o|a} de Alétris" (aparece no card). */
+  escolhidoAletris?: boolean;
 }
 
 /** O retrato do jogo guardado no save (o formato interno é do estado do jogo). */
@@ -65,6 +67,8 @@ export type InfoSlot =
 let relogioSimulado: number | null = null;
 /** Data "de agora" (os testes podem simular outra, para conferir o "há 3 dias"). */
 export const agora = (): Date => (relogioSimulado === null ? new Date() : new Date(relogioSimulado));
+/** Fase 6D: o relógio simulado (testes) está ligado? */
+export const relogioSimuladoAtivo = (): boolean => relogioSimulado !== null;
 export function definirRelogio(iso: string | null): void {
   relogioSimulado = iso === null ? null : new Date(iso).getTime();
 }

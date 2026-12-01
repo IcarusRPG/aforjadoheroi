@@ -7,6 +7,7 @@ import { definirRelogio, listarSlots } from './saves';
 import { estadoTutorial } from './tutorial';
 import { estadoCaderno } from './caderno';
 import { estadoEtapas } from './etapas';
+import { ganchosSegredos } from '../segredos/ligar';
 
 /**
  * Ganchos de teste (só com ?test=1), comuns a todas as telas do jogo. Cada tela acrescenta os seus
@@ -65,13 +66,14 @@ const ganchosSaves = () => ({
 export function registrarGanchosBase(): void {
   const w = window as unknown as { __fdg?: Record<string, unknown> };
   if (!modoTeste() || w.__fdg) return;
-  w.__fdg = { ...ganchosSaves(), state: () => ({ ...estadoProgresso(), tela: null }) };
+  w.__fdg = { ...ganchosSaves(), ...ganchosSegredos(), state: () => ({ ...estadoProgresso(), tela: null }) };
 }
 
 export function registrarGanchos(extra: Record<string, unknown>): void {
   if (!modoTeste()) return;
   (window as unknown as { __fdg: unknown }).__fdg = {
     ...ganchosSaves(),
+    ...ganchosSegredos(),
     forceRoll: (v: number[]) => forcarD20(v),
     /** Esvazia a fila de rolagens forçadas (a fila acumula). */
     clearRoll: () => limparD20Forcados(),

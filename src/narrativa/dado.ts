@@ -4,6 +4,7 @@ import { audio } from '../core/audio';
 import { animacoesReduzidas, getEstado } from '../core/estado';
 import { h } from '../core/ui';
 import { turbo } from '../core/turbo';
+import { jaTem } from '../segredos/bonus';
 
 /**
  * O d20 animado (Fase 5), com a imagem do dado escolhido (Opções → Dado; padrão azul). O resultado é
@@ -21,7 +22,16 @@ export interface DefDado { id: string; nome: string; imagem: string }
 export const LISTA_DADOS = (DADOS as { padrao: string; dados: DefDado[] }).dados;
 export const DADO_PADRAO = (DADOS as { padrao: string }).padrao;
 
-export const dadoEscolhido = (): DefDado => LISTA_DADOS.find((d) => d.id === getEstado().config.dado) ?? LISTA_DADOS.find((d) => d.id === DADO_PADRAO)!;
+/**
+ * Fase 6D: o Dado arco-íris, só para quem ganhou a bênção `dado` nesta jornada. É o desenho do dado azul
+ * com as cores girando (filtro de matiz no CSS), sem arte nova.
+ */
+export const DADO_ARCO_IRIS: DefDado = { id: 'arco-iris', nome: 'Dado arco-íris', imagem: 'img/dados/azul' };
+export const arcoIrisLiberado = (): boolean => jaTem(getEstado().personagem, 'dado');
+/** Os dados que o jogador pode escolher agora. */
+export const listaDados = (): DefDado[] => (arcoIrisLiberado() ? [...LISTA_DADOS, DADO_ARCO_IRIS] : LISTA_DADOS);
+
+export const dadoEscolhido = (): DefDado => listaDados().find((d) => d.id === getEstado().config.dado) ?? LISTA_DADOS.find((d) => d.id === DADO_PADRAO)!;
 
 /** URL da imagem do dado no tamanho mais próximo (500, 256 ou 128 px). */
 export function imagemDoDado(d: DefDado, px: number): string {

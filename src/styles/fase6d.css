@@ -1,0 +1,208 @@
+/* ==========================================================================
+   Fase 6D: Bênçãos de Alétris (a cena, a escolha do atributo, a Pena, o Dado arco-íris, o título e a
+   página do Compêndio).
+   ========================================================================== */
+
+:root { --arco-iris: linear-gradient(100deg, #ff4d6d, #ff9f40, #ffe066, #5ee07a, #4cc3ff, #7a6cff, #d46cff); }
+
+/* ---------- a cena ---------- */
+.bencao-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 50% 35%, rgba(46, 26, 70, 0.92), rgba(8, 5, 14, 0.97) 70%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  overflow: hidden auto;
+  box-sizing: border-box;
+}
+.bencao-fundo.visivel { opacity: 1; }
+.bencao-fundo.saindo { opacity: 0; transition-duration: 0.3s; }
+.bencao-fundo.reduzida { transition-duration: 0.3s; }
+
+/* A piscada: um gradiente de arco-íris que atravessa a tela em 0,6 s. */
+.bencao-arco {
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 60%;
+  background: linear-gradient(90deg, transparent, #ff4d6d 18%, #ff9f40 30%, #ffe066 42%, #5ee07a 54%, #4cc3ff 66%, #7a6cff 78%, transparent);
+  opacity: 0.85;
+  filter: blur(18px);
+  transform: skewX(-14deg);
+  animation: bencao-arco 0.6s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes bencao-arco { to { left: 120%; opacity: 0.35; } }
+
+.bencao-conteudo {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 520px);
+  animation: bencao-entra 0.7s 0.25s ease both;
+}
+.bencao-fundo.reduzida .bencao-conteudo { animation: none; }
+@keyframes bencao-entra { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+
+.bencao-figura { position: relative; display: grid; place-items: center; height: clamp(150px, 36dvh, 380px); aspect-ratio: 603 / 900; }
+.bencao-aletris { position: relative; height: 100%; width: auto; object-fit: contain; filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.25)); }
+/* O brilho que muda de cor (atrás da imagem). */
+.bencao-aura {
+  position: absolute;
+  inset: 6% -12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 120, 200, 0.6), rgba(120, 180, 255, 0.35) 55%, transparent);
+  filter: blur(14px);
+  animation: bencao-matiz 4s linear infinite;
+}
+@keyframes bencao-matiz { to { filter: blur(14px) hue-rotate(360deg); } }
+.animacoes-reduzidas .bencao-aura { animation: none; }
+
+.bencao-lado { display: grid; gap: 10px; justify-items: center; width: 100%; }
+.bencao-frase {
+  margin: 0;
+  max-width: 34ch;
+  text-align: center;
+  font-family: var(--fonte-titulo, 'Cinzel', serif);
+  font-size: clamp(1rem, 4.2vw, 1.3rem);
+  line-height: 1.35;
+  color: #f2c14e;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+.bencao-cartao {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  width: 100%;
+  padding: 12px 14px 14px;
+  border-radius: 14px;
+  background: rgba(20, 12, 30, 0.88);
+  border: 2px solid transparent;
+  background-image: linear-gradient(rgba(20, 12, 30, 0.95), rgba(20, 12, 30, 0.95)), var(--arco-iris);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-sizing: border-box;
+  color: #f4ead8;
+}
+.bencao-rotulo { margin: 0; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: #c8b9a4; }
+.bencao-premio { margin: 0; font-size: clamp(1.05rem, 4.4vw, 1.3rem); font-weight: 800; text-align: center; }
+.bencao-instrucao { margin: 0; font-size: 0.9rem; text-align: center; color: #e4d6c0; }
+.bencao-efeito { margin: 0; min-height: 1.2em; font-size: 0.85rem; text-align: center; color: #9fd8ff; }
+.bencao-atributos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.bencao-atributo {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-height: 48px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.bencao-atributo[aria-checked='true'] { border-color: #f2c14e; background: rgba(242, 193, 78, 0.18); box-shadow: 0 0 0 2px rgba(242, 193, 78, 0.35); }
+.bencao-sigla { font-weight: 800; letter-spacing: 0.06em; }
+.bencao-valores { font-size: 0.82rem; color: #e4d6c0; }
+.bencao-receber { min-height: 48px; min-width: 200px; }
+
+/* Celular deitado: Alétris à esquerda, a frase e o cartão à direita. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .bencao-conteudo { grid-template-columns: auto minmax(0, 1fr); align-items: center; width: min(100%, 760px); gap: 16px; }
+  .bencao-figura { height: min(78dvh, 340px); }
+  .bencao-atributos { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .bencao-receber { min-height: 44px; }
+}
+
+/* ---------- Pena de Arco-íris ---------- */
+.icone-pena { display: inline-block; width: 40px; height: 40px; flex: none; }
+.icone-pena svg { width: 100%; height: 100%; animation: pena-matiz 3.5s linear infinite; }
+@keyframes pena-matiz { to { filter: hue-rotate(360deg); } }
+.animacoes-reduzidas .icone-pena svg { animation: none; }
+.item-linha .icone-pena { width: 44px; height: 44px; }
+
+.pena-oferta {
+  position: absolute;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 14px 4px 6px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-image: linear-gradient(#21142e, #21142e), var(--arco-iris);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  color: #fff4dc;
+  font: 700 0.95rem var(--fonte-texto, sans-serif);
+  transform: translateX(-50%);
+  cursor: pointer;
+  animation: pena-entra 0.25s ease both;
+}
+.pena-oferta .icone-pena { width: 34px; height: 34px; }
+.pena-oferta-barra { position: absolute; left: 14px; right: 14px; bottom: 3px; height: 3px; border-radius: 2px; background: var(--arco-iris); transform-origin: left; animation: pena-tempo var(--tempo, 3s) linear forwards; }
+@keyframes pena-tempo { to { transform: scaleX(0); } }
+@keyframes pena-entra { from { opacity: 0; transform: translate(-50%, 8px); } }
+.rolagem .pena-oferta { position: relative; left: auto; bottom: auto; transform: none; margin: 4px auto 0; animation: none; }
+
+/* ---------- Dado arco-íris (o desenho do dado azul com as cores girando) ---------- */
+.dado[data-dado='arco-iris'] .dado-img { animation: dado-matiz 3s linear infinite; }
+@keyframes dado-matiz { to { filter: hue-rotate(360deg) saturate(1.4); } }
+.animacoes-reduzidas .dado[data-dado='arco-iris'] .dado-img { animation: none; filter: hue-rotate(140deg) saturate(1.4); }
+.save-dado[data-dado='arco-iris'] { animation: dado-matiz 3s linear infinite; }
+.escolha-dado-selo {
+  display: block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #1c1226;
+  background: var(--arco-iris);
+}
+
+/* ---------- título e tempestade ---------- */
+.titulo-aletris {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--arco-iris);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.save-titulo-aletris { margin: 0; }
+.batalha-tempestade {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-left: 0.35em;
+  vertical-align: -0.15em;
+  border-radius: 50%;
+  background: conic-gradient(#ff4d6d, #ff9f40, #ffe066, #5ee07a, #4cc3ff, #7a6cff, #d46cff, #ff4d6d);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- Compêndio: Bênçãos de Alétris ---------- */
+.compendio-bencaos-topo { display: flex; align-items: center; gap: 12px; padding: 6px 4px 10px; }
+.compendio-bencaos-img { height: 96px; width: auto; filter: drop-shadow(0 0 10px rgba(200, 140, 255, 0.45)); }
+.compendio-bencaos-titulo { margin: 0; font-family: var(--fonte-titulo, 'Cinzel', serif); font-size: 1.05rem; }
+.compendio-bencaos-contador { margin: 2px 0 0; font-size: 1.4rem; font-weight: 800; color: #f2c14e; }
+.compendio-bencao { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); }
+.compendio-bencao + .compendio-bencao { margin-top: 8px; }
+.compendio-bencao .bencao-c-frase { margin: 0; font-style: italic; color: #f2c14e; }
+.compendio-bencao .bencao-c-linha { margin: 0; font-size: 0.88rem; }
+.compendio-bencao .bencao-c-linha strong { color: #d9c8ae; }
+.compendio-bencao.bloqueada { display: flex; align-items: center; gap: 10px; min-height: 52px; color: #9d917f; }
+.compendio-bencao.bloqueada .silhueta { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, 0.35); }
+
+/* O busto do Artho recebe toques durante a fala dele (o resto dos bustos continua sem toque). */
+.cena-busto[data-npc='artho']:not(.apagado):not([hidden]) { pointer-events: auto; }

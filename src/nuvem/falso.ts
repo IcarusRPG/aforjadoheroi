@@ -60,7 +60,7 @@ function gravar(s: Servidor) {
 
 let seq = 0;
 const novoId = (p: string) => `${p}${Date.now().toString(36)}${(seq++).toString(36)}`;
-const publico = (u: UsuarioFalso): Usuario => ({ id: u.id, name: u.name, email: u.email, verified: u.verified, birthDate: u.birthDate });
+const publico = (u: UsuarioFalso): Usuario => ({ id: u.id, name: u.name, email: u.email, verified: u.verified, birthDate: u.birthDate, ...(u.bencaos ? { bencaos: [...u.bencaos] } : {}) });
 
 export function criarClienteFalso(): ClienteNuvem {
   /** Toda chamada "de rede" passa por aqui: assíncrona, e falha se o teste desligou a conexão. */
@@ -152,6 +152,7 @@ export function criarClienteFalso(): ClienteNuvem {
       const u = logado(s);
       if (d.name !== undefined) u.name = d.name;
       if (d.birthDate !== undefined) u.birthDate = d.birthDate;
+      if (d.bencaos !== undefined) u.bencaos = [...d.bencaos];
       return publico(u);
     }),
     trocarSenha: (atual, nova, confirmacao) => rede((s) => {

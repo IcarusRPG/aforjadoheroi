@@ -14,6 +14,7 @@ import {
 } from '../core/progresso';
 import { textos } from '../core/textos';
 import { botao, esperar, h } from '../core/ui';
+import { tocouBustoArtho } from '../segredos/ligar';
 import RETRATOS from '../data/retratos.json';
 import { efeitoMemoria, type ModoMemoria } from './memoria';
 import { atende, cenaGlobal, interpolar, type Cena, type Efeitos, type Escolha, type Fala, type Seguir } from './capitulo';
@@ -133,6 +134,14 @@ export function criarPalco(o: OpcoesPalco): Palco {
   const bustoHeroi = h('img', { class: 'cena-busto-heroi', alt: p?.nome ?? '', draggable: 'false', hidden: true });
   if (p) { bustoHeroi.src = src(ASSETS.bustoHeroi(p.raca, p.genero)); bustoHeroi.dataset.retrato = ASSETS.bustoHeroi(p.raca, p.genero); }
   const bustos = h('div', { class: 'cena-bustos', hidden: true }, ladoNpc, bustoHeroi);
+  // Fase 6D: tocar no busto do Artho durante uma fala dele (7 vezes em 4 s). O toque no busto é separado
+  // do toque na caixa de texto: não avança o diálogo.
+  busto.addEventListener('pointerdown', (e) => {
+    if (busto.dataset.npc !== 'artho' || busto.classList.contains('apagado')) return;
+    e.stopPropagation();
+    tocouBustoArtho();
+  });
+  busto.addEventListener('click', (e) => { if (busto.dataset.npc === 'artho') e.stopPropagation(); });
   const nome = h('p', { class: 'cena-nome', hidden: true });
   const texto = h('p', { class: 'cena-texto' });
   const seta = h('span', { class: 'cena-seta', 'aria-hidden': 'true' }, '▾');
@@ -413,7 +422,7 @@ export function criarPalco(o: OpcoesPalco): Palco {
    *   escolhe nada (só o botão "Continuar", que não é uma escolha);
    * - a tecla tratada aqui tem preventDefault: a página não rola e o mapa não interage com a mesma tecla.
    */
-  const ABERTOS = '.modal-fundo, .rolagem-fundo, .compendio-fundo, .caderno-fundo, .livro, .dica-tutorial, .tutorial-fundo, .saves-fundo';
+  const ABERTOS = '.modal-fundo, .rolagem-fundo, .compendio-fundo, .caderno-fundo, .livro, .dica-tutorial, .tutorial-fundo, .saves-fundo, .bencao-fundo';
   function teclado(e: KeyboardEvent) {
     if (destruido || !el.isConnected || document.querySelector(ABERTOS)) return;
     const k = e.key;

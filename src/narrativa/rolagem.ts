@@ -5,6 +5,8 @@ import { textos } from '../core/textos';
 import { botao, esperar, h } from '../core/ui';
 import { criarDado } from './dado';
 import { turbo } from '../core/turbo';
+import { rolarD20 } from '../core/dados';
+import { ofertaPena } from '../segredos/pena';
 
 /**
  * O d20 na tela (o dado escolhido, animado: ver dado.ts), para no resultado, mostra a conta
@@ -26,6 +28,8 @@ export interface OpcoesRolagem {
 }
 
 export interface ResultadoRolagem {
+  /** O d20 que valeu (pode ser o da Pena de Arco-íris, Fase 6D). */
+  d20: number;
   total: number;
   sucesso: boolean;
   critico: boolean;
@@ -45,13 +49,13 @@ export function contaDaRolagem(d20: number, partes: ParteBonus[]): { total: numb
 export function avaliar(d20: number, partes: ParteBonus[], alvo: number): ResultadoRolagem {
   const { total, conta } = contaDaRolagem(d20, partes);
   const critico = d20 === 20;
-  return { total, conta, critico, sucesso: critico || total >= alvo };
+  return { d20, total, conta, critico, sucesso: critico || total >= alvo };
 }
 
 export async function mostrarRolagem(raiz: HTMLElement, o: OpcoesRolagem): Promise<ResultadoRolagem> {
   // Tutorial: o primeiro teste explica o d20 + bônus contra a CD (antes de rolar).
   await dica('teste');
-  const r = avaliar(o.d20, o.partes, o.alvo);
+  let r = avaliar(o.d20, o.partes, o.alvo);
   const dado = criarDado({ tamanho: 140, classe: 'rolagem-dado' });
   const d20 = dado.el;
   const conta = h('p', { class: 'rolagem-conta' });
@@ -68,15 +72,27 @@ export async function mostrarRolagem(raiz: HTMLElement, o: OpcoesRolagem): Promi
   fundo.addEventListener('pointerdown', pular);
   await dado.rolar(o.d20, { curto: (o.giroMs ?? 1000) < 1000 });
   fundo.removeEventListener('pointerdown', pular);
-  d20.classList.add(r.sucesso ? 'sucesso' : 'falha');
-  if (r.critico) {
-    critico.hidden = false;
-    d20.classList.add('critico');
+  const mostrarResultado = () => {
+    d20.classList.remove('sucesso', 'falha', 'critico');
+    caixa.classList.remove('sucesso', 'falha');
+    d20.classList.add(r.sucesso ? 'sucesso' : 'falha');
+    critico.hidden = !r.critico;
+    if (r.critico) d20.classList.add('critico');
+    conta.textContent = `${r.conta} · ${o.rotuloAlvo ?? 'CD'} ${o.alvo}`;
+    veredito.textContent = r.sucesso ? T().sucesso : T().falha;
+    caixa.classList.add(r.sucesso ? 'sucesso' : 'falha', 'resolvida');
+    (caixa as HTMLElement).dataset.resultado = r.sucesso ? 'sucesso' : 'falha';
+  };
+  mostrarResultado();
+  // Fase 6D: a Pena de Arco-íris (por 3 s) refaz a rolagem; o resultado novo vale, mesmo se for pior.
+  if (await ofertaPena(caixa)) {
+    const novo = rolarD20();
+    r = avaliar(novo, o.partes, o.alvo);
+    conta.textContent = '';
+    veredito.textContent = '';
+    await dado.rolar(novo, { curto: true });
+    mostrarResultado();
   }
-  conta.textContent = `${r.conta} · ${o.rotuloAlvo ?? 'CD'} ${o.alvo}`;
-  veredito.textContent = r.sucesso ? T().sucesso : T().falha;
-  caixa.classList.add(r.sucesso ? 'sucesso' : 'falha', 'resolvida');
-  (caixa as HTMLElement).dataset.resultado = r.sucesso ? 'sucesso' : 'falha';
 
   if (o.esperarToque !== false) {
     await new Promise<void>((ok) => {

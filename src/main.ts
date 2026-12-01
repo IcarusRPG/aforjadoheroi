@@ -23,6 +23,7 @@ import './styles/fase6-forja.css';
 import './styles/paisagem.css';
 import './styles/conta.css';
 import './styles/fase6c.css';
+import './styles/fase6d.css';
 
 import { instalarProtecoes } from './core/carregar';
 import { definirConstrutorLocal, iniciarEstado, marcarAnimacoes } from './core/estado';
@@ -47,6 +48,7 @@ import { telaSalao } from './screens/salao';
 import { rotaDeConta, telaContaLink, telaEntrada, telaPrivacidade } from './screens/entrada';
 import { verificarSessaoAoAbrir } from './screens/conta';
 import { iniciarConta } from './nuvem/conta';
+import { iniciarSegredos } from './segredos/ligar';
 
 // Antes de tudo: pedaço que não veio depois de um deploy, erros não tratados e service workers antigos.
 instalarProtecoes();
@@ -77,6 +79,8 @@ definirConstrutorLocal(localDoJogo);
 // Fase 4C: a conta escolhe onde ficam os saves (nuvem, convidado) antes de abrir o save mais recente.
 iniciarConta();
 iniciarEstado();
+// Fase 6D: os segredos de Alétris (só escutam; nada muda no jogo normal).
+iniciarSegredos();
 
 // A página de privacidade e os links do e-mail abrem direto, sem o carregamento do jogo.
 const rota = rotaDeConta();

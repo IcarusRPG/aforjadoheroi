@@ -2,7 +2,7 @@ import REGIOES from '../data/regioes.json';
 import { ASSETS, SFX_CAPITULO, SFX_FASE4, src, type NomeSfx } from '../core/assets';
 import { audio } from '../core/audio';
 import { lerDado, rolar, rolarD20 } from '../core/dados';
-import { atualizarCampanha, getEstado, marcarFlag } from '../core/estado';
+import { atributosDe, atualizarCampanha, getEstado, marcarFlag } from '../core/estado';
 import { estadoProgresso, registrarGanchos } from '../core/ganchos';
 import { bonusPericia, defesaDe, pvAntesDaForjaDe, type IdPericia } from '../core/pericias';
 import { ITENS_DEF, curarCom, darItem, encontrarCriatura, mudarRelacao, qtdItem, somarContador } from '../core/progresso';
@@ -16,6 +16,9 @@ import { criarDado } from '../narrativa/dado';
 import { abrirMenuPausa } from './pausa';
 import { dica as dicaTutorial } from '../core/tutorial';
 import { alvoDoElemento, camadaNumeros, mostrarNumero, textoDoNumero, type TipoNumero } from '../core/numeros';
+import { segredosDaBatalha } from '../segredos/ligar';
+import { aguardarBencaos } from '../segredos/registro';
+import { ofertaPena, temPena } from '../segredos/pena';
 
 /**
  * Batalha no estilo Final Fantasy VI: até 3 inimigos à esquerda (em formação escalonada, virados para a
@@ -79,6 +82,8 @@ export function telaBatalha(params?: unknown): Tela {
   let ordem: { id: string; nome: string; valor: number }[] = [];
   let inimigos: Inimigo[] = [];
   let saiu = false;
+  /** Fase 6D: a bênção da tempestade (+1 de dano em todos os ataques do herói até o fim deste combate). */
+  let tempestade = false;
 
   // ---- elementos ----
   const arena = h('div', { class: 'batalha-arena' });
@@ -120,6 +125,10 @@ export function telaBatalha(params?: unknown): Tela {
     h('div', { class: 'janela-esquerda' }, listaComandos, dica),
     h('div', { class: 'janela-direita' }, ficha, btnRegistro));
   const el = h('div', { class: 'tela-batalha' }, arena, janela, caixaLog);
+  // Fase 6D: rabisco no fundo / sacudir (tempestade), defesa nos ratos e vitória com 1 PV.
+  const segredos = segredosDaBatalha({ arena, idBatalha: def.id, treino, aoTempestade: () => { tempestade = true; atualizarFicha(); } });
+  const iconeTempestade = h('span', { class: 'batalha-tempestade', role: 'img', 'aria-label': textos.bencaos.tempestadeAtiva, title: textos.bencaos.tempestadeAtiva, hidden: true });
+  ficha.querySelector('.ficha-nome')!.append(iconeTempestade);
 
   let heroi!: SpriteBatalha;
 
@@ -142,6 +151,7 @@ export function telaBatalha(params?: unknown): Tela {
     barraPv.classList.toggle('baixo', frac <= 0.25);
     numeroPv.textContent = `${Math.max(0, pvHeroi)} / ${pvMax}`;
     status.textContent = heroiCaido ? ` · ${T.caido}` : '';
+    iconeTempestade.hidden = !tempestade;
   }
 
   /** Pose parada do herói: ajoelhado com 25% dos PV ou menos; caído com 0 ou derrubado. */
@@ -393,20 +403,30 @@ export function telaBatalha(params?: unknown): Tela {
   // ---- ações do herói ----
   async function bicuda(alvo: Inimigo, prefixo = '') {
     const luta = bonusPericia(p, 'luta');
-    const d = rolarD20();
+    let d = rolarD20();
     const defAlvo = alvo.dados.defesa + alvo.defesaExtra;
+    msg(prefixo || fmt(T.bicuda, p.genero, { nome: p.nome }));
+    await dadoNaArena(d, heroi);
+    // Fase 6D: a Pena de Arco-íris refaz a rolagem do ataque (o resultado novo vale, mesmo pior).
+    if (await ofertaPena(arena)) { d = rolarD20(); await dadoNaArena(d, heroi); }
     const r = avaliar(d, luta.partes, defAlvo);
     const acerto = d !== 1 && (d === 20 || r.total >= defAlvo);
     const critico = d === 20;
-    msg(prefixo || fmt(T.bicuda, p.genero, { nome: p.nome }));
-    await dadoNaArena(d, heroi);
     let dano = 0;
     let rolagemDano = '';
     if (acerto) {
-      const forca = p.atributosFinais.FOR;
-      const [dd] = rolar(1, 4);
-      dano = Math.max(1, dd + forca) * (critico ? 2 : 1);
-      rolagemDano = `1d4${sinal(forca)} = ${Math.max(1, dd + forca)}${critico ? ` × 2 = ${dano}` : ''}`;
+      const forca = atributosDe(p).FOR;
+      const rolarDano = () => {
+        const [dd] = rolar(1, 4);
+        dano = Math.max(1, dd + forca) * (critico ? 2 : 1) + (tempestade ? 1 : 0);
+        rolagemDano = `1d4${sinal(forca)} = ${Math.max(1, dd + forca)}${critico ? ` × 2` : ''}${tempestade ? ' + 1' : ''}${critico || tempestade ? ` = ${dano}` : ''}`;
+      };
+      rolarDano();
+      // A Pena também vale para o dano: o valor aparece e, se usar, rola de novo.
+      if (temPena()) {
+        msg(textos.bencaos.pena.dano.replace('{conta}', rolagemDano));
+        if (await ofertaPena(arena)) { rolarDano(); msg(textos.bencaos.pena.dano.replace('{conta}', rolagemDano)); await esperar(700); }
+      }
     }
     await heroi.atacar('ataque', 20, async () => {
       if (!acerto) {
@@ -464,7 +484,7 @@ export function telaBatalha(params?: unknown): Tela {
     const venceu = tH > tA;
     const ela = alvo.dados.id === 'nyme' || alvo.dados.id === 'ratazana';
     const veredito = venceu ? (ela ? T.elaCai : T.eleCai) : (ela ? T.elaAguenta : T.eleAguenta);
-    const linha = `${T.cmd.rasteira}: ${dH} + FOR ${p.atributosFinais.FOR} = ${tH} × ${T.fortitudeDe.replace('{nome}', alvo.nome)}: ${dA} + ${forti} = ${tA} · ${veredito}`;
+    const linha = `${T.cmd.rasteira}: ${dH} + FOR ${atributosDe(p).FOR} = ${tH} × ${T.fortitudeDe.replace('{nome}', alvo.nome)}: ${dA} + ${forti} = ${tA} · ${veredito}`;
     msg(fmt(T.rasteiraMsg, p.genero, { nome: p.nome }));
     sfx('rasteira');
     await heroi.rasteira(() => {
@@ -683,6 +703,7 @@ export function telaBatalha(params?: unknown): Tela {
       registrar(fmt(T.aguardando, p.genero, { nome: p.nome }));
       await esperar(900);
     }
+    segredos.turno(escolha.cmd);
   }
 
   // ---- fim ----
@@ -708,7 +729,9 @@ export function telaBatalha(params?: unknown): Tela {
     if (def.flagDano && causouDano) marcarFlag(def.flagDano);
     atualizarCampanha({ pvAtual: treino ? pvAntes : pvHeroi });
     if (!treino) marcarFlag('venceu_' + def.id.split('-')[0]);
+    segredos.fim({ vitoria: true, pv: pvHeroi });
     await esperar(600);
+    await aguardarBencaos();
     mostrarContinuar(prm.vitoria);
   }
 
@@ -751,6 +774,9 @@ export function telaBatalha(params?: unknown): Tela {
         if (fim || saiu) break;
         const i = inimigos.find((x) => x.uid === o.id);
         if (i && !i.ativo) continue;
+        // Fase 6D: com a cena de Alétris aberta, a luta espera.
+        await aguardarBencaos();
+        if (fim || saiu) break;
         marcarVez(o.id);
         if (o.id === 'heroi') await turnoDoHeroi();
         else await turnoDoInimigo(i!);
@@ -801,7 +827,7 @@ export function telaBatalha(params?: unknown): Tela {
       vez,
       poseHeroi: heroi?.pose ?? null,
       poseInimigo: inimigos[0]?.sprite.pose ?? null,
-      heroiCaido, preparado, fim,
+      heroiCaido, preparado, fim, tempestade,
       comandos: [...listaComandos.querySelectorAll<HTMLButtonElement>('.batalha-cmd[data-comando]')].map((b) => ({ id: b.dataset.comando, habilitado: b.dataset.liberado === '1' })),
       log: [...log],
     }),
@@ -853,6 +879,7 @@ export function telaBatalha(params?: unknown): Tela {
     },
     aoSair() {
       saiu = true;
+      segredos.destruir();
       observador.disconnect();
       delete (window as unknown as { __fdg?: unknown }).__fdg;
     },

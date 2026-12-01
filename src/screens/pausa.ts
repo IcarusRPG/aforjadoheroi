@@ -17,6 +17,8 @@ import { abrirOpcoes } from './opcoes';
 import { abrirSalvar } from './saves';
 import { modoConta } from '../nuvem/conta';
 import { T as TC, abrirPainelConta } from './conta';
+import { iconePena } from '../segredos/pena';
+import { jaTem } from '../segredos/bonus';
 
 /**
  * Menu de pausa compartilhado (cenas e mapas): Continuar · Itens · Compêndio · Diário · Opções ·
@@ -32,7 +34,10 @@ function cabecalhoHeroi(): HTMLElement | null {
   });
   return h('div', { class: 'pausa-heroi' },
     h('img', { class: 'pausa-busto', src: src(ASSETS.bustoHeroi(p.raca, p.genero)), 'data-retrato': ASSETS.bustoHeroi(p.raca, p.genero), alt: '', draggable: 'false' }),
-    h('div', {}, h('p', { class: 'pausa-nome' }, p.nome), h('p', { class: 'pausa-linha' }, linha)));
+    h('div', {}, h('p', { class: 'pausa-nome' }, p.nome),
+      // Fase 6D: o título de quem deu ao herói o nome de Alétris.
+      jaTem(p, 'nome') ? h('p', { class: 'titulo-aletris pausa-titulo-aletris' }, fmt(textos.bencaos.titulo, p.genero)) : null,
+      h('p', { class: 'pausa-linha' }, linha)));
 }
 
 /**
@@ -95,6 +100,14 @@ export function abrirDiario(): void {
     const testes = (c.registro ?? []).filter((r) => r.ato === cap.numero);
     if (testes.length) corpo.append(h('h4', { class: 'diario-subtitulo' }, T.diario.testes), h('ul', { class: 'diario-testes' }, ...testes.map((r) => h('li', {}, r.texto))));
   }
+  // Fase 6D: uma linha por bênção de Alétris ("Alétris te abençoou (+1 FOR)").
+  const p = getEstado().personagem;
+  const bencaos = p?.bencaosAletris ?? [];
+  if (bencaos.length) {
+    const B = textos.bencaos;
+    corpo.append(h('h3', {}, B.diarioTitulo),
+      h('ul', { class: 'diario-bencaos' }, ...bencaos.map((b) => h('li', {}, fmt(B.diario.replace('{recompensa}', b.recompensa), p!.genero)))));
+  }
   abrirModal(T.diario.titulo, corpo, T.fechar);
 }
 
@@ -125,7 +138,8 @@ export function abrirItens(o: { aoMudarPv?: (recuperou: number) => void } = {}):
         continue;
       }
       if (n <= 0) continue;
-      const icone = h('img', { class: 'item-icone', src: src(ASSETS.item(def.icone)), alt: '', draggable: 'false' });
+      // Fase 6D: a Pena de Arco-íris é desenhada por código (sem imagem).
+      const icone = def.icone === 'codigo:pena' ? iconePena('item-icone') : h('img', { class: 'item-icone', src: src(ASSETS.item(def.icone)), alt: '', draggable: 'false' });
       const info = h('div', { class: 'item-info' }, h('p', { class: 'item-nome' }, def.contador ? def.nome : `${def.nome} ×${n}`),
         h('p', { class: 'item-texto' }, def.contador
           ? `${def.contador.rotulo} ${n}/${def.contador.total} · ${c.flags.includes('comeu_pao') ? T.faltaPao : T.intacto}`

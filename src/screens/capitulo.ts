@@ -64,7 +64,7 @@ export function telaCapitulo(params?: unknown): Tela {
   };
   btnPausa.addEventListener('click', (e) => { e.stopPropagation(); abrirPausa(); });
   const teclado = (e: KeyboardEvent) => {
-    if (fecharPausa || document.querySelector('.modal-fundo, .rolagem-fundo, .compendio-fundo')) return;
+    if (fecharPausa || document.querySelector('.modal-fundo, .rolagem-fundo, .compendio-fundo, .bencao-fundo')) return;
     if (e.key === 'Escape') { e.preventDefault(); return abrirPausa(); }
     // Espaço e Enter: o próprio palco (avança, completa e escolhe; ver narrativa/palco.ts).
   };

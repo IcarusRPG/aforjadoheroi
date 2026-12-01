@@ -41,6 +41,8 @@ export function definirPausador(p: Pausador): () => void {
   pausador = p;
   return () => { if (pausador === p) pausador = null; };
 }
+/** Fase 6D: pausa (ou retoma) a tela atual pelo mesmo pausador das dicas (a cena de Alétris). */
+export function pausarTela(sim: boolean): void { pausador?.(sim); }
 
 const fila: { d: Dica; ok: () => void }[] = [];
 let aberta: { d: Dica; ok: () => void; el: HTMLElement; fechar: () => void } | null = null;

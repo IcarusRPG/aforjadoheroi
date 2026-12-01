@@ -15,6 +15,7 @@ const paraUsuario = (r: RecordModel | null | undefined): Usuario | null =>
     email: String(r.email ?? ''),
     verified: !!r.verified,
     birthDate: typeof r.birthDate === 'string' ? r.birthDate.slice(0, 10) : '',
+    ...(Array.isArray(r.bencaos) ? { bencaos: (r.bencaos as unknown[]).filter((x): x is string => typeof x === 'string') } : {}),
   } : null;
 
 /** Traduz o erro do SDK para os casos que a interface sabe explicar. */

@@ -244,6 +244,38 @@ class GerenciadorAudio {
     this.fatorExtra = f;
     this.aplicarVolumes();
   }
+  /** Fase 6D: a música baixa por um tempo (a bênção de Alétris). */
+  private fatorBencao = 1;
+  private timerBencao = 0;
+  /** Acorde curto e mágico (gerado por código) e a música baixando por 3 s. */
+  acordeBencao(): void {
+    this.historicoSfx.push({ nome: 'acorde-bencao', taxa: 1, t: Math.round(performance.now()), tocou: true });
+    this.fatorBencao = 0.25;
+    this.aplicarVolumes();
+    window.clearTimeout(this.timerBencao);
+    this.timerBencao = window.setTimeout(() => { this.fatorBencao = 1; this.aplicarVolumes(); }, 3000);
+    const { config } = getEstado();
+    const ctx = this.ctx;
+    if (!ctx || !this.ganhoSfx || ctx.state !== 'running' || config.mudo || config.efeitos <= 0) return;
+    const t0 = ctx.currentTime;
+    // Arpejo de Lá maior com nona (lá, dó#, mi, si, lá), notas em seno e triângulo, com um brilho no fim.
+    const notas = [440, 554.37, 659.25, 987.77, 880, 1318.51];
+    notas.forEach((f, i) => {
+      const inicio = t0 + i * 0.07;
+      for (const tipo of ['sine', 'triangle'] as OscillatorType[]) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = tipo;
+        osc.frequency.value = tipo === 'triangle' ? f * 2 : f;
+        g.gain.setValueAtTime(0, inicio);
+        g.gain.linearRampToValueAtTime(tipo === 'sine' ? 0.16 : 0.035, inicio + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0008, inicio + 1.6);
+        osc.connect(g).connect(this.ganhoSfx!);
+        osc.start(inicio);
+        osc.stop(inicio + 1.7);
+      }
+    });
+  }
   abafar(sim: boolean): void {
     this.fatorAbafar = sim ? 0.3 : 1;
     this.aplicarVolumes();
@@ -422,7 +454,7 @@ class GerenciadorAudio {
     const { config } = getEstado();
     for (const c of this.canais) {
       c.el.muted = config.mudo;
-      c.el.volume = Math.max(0, Math.min(1, config.musica * c.fator * c.ganho * this.fatorAbafar * this.fatorExtra));
+      c.el.volume = Math.max(0, Math.min(1, config.musica * c.fator * c.ganho * this.fatorAbafar * this.fatorExtra * this.fatorBencao));
     }
     if (this.ganhoSfx) this.ganhoSfx.gain.value = config.mudo ? 0 : config.efeitos;
     this.ambiente?.atualizarVolume();

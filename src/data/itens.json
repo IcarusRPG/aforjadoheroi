@@ -7,5 +7,6 @@
   "lencol": { "nome": "Lençol da Vó Hulda", "tipo": "missao", "icone": "lencol", "missao": "hulda", "grupo": "Peças do varal", "total": 3 },
   "lenco": { "nome": "Lenço azul", "tipo": "missao", "icone": "lenco", "missao": "hulda", "grupo": "Peças do varal", "total": 3 },
   "camisa": { "nome": "Camisa de linho", "tipo": "missao", "icone": "camisa", "missao": "hulda", "grupo": "Peças do varal", "total": 3 },
-  "repolho": { "nome": "Repolho", "tipo": "missao", "icone": "repolho", "missao": "osric", "grupo": "Repolhos", "total": 5 }
+  "repolho": { "nome": "Repolho", "tipo": "missao", "icone": "repolho", "missao": "osric", "grupo": "Repolhos", "total": 5 },
+  "pena-arco-iris": { "nome": "Pena de Arco-íris", "tipo": "chave", "icone": "codigo:pena", "texto": "Uma pena que muda de cor quando ninguém está olhando. Uma vez, Alétris deixa você mudar o destino." }
 }

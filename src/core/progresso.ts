@@ -3,7 +3,7 @@ import COMPENDIO from '../data/compendio.json';
 import ITENS from '../data/itens.json';
 import NPCS from '../data/npcs.json';
 import { lerDado, rolar } from './dados';
-import { atualizarCampanha, getEstado, marcarFlag, temFlag, type EstadoMissao } from './estado';
+import { atributosDe, atualizarCampanha, bonusDe, getEstado, marcarFlag, temFlag, type EstadoMissao, type Personagem } from './estado';
 import { pvAntesDaForjaDe } from './pericias';
 import { textos } from './textos';
 import { avisar } from './toasts';
@@ -90,18 +90,29 @@ export function somarReais(n: number): void {
 }
 
 export const cestoIntacto = (): boolean => qtdItem('cesto-paes') > 0 && !temFlag('comeu_pao');
+/**
+ * PV e PM da classe (a Forja e, no futuro, a subida de nível): calculados com os atributos da ficha (os
+ * da criação + as bênçãos) e com os PV/PM extras das bênçãos somados DEPOIS dos valores da classe.
+ */
+export const pvDaClasse = (p: Personagem): number | null => {
+  const c = classePorId(p.classe);
+  return c ? pvPrimeiroNivel(c, atributosDe(p)) + bonusDe(p).pv : null;
+};
+export const pmDaClasse = (p: Personagem): number | null => {
+  const c = classePorId(p.classe);
+  return c ? pmPrimeiroNivel(c, atributosDe(p), p.raca) + bonusDe(p).pm : null;
+};
 /** PV máximos: antes da Forja, 10 + CON; depois (Ato I, Parte 6), os da classe. */
 export const pvMaxAtual = (): number => {
   const p = getEstado().personagem;
   if (!p) return 10;
-  const c = classePorId(p.classe);
-  return temFlag('forjado') && c ? pvPrimeiroNivel(c, p.atributosFinais) : pvAntesDaForjaDe(p);
+  return (temFlag('forjado') ? pvDaClasse(p) : null) ?? pvAntesDaForjaDe(p);
 };
-/** PM máximos: nenhum antes da Forja; depois, os da classe. */
+/** PM máximos: antes da Forja, só os das bênçãos; depois, os da classe. */
 export const pmMaxAtual = (): number => {
   const p = getEstado().personagem;
-  const c = p ? classePorId(p.classe) : null;
-  return p && c && temFlag('forjado') ? pmPrimeiroNivel(c, p.atributosFinais, p.raca) : 0;
+  if (!p) return 0;
+  return (temFlag('forjado') ? pmDaClasse(p) : null) ?? bonusDe(p).pm;
 };
 export const pvAtual = (): number => getEstado().campanha.pvAtual ?? pvMaxAtual();
 

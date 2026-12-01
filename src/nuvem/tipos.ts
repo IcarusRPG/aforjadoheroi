@@ -18,6 +18,11 @@ export interface Usuario {
   verified: boolean;
   /** "AAAA-MM-DD" ou "" (contas do Google antes de completar o cadastro). */
   birthDate: string;
+  /**
+   * Fase 6D, só com ALCANCE_BENCAOS = 'conta' (src/segredos/registro.ts): ids das bênçãos de Alétris já
+   * descobertas pela conta. Campo json `bencaos` da coleção `users` (ainda não criado no PocketBase).
+   */
+  bencaos?: string[];
 }
 
 /** Como a pessoa entrou: só quem entrou com senha vê "Trocar senha". */
@@ -73,7 +78,7 @@ export interface ClienteNuvem {
   entrarComGoogle(janela: Window | null): Promise<Usuario>;
   pedirNovaSenha(email: string): Promise<void>;
   confirmarNovaSenha(token: string, senha: string, confirmacao: string): Promise<void>;
-  atualizar(dados: { name?: string; birthDate?: string }): Promise<Usuario>;
+  atualizar(dados: { name?: string; birthDate?: string; bencaos?: string[] }): Promise<Usuario>;
   trocarSenha(atual: string, nova: string, confirmacao: string): Promise<void>;
   sair(): void;
   excluirConta(): Promise<void>;

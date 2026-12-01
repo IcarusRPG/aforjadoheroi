@@ -24,6 +24,9 @@ type Fabrica = (params?: unknown) => Tela;
 const fabricas = new Map<NomeTela, Fabrica>();
 let atual: Tela | null = null;
 let trocando = false;
+let nomeAtual: NomeTela | null = null;
+/** A tela visível agora (Fase 6D: os segredos sabem onde o jogador está). */
+export const telaAtual = (): NomeTela | null => nomeAtual;
 
 export function registrarTela(nome: NomeTela, fabrica: Fabrica): void {
   fabricas.set(nome, fabrica);
@@ -57,6 +60,7 @@ export async function irPara(nome: NomeTela, params?: unknown, opcoes: OpcoesTro
       atual.el.remove();
     }
     definirTelaAtual(nome);
+    nomeAtual = nome;
     const fabrica = fabricas.get(nome);
     if (!fabrica) throw new Error(`Tela desconhecida: ${nome}`);
     // Tempo de jogo só conta jogando (não no menu, na criação nem nas telas de abertura).

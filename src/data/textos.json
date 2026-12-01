@@ -581,5 +581,65 @@
     "fecharImagem": "Fechar a imagem",
     "semImagem": "Nenhum desenho de {nome}",
     "perguntasDica": "◇ ainda sem resposta"
+  },
+  "bencaos": {
+    "frases": [
+      "Alétris viu o seu movimento… e decidiu te abençoar.",
+      "Ninguém esperava isso. Nem Alétris. Por isso, ganhou um presente.",
+      "Sim, não, talvez… Alétris escolheu sim.",
+      "Um arco-íris piscou onde não devia. Alétris está sorrindo.",
+      "O imprevisível reconhece o imprevisível."
+    ],
+    "fraseNome": "Alétris achou graça de ver o próprio nome num herói. E retribuiu.",
+    "rotulo": "Bênção de Alétris",
+    "voceGanhou": "Você ganhou",
+    "receber": "Receber a bênção",
+    "escolhaAtributo": "Escolha o atributo que Alétris vai tocar:",
+    "efeitos": {
+      "FOR": "mais dano na Bicuda e em Luta",
+      "DES": "+1 de Defesa, Iniciativa e Reflexos",
+      "CON": "+1 PV máximo e Fortitude",
+      "INT": "Investigação e Misticismo",
+      "SAB": "Vontade, Intuição e Cura",
+      "CAR": "Diplomacia, Intimidação e Barganha"
+    },
+    "efeitoPm": "+1 PM máximo",
+    "proximoHeroi": "Para o próximo herói que você criar.",
+    "titulo": "Escolhid{o|a} de Alétris",
+    "pagina": "Bênçãos",
+    "paginaTitulo": "Bênçãos de Alétris",
+    "contador": "{n} de {total}",
+    "novaPagina": "Nova página no Compêndio",
+    "oQueFez": "O que você fez",
+    "onde": "Onde",
+    "recompensa": "Recompensa",
+    "diario": "Alétris te abençoou ({recompensa})",
+    "diarioTitulo": "Bênçãos de Alétris",
+    "localTitulo": "Tela de título",
+    "localOpcoes": "Opções",
+    "localCriacao": "Criação do herói",
+    "localBatalha": "Batalha",
+    "feitos": {
+      "estrela": "Desenhou uma estrela no ar.",
+      "konami": "Digitou um código antigo na tela de título.",
+      "circulos": "Andou em círculos, cinco voltas seguidas.",
+      "tempestade": "Fez uma tempestade no meio da luta.",
+      "artho": "Cutucou o Artho sete vezes enquanto ele falava.",
+      "alcapao": "Insistiu dez vezes no caminho que não tem volta.",
+      "dado": "Trocou a cor do dado sete vezes seguidas.",
+      "paciencia": "Ficou três minutos {parado|parada}, só olhando.",
+      "meia-noite": "Estava jogando à meia-noite.",
+      "nome": "Deu {ao herói|à heroína} o nome de Alétris.",
+      "defesa": "Só se defendeu nos três primeiros turnos contra os ratos.",
+      "1pv": "Venceu uma luta com 1 PV."
+    },
+    "pena": {
+      "usar": "Usar a Pena",
+      "usou": "A Pena de Arco-íris muda o destino.",
+      "dano": "Dano: {conta}"
+    },
+    "dadoArcoIris": "Dado arco-íris",
+    "seloDado": "Bênção de Alétris",
+    "tempestadeAtiva": "+1 de dano (Alétris)"
   }
 }

@@ -22,6 +22,7 @@ import type { GradeLajes, MotorLateral, Tocha } from '../exploracao/lateral';
 import { proximaParteDoAto } from './fimCapitulo';
 import { abrirMenuPausa } from './pausa';
 import { camadaNumeros, mostrarNumero, textoDoNumero, type TipoNumero } from '../core/numeros';
+import { segredosDaParede } from '../segredos/ligar';
 
 /**
  * Fase lateral do Ato I (Partes 2 a 5): o túnel, os símbolos, o corredor de Sólem e a escuridão.
@@ -195,7 +196,7 @@ export function telaLateral(): Tela {
     if (depois) avisar(depois);
     else if (f.antes) aviso.hidden = true;
     registrar(`${titulo} (CD ${cd}): ${depois ?? (r.sucesso ? 'sucesso' : 'falha')}`);
-    return { ...r, d20 };
+    return { ...r };
   }
 
   function bustoRapido(expressao: string, ms = 1400) {
@@ -756,7 +757,11 @@ export function telaLateral(): Tela {
           if (m) motor.dispararLaje(Number(m[1]), Number(m[2]));
         }
         if (dp.tochas) motor.definirTochas(dp.tochas);
-        if (dp.parede) motor.paredeEsquerda(dp.parede);
+        if (dp.parede) {
+          motor.paredeEsquerda(dp.parede);
+          // Fase 6D: o alcapão (bater 10 vezes na parede do caminho que não volta).
+          motor.aoParede(segredosDaParede().quadro);
+        }
         // Modo de calibração (?editor=1): tudo aceso, para conferir a grade e as tochas contra o painel.
         if (editorPedido()) motor.luz({ raio: 0, ambiente: 1 });
         audio.tocarMusica(ASSETS.musica(dp.musica), 2000);

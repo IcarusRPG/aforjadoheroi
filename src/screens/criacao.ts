@@ -1,3 +1,5 @@
+import { nomeConfirmado } from '../segredos/ligar';
+import { aguardarBencaos, entregarPendentes } from '../segredos/registro';
 import { modoTeste, registrarGanchos } from '../core/ganchos';
 import { escolhaDoDado } from './escolhaDado';
 import { ASSETS, src, type Genero } from '../core/assets';
@@ -178,7 +180,15 @@ export function telaCriacao(params?: unknown): Tela {
     el.classList.add('confirmando');
     btnAvancar.disabled = true;
     btnVoltar.disabled = true;
-    setTimeout(() => void irPara('prologo', undefined, { som: false, duracao: 300 }), 3000);
+    // Fase 6D: bênçãos ganhas antes do herói existir (tela de título) e o nome "Alétris". A cena aparece
+    // logo depois da confirmação; o prólogo espera ela fechar.
+    void (async () => {
+      await entregarPendentes();
+      nomeConfirmado(personagem.nome);
+      await Promise.all([aguardarBencaos(), new Promise((ok) => setTimeout(ok, 3000))]);
+      await aguardarBencaos();
+      void irPara('prologo', undefined, { som: false, duracao: 300 });
+    })();
   }
 
   /* ---------------------------- render ---------------------------- */
