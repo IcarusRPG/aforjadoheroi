@@ -10,6 +10,8 @@ export function forcarD20(valores: number[]): void {
 }
 
 export const d20Forcados = (): number[] => [...forcados];
+/** Esvazia a fila de d20 forçados (testes). */
+export function limparD20Forcados(): void { forcados.length = 0; }
 
 export function rolarD20(): number {
   const f = forcados.shift();

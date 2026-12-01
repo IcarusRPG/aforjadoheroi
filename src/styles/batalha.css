@@ -100,25 +100,6 @@
 
 /* ---------- Números de dano ---------- */
 .batalha-efeitos { position: absolute; inset: 0; pointer-events: none; }
-.batalha-numero {
-  position: absolute;
-  transform: translate(-50%, 0);
-  font-family: var(--fonte-titulo);
-  font-weight: 700;
-  font-size: clamp(1.3rem, 5vw, 1.8rem);
-  color: #fff;
-  text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;
-  animation: numero-sobe 1.3s ease-out forwards;
-}
-.batalha-numero.critico { font-size: clamp(1.8rem, 7vw, 2.5rem); color: #ffd25a; }
-.batalha-numero.errou { font-size: clamp(1rem, 4vw, 1.3rem); color: #dfe3ff; }
-@keyframes numero-sobe {
-  0% { opacity: 0; transform: translate(-50%, 10px); }
-  15% { opacity: 1; transform: translate(-50%, -8px); }
-  70% { opacity: 1; transform: translate(-50%, -26px); }
-  100% { opacity: 0; transform: translate(-50%, -38px); }
-}
-
 /* ---------- Fim ---------- */
 .batalha-escuro { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.8s ease; }
 .tela-batalha.derrota .batalha-escuro { opacity: 0.75; }

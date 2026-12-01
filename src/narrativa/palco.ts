@@ -19,6 +19,7 @@ import { efeitoMemoria, type ModoMemoria } from './memoria';
 import { atende, cenaGlobal, interpolar, type Cena, type Efeitos, type Escolha, type Fala, type Seguir } from './capitulo';
 import { mostrarRolagem } from './rolagem';
 import { turbo } from '../core/turbo';
+import { avisarPv } from '../core/numeros';
 
 /**
  * Palco de cena: fundo ilustrado (ou o mapa escurecido por trás), falas com digitação (um toque completa,
@@ -61,7 +62,12 @@ export function aplicarEfeitos(e: Efeitos | undefined): void {
   if (e.bonusProximoTeste) atualizarCampanha({ bonusProximoTeste: getEstado().campanha.bonusProximoTeste + e.bonusProximoTeste });
   const max = pvMaxAtual();
   if (e.pvDefinir !== undefined) atualizarCampanha({ pvAtual: e.pvDefinir });
-  if (e.pv) atualizarCampanha({ pvAtual: Math.max(e.pv < 0 ? 1 : 0, Math.min(max, (getEstado().campanha.pvAtual ?? max) + e.pv)) });
+  if (e.pv) {
+    const antes = getEstado().campanha.pvAtual ?? max;
+    const depois = Math.max(e.pv < 0 ? 1 : 0, Math.min(max, antes + e.pv));
+    atualizarCampanha({ pvAtual: depois });
+    avisarPv(depois - antes);
+  }
   for (const [id, n] of Object.entries(e.relacao ?? {})) mudarRelacao(id, n);
   if (e.atraso) somarAtraso(e.atraso);
   for (const [id, n] of Object.entries(e.itens ?? {})) darItem(id, n);

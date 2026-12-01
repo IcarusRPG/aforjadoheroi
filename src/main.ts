@@ -22,6 +22,7 @@ import './styles/fase6.css';
 import './styles/fase6-forja.css';
 import './styles/paisagem.css';
 import './styles/conta.css';
+import './styles/fase6c.css';
 
 import { instalarProtecoes } from './core/carregar';
 import { definirConstrutorLocal, iniciarEstado, marcarAnimacoes } from './core/estado';

@@ -1,0 +1,43 @@
+/* ==========================================================================
+   Fase 6C: números de dano/cura/PM/efeito (camada própria, na frente dos sprites) e a escolha do dado.
+   ========================================================================== */
+
+/* A camada fica acima dos sprites (z até 20) e dos efeitos, abaixo das caixas e dos menus. */
+.camada-numeros { position: absolute; inset: 0; z-index: 30; pointer-events: none; overflow: visible; }
+.batalha-efeitos { z-index: 25; }
+.batalha-topo, .batalha-caixa-log, .rolagem-oposta { z-index: 40; }
+.tela-lateral > .camada-numeros { z-index: 10; }
+.tela-mapa > .camada-numeros { z-index: 5; }
+
+.numero-flutuante {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -100%);
+  font-family: var(--fonte-texto);
+  font-weight: 900;
+  font-size: max(22px, clamp(1.4rem, 5.2vw, 2rem));
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  /* Contorno escuro de 3 px (o traço fica metade por dentro, então 6 px) e sombra: lê em qualquer fundo. */
+  -webkit-text-stroke: 6px #140d08;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+}
+.numero-flutuante.parado { opacity: 1; }
+.numero-flutuante.dano { color: #e5484d; }
+.numero-flutuante.critico { color: #e5484d; font-size: max(30px, calc(clamp(1.4rem, 5.2vw, 2rem) * 1.4)); }
+.numero-flutuante.cura { color: #46c46e; }
+.numero-flutuante.errou { color: #b8b8b8; font-size: max(22px, clamp(1.2rem, 4.4vw, 1.6rem)); }
+.numero-flutuante.pm { color: #5aa9ff; }
+.numero-flutuante.pm-cura { color: #9cceff; }
+.numero-flutuante.efeito { color: #f2c14e; font-size: max(22px, clamp(1.05rem, 4vw, 1.35rem)); }
+.numero-rotulo {
+  font-size: 0.42em;
+  letter-spacing: 0.12em;
+  color: #ffd25a;
+  -webkit-text-stroke: 4px #140d08;
+  margin-bottom: 0.08em;
+}

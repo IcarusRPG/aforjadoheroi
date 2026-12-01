@@ -1,5 +1,5 @@
 import { audio } from './audio';
-import { forcarD20 } from './dados';
+import { forcarD20, limparD20Forcados } from './dados';
 import { atualizarCampanha, getEstado, type EstadoMissao } from './estado';
 import { avisosRecentes } from './toasts';
 import { darItem, definirMissao, somarAtraso } from './progresso';
@@ -73,6 +73,8 @@ export function registrarGanchos(extra: Record<string, unknown>): void {
   (window as unknown as { __fdg: unknown }).__fdg = {
     ...ganchosSaves(),
     forceRoll: (v: number[]) => forcarD20(v),
+    /** Esvazia a fila de rolagens forçadas (a fila acumula). */
+    clearRoll: () => limparD20Forcados(),
     pularFaixa: () => audio.pularParaOFim(),
     setAtraso: (n: number) => somarAtraso(n - getEstado().campanha.atraso),
     setRelacao: (id: string, n: number) => atualizarCampanha({ relacoes: { ...getEstado().campanha.relacoes, [id]: n } }),

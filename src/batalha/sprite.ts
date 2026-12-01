@@ -59,6 +59,18 @@ export class SpriteBatalha {
     return this.folha.meta.quadro.largura;
   }
 
+  /**
+   * Fase 6C: o retângulo do personagem visível na tela (sem o espaço transparente do quadro): dos pés
+   * (`base`) até o topo da cabeça na pose atual. É onde os números de dano aparecem.
+   */
+  corpoVisivel(): { left: number; top: number; width: number; height: number } {
+    const r = this.corpo.getBoundingClientRect();
+    const { quadro, base, altura } = this.folha.meta;
+    const k = r.height / quadro.altura;
+    const alt = (altura[this.pose] ?? altura.parado ?? quadro.altura) * k;
+    return { left: r.left, top: r.top + base * k - alt, width: r.width, height: alt };
+  }
+
   mudarPose(nome: string) {
     const i = this.folha.meta.poses[nome];
     if (i === undefined) return;

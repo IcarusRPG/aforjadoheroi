@@ -107,6 +107,8 @@ export interface MotorLateral {
   flecha(): Promise<void>;
   /** Mostra um texto flutuando sobre o herói (dano, "A flecha acerta o seu tornozelo"). */
   textoSobre(t: string, cor?: string): void;
+  /** Fase 6C: a cabeça do herói na tela (px da janela), para os números de dano e cura. */
+  heroiNaTela(): { x: number; topo: number; altura: number };
   tremer(): void;
   estado(): EstadoLateral;
   aoMover(fn: (x: number, y: number) => void): void;
@@ -334,7 +336,8 @@ export function criarMotorLateral(o: OpcoesLateral): Promise<MotorLateral> {
 
         // ---------- textos flutuantes ----------
         function textoSobre(t: string, cor = '#ffe2a8') {
-          const tx = cena.add.text(x, y - o.alturaHeroi - 30 - z, t, {
+          // Bem acima da cabeça: o número de dano (Fase 6C) fica logo acima dela.
+          const tx = cena.add.text(x, y - o.alturaHeroi - 80 - z, t, {
             fontFamily: 'Inter, sans-serif', fontSize: '30px', color: cor, stroke: '#000', strokeThickness: 6, align: 'center',
             wordWrap: { width: 560 },
           }).setOrigin(0.5, 1).setDepth(PROF.texto);
@@ -545,6 +548,14 @@ export function criarMotorLateral(o: OpcoesLateral): Promise<MotorLateral> {
             });
           },
           textoSobre,
+          heroiNaTela() {
+            const v = cam.worldView;
+            const r = cena.game.canvas.getBoundingClientRect();
+            const k = cam.zoom * (r.width / cena.game.scale.width);
+            const altura = o.alturaHeroi * (heroi.scaleX / base);
+            const topo = y - z - altura;
+            return { x: r.left + (x - v.x) * k, topo: r.top + (topo - v.y) * k, altura: altura * k };
+          },
           tremer() { if (!o.reduzidas) cam.shake(220, 0.006); },
           estado() {
             const v = cam.worldView;

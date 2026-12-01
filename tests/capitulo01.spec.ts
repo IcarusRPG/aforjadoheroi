@@ -290,11 +290,11 @@ test('Mirtilo: lutar → batalha contra o normal, com dano, ajoelhado e vitória
   // Ataque: o herói avança e chuta; 1 natural é erro ("Errou!")
   await comando(page, 'bicuda');
   await expect(page.locator('.sprite-batalha.heroi')).toHaveAttribute('data-pose', 'ataque', { timeout: 5000 });
-  await expect(page.locator('.batalha-numero.errou').first()).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('.numero-flutuante.errou').first()).toBeVisible({ timeout: 5000 });
   await foto(page, info.project.name, '09-batalha-mirtilo-ataque');
   // O porco acerta: número de dano sobre o herói
   await expect(page.locator('.sprite-batalha.inimigo')).toHaveAttribute('data-pose', 'ataque', { timeout: 15_000 });
-  await expect(page.locator('.batalha-numero.dano').first()).toBeVisible({ timeout: 5000 });
+  await expect(page.locator('.numero-flutuante.dano').first()).toBeVisible({ timeout: 5000 });
   await foto(page, info.project.name, '09-batalha-mirtilo-dano');
   await expect.poll(async () => (await estado(page)).pvHeroi < (await estado(page)).pvMax, { timeout: 15_000 }).toBe(true);
   await expect.poll(async () => (await estado(page)).log.join('\n'), { timeout: 15_000 }).toMatch(/Presas: 15 \+3 = 18 contra Defesa 12 · acerto · 1d4\+1 = \d/);

@@ -8,6 +8,7 @@ import { pvAntesDaForjaDe } from './pericias';
 import { textos } from './textos';
 import { avisar } from './toasts';
 import { dica } from './tutorial';
+import { avisarPv } from './numeros';
 
 /**
  * Progresso da Fase 4: relações, relógio do atraso, inventário e Reais, missões e Compêndio.
@@ -119,6 +120,7 @@ export function usarItemCura(id: string): number {
   const r = curarCom(def.cura);
   darItem(id, -1);
   atualizarCampanha({ pvAtual: r.novo });
+  avisarPv(r.recuperou);
   return r.recuperou;
 }
 
@@ -128,6 +130,7 @@ export function comerPao(): number {
   const r = curarCom('1d4');
   darItem('cesto-paes', -1);
   atualizarCampanha({ pvAtual: r.novo });
+  avisarPv(r.recuperou);
   if (!temFlag('comeu_pao')) {
     marcarFlag('comeu_pao');
     mudarRelacao('tobias', -1);

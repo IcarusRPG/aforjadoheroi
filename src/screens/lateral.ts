@@ -21,6 +21,7 @@ import { estadoMemoria } from '../narrativa/memoria';
 import type { GradeLajes, MotorLateral, Tocha } from '../exploracao/lateral';
 import { proximaParteDoAto } from './fimCapitulo';
 import { abrirMenuPausa } from './pausa';
+import { camadaNumeros, mostrarNumero, textoDoNumero, type TipoNumero } from '../core/numeros';
 
 /**
  * Fase lateral do Ato I (Partes 2 a 5): o túnel, os símbolos, o corredor de Sólem e a escuridão.
@@ -84,6 +85,15 @@ export function telaLateral(): Tela {
   /** A frase de um teste: antes do dado (o que o herói tenta) e depois (o que mudou). */
   const aviso = h('p', { class: 'lateral-aviso', hidden: true, 'aria-live': 'polite' });
   const el = h('div', { class: `tela-lateral parte-${parte} entrando` }, jogoEl, pv, busto, nomeLaje, aviso, palcoEl);
+  // Fase 6C: os números de dano e cura sobre a cabeça do herói (o mesmo componente da batalha).
+  function numeroNoHeroi(t: string, tipo: TipoNumero) {
+    if (!motor) return;
+    // A camada só nasce no primeiro número (uma camada vazia sobre o canvas custa fps).
+    const camadaN = camadaNumeros(el);
+    const p = motor.heroiNaTela();
+    const c = camadaN.getBoundingClientRect();
+    mostrarNumero(camadaN, { x: p.x - c.left, topo: p.topo - c.top, altura: p.altura, chave: 'heroi' }, t, tipo);
+  }
 
   let motor: MotorLateral | null = null;
   let palco: Palco | null = null;
@@ -222,7 +232,8 @@ export function telaLateral(): Tela {
     audio.sfx('coracao-menos');
     if (tremoresLigados()) motor.tremer();
     bustoRapido('dor');
-    motor.textoSobre(texto ? `${texto}  −${dano} PV` : `−${dano} PV`, '#ffb3a1');
+    if (texto) motor.textoSobre(texto, '#ffb3a1');
+    numeroNoHeroi(textoDoNumero('dano', dano), 'dano');
     somar('flechas');
     mostrarPv();
     return dano;
@@ -243,6 +254,7 @@ export function telaLateral(): Tela {
     if (!temFlag('levantou')) {
       await falar('s-levante');
       atualizarCampanha({ pvAtual: 1 });
+      numeroNoHeroi(textoDoNumero('cura', 1), 'cura');
       marcarFlag('levantou');
       mostrarPv();
       return false;
@@ -518,7 +530,8 @@ export function telaLateral(): Tela {
     audio.sfx('coracao-menos');
     if (tremoresLigados()) motor.tremer();
     bustoRapido('dor');
-    motor.textoSobre(`${texto}  −${dano} PV`, '#ffb3a1');
+    motor.textoSobre(texto, '#ffb3a1');
+    numeroNoHeroi(textoDoNumero('dano', dano), 'dano');
     mostrarPv();
     await esperar(500);
     motor.teleportar(volta.x, volta.y);

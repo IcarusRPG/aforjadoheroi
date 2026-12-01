@@ -286,6 +286,8 @@ test('Parte 3: a primeira flecha traz a visão, sem o "LEVANTE!"; o caminho sem 
   await f(page, 'forceDano', [3]);
   const s0 = pe(G3, 0, 1);
   await irA(page, s0.x, s0.y);
+  // Fase 6C: o mesmo número da batalha, vermelho, acima da cabeça do herói.
+  await expect(page.locator('.tela-lateral .numero-flutuante.dano')).toHaveText('−3', { timeout: 10_000 });
   await cenaLateral(page, 's-visao', 20_000);
   expect(await efeitosNomes(page)).toEqual(expect.arrayContaining(['armadilha-estalo', 'flecha-nyme']));
   await ateFala(page, 'Se você quer ser forte, continue.');

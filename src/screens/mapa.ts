@@ -30,6 +30,7 @@ import { etapaDoCapitulo, garantirEtapa, itensDoMapa } from '../core/etapas';
 import NPCS from '../data/npcs.json';
 import OBJETOS from '../data/objetos.json';
 import { montarMapa, type ObjetoMontado, type TipoObjeto } from '../exploracao/montagem';
+import { camadaNumeros, mostrarNumero, textoDoNumero } from '../core/numeros';
 const TIPOS_OBJETOS = OBJETOS as unknown as Record<string, TipoObjeto>;
 
 /**
@@ -135,6 +136,24 @@ export function telaMapa(params?: unknown): Tela {
   const indicadores = [0, 1, 2].map(() => h('div', { class: 'indicador-borda', hidden: true, 'aria-hidden': 'true' },
     h('span', { class: 'indicador-borda-ponta' }), h('span', { class: 'indicador-borda-balao' })));
   const el = h('div', { class: `tela-mapa mapa-${idMapa}` }, palcoEl, hud, dica, setaDestino, ...indicadores);
+  // Fase 6C: PV perdidos ou recuperados no mapa (a camisa, os itens) viram número sobre a cabeça do herói.
+  // A camada só nasce no primeiro número: uma camada vazia sobre o canvas custa fps (Fase 6C).
+  const aoMudarPv = (e: Event) => {
+    const delta = (e as CustomEvent<number>).detail;
+    if (!motor || !delta) return;
+    const camadaN = camadaNumeros(el);
+    const cena = motor.heroi.scene;
+    const cam = cena.cameras.main;
+    const r = cena.game.canvas.getBoundingClientRect();
+    const c = camadaN.getBoundingClientRect();
+    const k = cam.zoom * (r.width / cena.game.scale.width);
+    const b = motor.heroi.getBounds();
+    const v = cam.worldView;
+    mostrarNumero(camadaN, {
+      x: r.left - c.left + (b.centerX - v.x) * k, topo: r.top - c.top + (b.top - v.y) * k, altura: b.height * k, chave: 'heroi',
+    }, textoDoNumero(delta > 0 ? 'cura' : 'dano', Math.abs(delta)), delta > 0 ? 'cura' : 'dano');
+  };
+  window.addEventListener('fdg:pv', aoMudarPv);
 
   let saiu = false;
   let motor: Motor | null = null;
@@ -1006,6 +1025,7 @@ export function telaMapa(params?: unknown): Tela {
       palco?.destruir();
       controles.destruir();
       window.removeEventListener('fdg:animacoes', aoMudarAnimacoes);
+      window.removeEventListener('fdg:pv', aoMudarPv);
       aplicarTravaHorizontal(false);
       editor?.destruir();
       motor?.destruir();

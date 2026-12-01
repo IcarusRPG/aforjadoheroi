@@ -15,6 +15,7 @@ import { avaliar, mostrarRolagem } from '../narrativa/rolagem';
 import { criarDado } from '../narrativa/dado';
 import { abrirMenuPausa } from './pausa';
 import { dica as dicaTutorial } from '../core/tutorial';
+import { alvoDoElemento, camadaNumeros, mostrarNumero, textoDoNumero, type TipoNumero } from '../core/numeros';
 
 /**
  * Batalha no estilo Final Fantasy VI: até 3 inimigos à esquerda (em formação escalonada, virados para a
@@ -169,15 +170,18 @@ export function telaBatalha(params?: unknown): Tela {
     i.sprite.respirar(pose === i.dados.poses.parado);
   }
 
-  /** Número que sobe e some sobre o alvo (crítico dourado e maior; cura em verde; "Errou!"). */
-  function numeroSobre(alvo: SpriteBatalha, textoNum: string, classe: string) {
-    const r = alvo.el.getBoundingClientRect();
-    const a = arena.getBoundingClientRect();
-    const n = h('span', { class: `batalha-numero ${classe}` }, textoNum);
-    n.style.left = `${r.left - a.left + r.width / 2}px`;
-    n.style.top = `${r.top - a.top + r.height * 0.25}px`;
-    efeitos.append(n);
-    setTimeout(() => n.remove(), 1400);
+  /**
+   * Fase 6C: número sobre a cabeça do alvo (o componente comum, src/core/numeros.ts), numa camada
+   * acima dos sprites: dano em vermelho, crítico maior, cura em verde, "Errou" em cinza, efeito em amarelo.
+   */
+  const camada = camadaNumeros(arena);
+  const chaves = new WeakMap<SpriteBatalha, string>();
+  let seqAlvo = 0;
+  const chaveDe = (s: SpriteBatalha) => { if (!chaves.has(s)) chaves.set(s, `alvo${++seqAlvo}`); return chaves.get(s)!; };
+  /** Inimigas (a Nyme e as ratazanas): o efeito concorda no feminino. */
+  const ehEla = (i: Inimigo) => i.dados.id === 'nyme' || i.dados.id === 'ratazana';
+  function numeroSobre(alvo: SpriteBatalha, textoNum: string, tipo: TipoNumero) {
+    mostrarNumero(camada, alvoDoElemento(camada, alvo.corpoVisivel(), chaveDe(alvo)), textoNum, tipo);
   }
 
   /**
@@ -407,11 +411,11 @@ export function telaBatalha(params?: unknown): Tela {
     await heroi.atacar('ataque', 20, async () => {
       if (!acerto) {
         sfx('miss');
-        numeroSobre(alvo.sprite, T.errou, 'errou');
+        numeroSobre(alvo.sprite, T.errouNumero, 'errou');
         return;
       }
       sfx(critico ? 'crit' : 'kick');
-      numeroSobre(alvo.sprite, String(dano), critico ? 'critico' : 'dano');
+      numeroSobre(alvo.sprite, textoDoNumero('dano', dano), critico ? 'critico' : 'dano');
       alvo.pv -= dano;
       causouDano = true;
       await alvo.sprite.levarDano(alvo.dados.poses.atingido);
@@ -439,6 +443,7 @@ export function telaBatalha(params?: unknown): Tela {
     if (alvo.pv <= alvo.dados.fogeComPv) {
       if (alvo.dados.fogeNoProprioTurno) {
         alvo.assustado = true;
+        numeroSobre(alvo.sprite, ehEla(alvo) ? T.efeitoAssustada : T.efeitoAssustado, 'efeito');
         inimigoEmGuarda(alvo);
         if (alvo.pv <= 0) await inimigoFoge(alvo, 'fugiu');
       } else {
@@ -465,6 +470,7 @@ export function telaBatalha(params?: unknown): Tela {
     await heroi.rasteira(() => {
       if (venceu) {
         alvo.caido = true;
+        numeroSobre(alvo.sprite, ehEla(alvo) ? T.efeitoCaida : T.efeitoCaido, 'efeito');
         alvo.sprite.respirar(false);
         alvo.sprite.mudarPose(alvo.dados.poses.caido ?? alvo.dados.poses.atingido);
       }
@@ -527,7 +533,7 @@ export function telaBatalha(params?: unknown): Tela {
     pvHeroi = r.novo;
     atualizarFicha();
     heroiEmGuarda();
-    numeroSobre(heroi, `+${r.recuperou}`, 'cura');
+    numeroSobre(heroi, textoDoNumero('cura', r.recuperou), 'cura');
     msg(fmt(T.usouItem, p.genero, { nome: p.nome, item: d.nome, n: r.recuperou }));
     registrar(`${T.cmd.item}: ${d.nome} · ${d.cura} = ${r.rolagem} · +${r.recuperou} PV`);
     await esperar(1000);
@@ -612,11 +618,11 @@ export function telaBatalha(params?: unknown): Tela {
     await i.sprite.atacar(pose, atq.id === 'investida' ? 60 : 30, async () => {
       if (!acerto) {
         sfx('miss');
-        numeroSobre(heroi, T.errou, 'errou');
+        numeroSobre(heroi, T.errouNumero, 'errou');
         return;
       }
       sfx(critico ? 'crit' : 'kick');
-      numeroSobre(heroi, String(dano), critico ? 'critico' : 'dano');
+      numeroSobre(heroi, textoDoNumero('dano', dano), critico ? 'critico' : 'dano');
       pvHeroi = Math.max(0, pvHeroi - dano);
       atualizarFicha();
       await heroi.levarDano('atingido');
@@ -773,6 +779,8 @@ export function telaBatalha(params?: unknown): Tela {
   const observador = new ResizeObserver(() => escalar());
 
   registrarGanchos({
+    /** Fase 6C: mostra um número sobre o herói (-1) ou um inimigo (0, 1…), para conferir e fotografar. */
+    numero: (k: number, texto: string, tipo: TipoNumero) => numeroSobre(k < 0 ? heroi : inimigos[k].sprite, texto, tipo),
     setPv: (n: number) => { pvHeroi = n; atualizarFicha(); heroiEmGuarda(); },
     setPvInimigo: (n: number, k = 0) => { if (inimigos[k]) inimigos[k].pv = n; },
     /** A próxima ação do inimigo (ex.: "espada"), em vez do sorteio da IA. */
