@@ -305,7 +305,7 @@ test('criação: Nyashi mulher Ladina e, depois do prólogo, o sonho', { tag: ['
   await expect(page.locator('.revisao-retrato')).toHaveAttribute('data-retrato', 'img/herois/nyashi-f-ladino.webp');
   await expect(page.locator('.passo-revisao')).toContainText('Nyashi (Tabaxi)');
   // Busto do herói ao lado do resumo da ficha (Fase 4B)
-  await expect(page.locator('.revisao-busto')).toHaveAttribute('data-retrato', 'img/retratos/heroi-nyashi-f.webp');
+  await expect(page.locator('.revisao-busto')).toHaveAttribute('data-retrato', 'img/retratos/herois/nyashi-f-comum.webp');
   await expect.poll(() => page.locator('.revisao-busto').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   await foto(page, info, 'nyashi-revisao');
   await avancar(page).click();

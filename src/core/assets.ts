@@ -15,6 +15,7 @@ const SFX_MP3 = new Set([
   'passos-afastando', 'gotejar', 'tocha', 'armadilha-estalo', 'tochas-acendendo', 'porta-antiga',
 ]);
 
+/** Fase 6E: os caminhos de imagem do herói (busto, chibi, lateral, batalha, retrato) ficam em core/aparencia.ts. */
 export const ASSETS = {
   videoIntro: 'video/intro-icarus.mp4',
   videoPrologo: 'video/prologo.mp4',
@@ -24,20 +25,14 @@ export const ASSETS = {
   wallpaperMenu: 'img/wallpapers/menu.webp',
   /** Música opcional do sonho: a primeira extensão que existir. */
   musicaSonho: ['music/sonho.mp3', 'music/sonho.ogg', 'music/sonho.m4a', 'music/sonho.wav'],
-  spriteChibi: (raca: string, genero: Genero) => `sprites/chibi-${raca}-${genero}.png`,
-  retrato: (raca: string, genero: Genero, classe = 'comum') => `img/herois/${raca}-${genero}-${classe}.webp`,
   /** Efeitos: WAV gerados por código; os reais (gravações, Fase 5C) em MP3. */
   sfx: (nome: string) => `sfx/${nome}.${SFX_MP3.has(nome) ? 'mp3' : 'wav'}`,
   musica: (id: string) => `music/${id}.mp3`,
   cena: (id: string) => `img/cenas/${id}.webp`,
   retratoNpc: (id: string, expressao?: string) => `img/retratos/npc-${id}${expressao ? `-${expressao}` : ''}.webp`,
-  /** Busto do herói (olha para a esquerda; o Azakar usa o mesmo nas variantes Luz e Sombra). */
-  bustoHeroi: (raca: string, genero: Genero, expressao?: string) =>
-    `img/retratos/heroi-${raca}-${genero}${expressao && expressao !== 'normal' ? `-${expressao}` : ''}.webp`,
   ameaca: (id: string) => `img/ameacas/${id}.webp`,
   /** Fundos de batalha em WebP (originais em assets-fonte/batalha-fundos; scripts/comprimir-imagens.mjs). */
   fundoBatalha: (id: string) => `img/batalha/fundos/${id}.webp`,
-  spriteBatalhaHeroi: (raca: string, genero: Genero) => `img/batalha/herois/${raca}-${genero}`,
   spriteBatalhaInimigo: (id: string) => `img/batalha/inimigos/${id}`,
   gameOver: 'img/telas/game-over.webp',
   item: (id: string) => `img/itens/${id}.png`,

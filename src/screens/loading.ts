@@ -1,4 +1,5 @@
 import { ASSETS, CLASSES_RETRATO, RACAS_JOGAVEIS, SFX, src, urlAsset } from '../core/assets';
+import { caminhoRetrato, type Roupa } from '../core/aparencia';
 import { audio } from '../core/audio';
 import { preCarregar, preCarregarEmSegundoPlano, type ItemPreload } from '../core/preloader';
 import { irPara, type Tela } from '../core/telas';
@@ -21,7 +22,7 @@ function itensEssenciais(): ItemPreload[] {
     { caminho: ASSETS.logoForja, estimativa: 1.1 * MB },
     { caminho: ASSETS.wallpaperMenu, estimativa: 100 * KB },
   ];
-  for (const r of RACAS_JOGAVEIS) for (const g of ['m', 'f'] as const) itens.push({ caminho: ASSETS.retrato(r, g), estimativa: 280 * KB });
+  for (const r of RACAS_JOGAVEIS) for (const g of ['m', 'f'] as const) itens.push({ caminho: caminhoRetrato({ raca: r, genero: g }, 'comum'), estimativa: 280 * KB });
   for (const nome of SFX) itens.push({ caminho: ASSETS.sfx(nome), estimativa: 40 * KB });
   return itens;
 }
@@ -31,7 +32,7 @@ function itensSecundarios(): ItemPreload[] {
   const itens: ItemPreload[] = [];
   for (const r of RACAS_JOGAVEIS)
     for (const g of ['m', 'f'] as const)
-      for (const c of CLASSES_RETRATO) if (c !== 'comum') itens.push({ caminho: ASSETS.retrato(r, g, c), estimativa: 290 * KB });
+      for (const c of CLASSES_RETRATO) if (c !== 'comum') itens.push({ caminho: caminhoRetrato({ raca: r, genero: g }, (c) as Roupa), estimativa: 290 * KB });
   return itens;
 }
 

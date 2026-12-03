@@ -1,4 +1,5 @@
 import { nomeConfirmado } from '../segredos/ligar';
+import { caminhoBusto, caminhoRetrato, type Roupa } from '../core/aparencia';
 import { aguardarBencaos, entregarPendentes } from '../segredos/registro';
 import { modoTeste, registrarGanchos } from '../core/ganchos';
 import { escolhaDoDado } from './escolhaDado';
@@ -239,12 +240,12 @@ export function telaCriacao(params?: unknown): Tela {
     const genero = r.genero ?? 'm';
     const raca = r.raca ?? 'arake';
     // Antes da classe, a roupa comum; depois, o retrato com o equipamento da classe.
-    const novoSrc = src(ASSETS.retrato(raca, genero, r.classe ?? 'comum'));
+    const novoSrc = src(caminhoRetrato({ raca: raca, genero: genero }, (r.classe ?? 'comum') as Roupa));
     if (retrato.getAttribute('src') !== novoSrc) {
       retrato.classList.remove('trocou');
       void retrato.offsetWidth;
       retrato.src = novoSrc;
-      retrato.dataset.retrato = ASSETS.retrato(raca, genero, r.classe ?? 'comum');
+      retrato.dataset.retrato = caminhoRetrato({ raca: raca, genero: genero }, (r.classe ?? 'comum') as Roupa);
       retrato.classList.add('trocou');
     }
     retrato.classList.toggle('previa', !r.raca);
@@ -312,7 +313,7 @@ export function telaCriacao(params?: unknown): Tela {
         r.genero = g;
         renderizar(true);
       },
-      h('img', { class: 'card-genero-img', src: src(ASSETS.retrato(raca, g)), alt: '', draggable: 'false' }),
+      h('img', { class: 'card-genero-img', src: src(caminhoRetrato({ raca: raca, genero: g }, 'comum')), alt: '', draggable: 'false' }),
       h('span', { class: 'card-titulo' }, T.genero[g]));
     return h('section', { class: 'passo-genero' },
       cabecalho(T.genero.titulo, T.genero.texto),
@@ -395,7 +396,7 @@ export function telaCriacao(params?: unknown): Tela {
           renderizar(true);
           conteudo.querySelector('.detalhe-classe')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         },
-        h('img', { class: 'card-classe-img', src: src(ASSETS.retrato(raca, genero, c.id)), 'data-retrato': ASSETS.retrato(raca, genero, c.id), alt: '', draggable: 'false' }),
+        h('img', { class: 'card-classe-img', src: src(caminhoRetrato({ raca: raca, genero: genero }, (c.id) as Roupa)), 'data-retrato': caminhoRetrato({ raca: raca, genero: genero }, (c.id) as Roupa), alt: '', draggable: 'false' }),
         h('span', { class: 'card-titulo' }, nome),
         h('span', { class: 'card-meta' }, c.papel)));
       } else {
@@ -589,10 +590,10 @@ export function telaCriacao(params?: unknown): Tela {
       cabecalho(fmt(T.revisao.titulo, r.genero)),
       h('div', { class: 'revisao-ficha' },
         h('div', { class: 'revisao-topo' },
-          h('img', { class: 'revisao-retrato', src: src(ASSETS.retrato(r.raca!, r.genero!, classe.id)), 'data-retrato': ASSETS.retrato(r.raca!, r.genero!, classe.id), alt: `Retrato: ${nomeDaClasse(classe, r.genero)}`, draggable: 'false' }),
+          h('img', { class: 'revisao-retrato', src: src(caminhoRetrato({ raca: r.raca!, genero: r.genero! }, (classe.id) as Roupa)), 'data-retrato': caminhoRetrato({ raca: r.raca!, genero: r.genero! }, (classe.id) as Roupa), alt: `Retrato: ${nomeDaClasse(classe, r.genero)}`, draggable: 'false' }),
           h('div', { class: 'revisao-identidade' },
             h('div', { class: 'revisao-cabeca' },
-              h('img', { class: 'revisao-busto', src: src(ASSETS.bustoHeroi(r.raca!, r.genero!)), 'data-retrato': ASSETS.bustoHeroi(r.raca!, r.genero!), alt: '', draggable: 'false' }),
+              h('img', { class: 'revisao-busto', src: src(caminhoBusto({ raca: r.raca!, genero: r.genero! }, 'comum')), 'data-retrato': caminhoBusto({ raca: r.raca!, genero: r.genero! }, 'comum'), alt: '', draggable: 'false' }),
               h('h3', { class: 'revisao-nome' }, r.nome.trim())),
             h('p', { class: 'revisao-classe' }, nomeDaClasse(classe, r.genero)),
             blocoPvPm(classe, finais))),

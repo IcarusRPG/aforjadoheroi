@@ -4,6 +4,7 @@ import {
   type DadosJogo, type IdSlot, type MetaSave, type RegistroSave,
 } from './saves';
 import { levarAntigosNosTestes } from '../nuvem/conta';
+import { roupaInicial, type Roupa } from './aparencia';
 import { atributosComBonus, bonusVazio, normalizarBencaos, type BonusPermanentes, type RegistroBencao } from '../segredos/bonus';
 
 /**
@@ -36,6 +37,11 @@ export interface Personagem {
   bencaosAletris?: RegistroBencao[];
   /** Fase 6D: bônus das bênçãos, separados da base; somados depois da classe em todo recálculo. */
   bonusPermanentes?: BonusPermanentes;
+  /**
+   * Fase 6E: a roupa (busto e sprites): a comum até a transformação na Forja; depois, a da classe.
+   * Saves antigos sem o campo: a da classe com o Ato I concluído (core/aparencia.ts › roupaInicial).
+   */
+  roupa?: Roupa;
 }
 
 /** Atributos da ficha: os da criação (`atributosFinais`, que nunca mudam) + os das bênçãos de Alétris. */
@@ -251,11 +257,21 @@ function migrar(c: Campanha, versao: number | undefined): Campanha {
   return m;
 }
 
+/** Fase 6E: o campo `roupa` (saves antigos: pela campanha). */
+const vestir = (p: Personagem, c: Campanha | null): Personagem => ({ ...p, roupa: roupaInicial(p, c) });
+
+/** Fase 6E: a transformação na Forja: o herói passa a vestir a roupa da classe (busto e sprites). */
+export function vestirRoupa(roupa: Roupa): void {
+  if (!estado.personagem) return;
+  estado.personagem = { ...estado.personagem, roupa };
+  salvar();
+}
+
 /** Normaliza o jogo de um save (de qualquer versão) para o formato atual. */
 function lerJogo(dados: Partial<EstadoJogo> & { versaoSave?: number }): Pick<EstadoJogo, 'personagem' | 'sonho' | 'campanha' | 'tempoDeJogo'> {
   const base = padrao();
   return {
-    personagem: dados.personagem ? normalizarBencaos(dados.personagem as Personagem) : null,
+    personagem: dados.personagem ? vestir(normalizarBencaos(dados.personagem as Personagem), dados.campanha ? migrar(dados.campanha as Campanha, dados.versaoSave) : null) : null,
     sonho: {
       concluido: dados.sonho?.concluido === true,
       ouvidas: Array.isArray(dados.sonho?.ouvidas) ? dados.sonho!.ouvidas.filter((x) => typeof x === 'string') : [],
@@ -291,7 +307,7 @@ export function definirConstrutorLocal(fn: ConstrutorLocal): void { construirLoc
 function metaDe(jogo: Pick<EstadoJogo, 'personagem' | 'sonho' | 'campanha' | 'tempoDeJogo'>, tipo: 'auto' | 'manual'): Omit<MetaSave, 'versaoSave'> {
   const p = jogo.personagem!;
   return {
-    nomeHeroi: p.nome, raca: p.raca, variante: p.variante, genero: p.genero, classe: p.classe,
+    nomeHeroi: p.nome, raca: p.raca, variante: p.variante, genero: p.genero, classe: p.classe, roupa: p.roupa ?? 'comum',
     ...construirLocal(jogo),
     tempoDeJogo: jogo.tempoDeJogo,
     salvoEm: agora().toISOString(),
@@ -465,9 +481,20 @@ export function marcarAnimacoes(): void {
   if (typeof document !== 'undefined') document.documentElement.classList.toggle('animacoes-reduzidas', animacoesReduzidas());
 }
 
+/**
+ * Fase 6E (MODO DEV): troca o jogo inteiro em memória por um montado na hora (herói, sonho e campanha)
+ * e grava no armazém atual (o slot DEV, travado pelo modo).
+ */
+export function substituirJogo(jogo: { personagem: Personagem; sonho: EstadoJogo['sonho']; campanha: Campanha }): void {
+  Object.assign(estado, lerJogo({ ...jogo, tempoDeJogo: 0, versaoSave: VERSAO_SAVE }));
+  slotDeOrigem = 'auto';
+  inicioCena = null;
+  salvar();
+}
+
 /** Salva um herói novo (e zera o progresso do sonho, que é dele). */
 export function salvarPersonagem(p: Personagem): void {
-  estado.personagem = normalizarBencaos(p);
+  estado.personagem = { ...normalizarBencaos(p), roupa: p.roupa ?? 'comum' };
   slotDeOrigem = 'auto';
   estado.sonho = { concluido: false, ouvidas: [] };
   estado.campanha = campanhaNova();

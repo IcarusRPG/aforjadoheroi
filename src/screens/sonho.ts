@@ -1,4 +1,5 @@
 import { garantirEtapa } from '../core/etapas';
+import { aparenciaDoHeroi, caminhoChibi } from '../core/aparencia';
 import { ASSETS, SFX_SONHO, existeAsset, src, urlAsset } from '../core/assets';
 import { audio } from '../core/audio';
 import { ehErroDeModulo, importar, mostrarTelaDeErro } from '../core/carregar';
@@ -395,18 +396,19 @@ export function telaSonho(): Tela {
     const genero = p?.genero ?? 'm';
     const [{ criarMotor, EfeitosSonho, ClimaSonho }, temSprite, faixa] = await Promise.all([
       importar(() => import('../exploracao/pacote')),
-      existeAsset(ASSETS.spriteChibi(raca, genero), 'image'),
+      // Fase 6E: o sonho é antes da Forja (roupa comum), mas a aparência decide (MODO DEV pode forçar).
+      (async () => { const c = p ? await aparenciaDoHeroi(getEstado())!.spriteResolvido() : caminhoChibi({ raca, genero }, 'comum'); return (await existeAsset(c, 'image')) ? c : null; })(),
       musicaDoSonho(),
     ]);
     if (saiu) return;
     musica = faixa;
-    spriteUsado = temSprite ? ASSETS.spriteChibi(raca, genero) : 'provisorio';
+    spriteUsado = temSprite ?? 'provisorio';
     const debug = parametros().has('debug');
     const m = await criarMotor({
       container: palco,
       mapa: MAPA,
       blocos: blocosDoChao(MAPA).map((b) => ({ ...b, url: src(b.imagem) })),
-      heroi: { raca, genero, spriteUrl: temSprite ? urlAsset(ASSETS.spriteChibi(raca, genero)) : null },
+      heroi: { raca, genero, spriteUrl: temSprite ? urlAsset(temSprite) : null },
       entrada: () => controles.vetor(),
       debugPermitido: import.meta.env.DEV || debug,
       debugInicial: debug,

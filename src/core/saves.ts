@@ -40,6 +40,8 @@ export interface MetaSave {
   dado?: string;
   /** Fase 6D: o herói tem o título "Escolhid{o|a} de Alétris" (aparece no card). */
   escolhidoAletris?: boolean;
+  /** Fase 6E: a roupa do herói (o busto do card). Saves antigos: a da classe a partir do Ato II. */
+  roupa?: string;
 }
 
 /** O retrato do jogo guardado no save (o formato interno é do estado do jogo). */
@@ -156,8 +158,13 @@ export const armazemConvidado: SaveStore = {
 };
 
 let armazem: SaveStore = armazemLocal;
+/** O armazém pedido pela conta (vale de novo quando a trava sai). */
+let pedido: SaveStore = armazemLocal;
+/** Fase 6E: o MODO DEV trava os saves no slot DEV; as trocas da conta ficam guardadas para depois. */
+let travado: SaveStore | null = null;
 export const armazemAtual = (): SaveStore => armazem;
-export function usarArmazem(a: SaveStore): void { armazem = a; }
+export function usarArmazem(a: SaveStore): void { pedido = a; if (!travado) armazem = a; }
+export function travarArmazem(a: SaveStore | null): void { travado = a; armazem = a ?? pedido; }
 
 /** Os saves antigos deste aparelho (de antes das contas), para a oferta de "Levar para a sua conta". */
 export function savesAntigos(): Partial<Record<IdSlot, string>> {

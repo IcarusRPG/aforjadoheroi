@@ -119,7 +119,7 @@ test('bustos: a fala do herói mostra o busto certo nas 8 combinações de raça
     await ateTexto(page, 'Você está bem?');
     const heroi = page.locator('.cena-busto-heroi');
     await expect(heroi).toBeVisible();
-    await expect(heroi).toHaveAttribute('data-retrato', `img/retratos/heroi-${raca}-${genero}.webp`);
+    await expect(heroi).toHaveAttribute('data-retrato', `img/retratos/herois/${raca}-${genero}-comum.webp`);
     await expect.poll(() => carregada(page, '.cena-busto-heroi')).toBe(true);
     await expect(heroi).not.toHaveClass(/apagado/);
     await expect(page.locator('.cena-caixa.heroi .cena-nome')).toHaveText('Thaelion');
@@ -158,7 +158,7 @@ test('menu de pausa: busto pequeno, nome, raça, classe e PV', { tag: ['@interfa
   await continuar(page);
   await expect.poll(async () => (await st(page)).cena, { timeout: 20_000 }).toBe('c01-aylin');
   await page.locator('.cena-btn-pausa').click();
-  await expect(page.locator('.pausa-busto')).toHaveAttribute('data-retrato', /img\/retratos\/heroi-ayoran-m\.webp$/);
+  await expect(page.locator('.pausa-busto')).toHaveAttribute('data-retrato', /img\/retratos\/herois\/ayoran-m-comum\.webp$/);
   await expect.poll(() => carregada(page, '.pausa-busto')).toBe(true);
   await expect(page.locator('.pausa-nome')).toHaveText('Thaelion');
   await expect(page.locator('.pausa-linha')).toHaveText('Ayoran · Arcanista (Mago) · PV 9/12');

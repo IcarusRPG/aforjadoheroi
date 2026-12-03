@@ -1,4 +1,5 @@
 import CAP01 from '../data/capitulos/cap01.json';
+import { aparenciaDoHeroi, caminhoBatalha, caminhoBusto, caminhoChibi, caminhoRetrato, roupaDaClasse } from './aparencia';
 import CAP02 from '../data/capitulos/cap02.json';
 import ATO1 from '../data/capitulos/ato1.json';
 import AMEACAS from '../data/ameacas.json';
@@ -30,8 +31,8 @@ export const SIMBOLOS = ['solem', 'justar', 'ardor', 'expiria', 'eternus', 'ment
 export const DEUSES_FORJA = ['solem', 'justar', 'ardor', 'expiria', 'eternus', 'mentis', 'irae'];
 /** Bustos do herói com expressão (opcionais: sem o arquivo, o jogo usa o normal). */
 const bustosExpressao = (exprs: string[]): ItemPreload[] => {
-  const p = getEstado().personagem;
-  return p ? exprs.map((x) => ({ caminho: ASSETS.bustoHeroi(p.raca, p.genero, x), estimativa: 110 * KB, opcional: true })) : [];
+  const ap = aparenciaDoHeroi(getEstado());
+  return ap ? exprs.map((x) => ({ caminho: ap.busto(x), estimativa: 150 * KB, opcional: true })) : [];
 };
 
 const KB = 1024;
@@ -79,7 +80,12 @@ function itensDoCapitulo(cap: unknown): ItemPreload[] {
   // Expressões usadas (ex.: Aylin chorando).
   const falas = (cap as { cenas: { falas?: { quem?: string; expressao?: string }[] }[] }).cenas.flatMap((c) => c.falas ?? []);
   for (const f of falas) if (f.quem && f.expressao) itens.push({ caminho: ASSETS.retratoNpc(f.quem, f.expressao), estimativa: 130 * KB, opcional: true });
-  if (p) itens.push({ caminho: ASSETS.bustoHeroi(p.raca, p.genero), estimativa: 110 * KB });
+  if (p) {
+    // O busto da roupa é opcional quando não é o comum: sem ele, a tela cai no comum (que é obrigatório).
+    const ap = aparenciaDoHeroi(getEstado())!;
+    itens.push({ caminho: ap.busto(), estimativa: 150 * KB, opcional: ap.roupa !== 'comum' });
+    if (ap.roupa !== 'comum') itens.push({ caminho: caminhoBusto(p, 'comum'), estimativa: 150 * KB });
+  }
   for (const a of valores(cap, 'ameaca')) {
     const img = (AMEACAS as Record<string, { imagem?: string }>)[a]?.imagem;
     if (img) itens.push({ caminho: ASSETS.ameaca(img), estimativa: 60 * KB });
@@ -95,7 +101,8 @@ function itensDoCapitulo(cap: unknown): ItemPreload[] {
     }
   }
   if (p && batalhas.length) {
-    const base = ASSETS.spriteBatalhaHeroi(p.raca, p.genero);
+    // As folhas de batalha de classe ainda não chegaram: pré-carrega a comum (a batalha escolhe na hora).
+    const base = caminhoBatalha(p, 'comum');
     itens.push({ caminho: `${base}.png`, estimativa: 25 * KB }, { caminho: `${base}.json`, estimativa: 2 * KB });
   }
   return itens;
@@ -113,18 +120,18 @@ export function itensDaEtapa(e: Etapa): ItemPreload[] {
     ];
   } else if (e === 'sonho') {
     itens = itensDoMapa('sonho');
-    if (p) itens.push({ caminho: ASSETS.spriteChibi(p.raca, p.genero), estimativa: 8 * KB });
+    if (p) itens.push({ caminho: aparenciaDoHeroi(getEstado())!.sprite, estimativa: 8 * KB, opcional: true });
   } else if (e === 'cap01') {
     itens = itensDoCapitulo(CAP01);
     // Os sete deuses do Caderno de estudos (aberto a qualquer momento).
     for (const d of ['solem', 'justar', 'ardor', 'expiria', 'eternus', 'mentis', 'irae']) itens.push({ caminho: `img/panteao/${d}.webp`, estimativa: 150 * KB });
-    if (p) itens.push({ caminho: ASSETS.spriteChibi(p.raca, p.genero), estimativa: 8 * KB });
+    if (p) itens.push({ caminho: aparenciaDoHeroi(getEstado())!.sprite, estimativa: 8 * KB, opcional: true });
   } else if (e === 'cap02') {
     itens = itensDoCapitulo(CAP02);
     for (const d of ['bellica', 'nocturna', 'draconara']) itens.push({ caminho: `img/panteao/${d}.webp`, estimativa: 150 * KB });
     // A tragédia: o busto do herói em choque (opcional).
     itens.push(...bustosExpressao(['choque']));
-    if (p) itens.push({ caminho: ASSETS.spriteChibi(p.raca, p.genero), estimativa: 8 * KB });
+    if (p) itens.push({ caminho: aparenciaDoHeroi(getEstado())!.sprite, estimativa: 8 * KB, opcional: true });
   } else if (e === 'a1p1') {
     // Ato I, Parte 1: a imagem do alçapão, o busto do Artho e os do herói (choque e raiva).
     itens = [...itensDoCapitulo(cenasAto1(['c1-'])), ...bustosExpressao(['choque', 'raiva'])];
@@ -137,7 +144,7 @@ export function itensDaEtapa(e: Etapa): ItemPreload[] {
       ...itensDoCapitulo(cenasAto1(['t-', 's-', 'c-', 'e-'])),
       ...bustosExpressao(['dor', 'determinado']),
     ];
-    if (p) itens.push({ caminho: `sprites/lateral-${p.raca}-${p.genero}.png`, estimativa: 18 * KB });
+    if (p) itens.push({ caminho: aparenciaDoHeroi(getEstado())!.lateral, estimativa: 30 * KB, opcional: true });
   } else if (e === 'a1salao') {
     itens = [
       { caminho: 'img/mapas/salao-forja.webp', estimativa: 530 * KB },
@@ -146,9 +153,16 @@ export function itensDaEtapa(e: Etapa): ItemPreload[] {
       ...bustosExpressao(['determinado']),
     ];
     if (p) {
-      itens.push({ caminho: ASSETS.spriteChibi(p.raca, p.genero), estimativa: 8 * KB });
+      // Fase 6E: as duas roupas (a transformação troca a comum pela da classe) e os bustos determinados.
+      const classe = roupaDaClasse(p.classe);
+      itens.push({ caminho: caminhoChibi(p, 'comum'), estimativa: 8 * KB });
+      if (classe !== 'comum') itens.push({ caminho: caminhoChibi(p, classe), estimativa: 8 * KB, opcional: true });
+      for (const r of new Set(['comum', classe] as const)) {
+        itens.push({ caminho: caminhoBusto(p, r, 'determinado'), estimativa: 150 * KB, opcional: true });
+        itens.push({ caminho: caminhoBusto(p, r), estimativa: 150 * KB, opcional: true });
+      }
       if (p.classe) itens.push({ caminho: ASSETS.cena(`cena-reliquia-${p.classe}`), estimativa: 180 * KB });
-      itens.push({ caminho: ASSETS.retrato(p.raca, p.genero, p.classe ?? 'comum'), estimativa: 200 * KB, opcional: true });
+      itens.push({ caminho: caminhoRetrato(p, classe), estimativa: 200 * KB, opcional: true });
     }
   }
   const vistos = new Set<string>();

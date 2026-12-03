@@ -1,4 +1,5 @@
 import REGIOES from '../data/regioes.json';
+import { aparenciaDoHeroi } from '../core/aparencia';
 import { ASSETS, SFX_CAPITULO, SFX_FASE4, src, type NomeSfx } from '../core/assets';
 import { audio } from '../core/audio';
 import { lerDado, rolar, rolarD20 } from '../core/dados';
@@ -842,7 +843,8 @@ export function telaBatalha(params?: unknown): Tela {
         for (const b of def.bestiario ?? []) encontrarCriatura(b);
         const ids = [...new Set(def.inimigos)];
         const [fH, ...folhas] = await Promise.all([
-          carregarFolha(ASSETS.spriteBatalhaHeroi(p.raca, p.genero)),
+          // Fase 6E: a folha da roupa; as de classe ainda não chegaram, então vale a comum até lá.
+          aparenciaDoHeroi(getEstado())!.batalhaResolvida().then((c) => carregarFolha(c)),
           ...ids.map((id) => carregarFolha(ASSETS.spriteBatalhaInimigo(INIMIGOS[id].sprite))),
         ]);
         if (saiu) return;

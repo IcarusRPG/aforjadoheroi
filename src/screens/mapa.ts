@@ -1,4 +1,5 @@
 import { terminarParte } from './fimCapitulo';
+import { aparenciaDoHeroi } from '../core/aparencia';
 import CONVERSAS from '../data/conversas.json';
 import LIVROS from '../data/livros.json';
 import MISSOES from '../data/missoes.json';
@@ -832,7 +833,7 @@ export function telaMapa(params?: unknown): Tela {
     const ids = new Set([...(mapa.npcs ?? []).map((n) => n.id), ...(mapa.seguidores ?? []).map((s) => s.id)]);
     const itens = new Set((mapa.objetos ?? []).filter((o) => !o.semIcone).map((o) => o.item));
     const [{ criarMotor, abrirEditor, Cenario, Phaser: phaserMod }, temSprite] = await Promise.all([
-      importar(() => import('../exploracao/pacote')), existeAsset(ASSETS.spriteChibi(raca, genero), 'image'),
+      importar(() => import('../exploracao/pacote')), aparenciaDoHeroi(getEstado())!.spriteResolvido().then((c) => existeAsset(c, 'image').then((ok) => (ok ? c : null))),
     ]);
     if (saiu) return;
     phaser = phaserMod;
@@ -857,7 +858,7 @@ export function telaMapa(params?: unknown): Tela {
       mapa,
       cenario,
       blocos: blocosDoChao(base).map((b) => ({ ...b, url: src(b.imagem) })),
-      heroi: { raca, genero, spriteUrl: temSprite ? urlAsset(ASSETS.spriteChibi(raca, genero)) : null },
+      heroi: { raca, genero, spriteUrl: temSprite ? urlAsset(temSprite) : null },
       entrada: () => controles.vetor(),
       debugPermitido: import.meta.env.DEV || new URLSearchParams(location.search).has('debug'),
       debugInicial: new URLSearchParams(location.search).has('debug'),

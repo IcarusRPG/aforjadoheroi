@@ -1,5 +1,6 @@
-import { ASSETS, src } from '../core/assets';
+import { src } from '../core/assets';
 import { audio } from '../core/audio';
+import { cadeiaBusto, ligarBusto, roupaDaClasse } from '../core/aparencia';
 import { classePorId, nomeDaClasse } from '../core/classes';
 import { carregarSlot, emCena, salvarManual } from '../core/estado';
 import { racaPorId } from '../core/regras';
@@ -78,7 +79,9 @@ export function cardSave(info: InfoSlot, acoes: Node[] = [], aviso?: string, nuv
     const m = info.meta;
     card.append(
       h('div', { class: 'save-retratos' },
-        h('img', { class: 'save-busto', src: src(ASSETS.bustoHeroi(m.raca, m.genero)), alt: '', draggable: 'false' }),
+        // Fase 6E: o busto da roupa (saves antigos sem o campo: a da classe a partir do Ato II).
+        ligarBusto(h('img', { class: 'save-busto', alt: '', draggable: 'false' }) as HTMLImageElement,
+          cadeiaBusto(m, (m.roupa ? m.roupa !== 'comum' : m.ato >= 2) ? roupaDaClasse(m.classe) : 'comum')),
         // Fase 6D: o Dado arco-íris usa o desenho do azul (as cores giram pelo CSS).
         h('img', { class: 'save-dado', src: src(`img/dados/${m.dado === 'arco-iris' ? 'azul' : m.dado ?? 'azul'}-128.webp`), alt: '', 'data-dado': m.dado ?? 'azul', draggable: 'false' })),
       h('div', { class: 'save-info' },

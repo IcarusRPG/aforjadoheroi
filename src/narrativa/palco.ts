@@ -1,4 +1,6 @@
 import { verificarCaderno } from '../core/caderno';
+import { registrarPulo } from '../dev/modo';
+import { aparenciaDoHeroi } from '../core/aparencia';
 import { abrirCaderno } from '../screens/caderno';
 import AMEACAS from '../data/ameacas.json';
 import { imagemPronta } from '../core/imagens';
@@ -113,12 +115,17 @@ export interface Palco {
 const BUSTOS = (RETRATOS as unknown as { lados: Record<'npc' | 'heroi', string>; bustos: Record<string, { arquivo: string; olhaPara: string }> });
 /** A versão própria (<id>-esq / <id>-dir) está declarada em retratos.json? */
 function temVersaoPropria(caminho: string): boolean {
-  return !!BUSTOS.bustos[caminho.split('/').pop()!.replace(/\.webp$/, '')];
+  return !!BUSTOS.bustos[idDoBusto(caminho)];
+}
+
+/** A chave em retratos.json: o nome do arquivo; os bustos do herói (retratos/herois/) têm o prefixo heroi-. */
+export function idDoBusto(caminho: string): string {
+  const nome = caminho.split('/').pop()!.replace(/\.webp$/, '');
+  return /\/retratos\/herois\//.test(caminho) ? `heroi-${nome}` : nome;
 }
 
 export function precisaEspelhar(caminho: string, lado: 'npc' | 'heroi'): boolean {
-  const id = caminho.split('/').pop()!.replace(/\.webp$/, '');
-  const o = BUSTOS.bustos[id]?.olhaPara;
+  const o = BUSTOS.bustos[idDoBusto(caminho)]?.olhaPara;
   return !!o && o !== 'frente' && o !== BUSTOS.lados[lado];
 }
 
@@ -132,7 +139,7 @@ export function criarPalco(o: OpcoesPalco): Palco {
   const bustoTroca = h('img', { class: 'cena-busto-troca', alt: '', draggable: 'false', 'aria-hidden': 'true', hidden: true });
   const ladoNpc = h('div', { class: 'cena-busto-npc' }, busto, bustoTroca);
   const bustoHeroi = h('img', { class: 'cena-busto-heroi', alt: p?.nome ?? '', draggable: 'false', hidden: true });
-  if (p) { bustoHeroi.src = src(ASSETS.bustoHeroi(p.raca, p.genero)); bustoHeroi.dataset.retrato = ASSETS.bustoHeroi(p.raca, p.genero); }
+  if (p) { const b0 = aparenciaDoHeroi(getEstado())!.busto(); bustoHeroi.src = src(b0); bustoHeroi.dataset.retrato = b0; }
   const bustos = h('div', { class: 'cena-bustos', hidden: true }, ladoNpc, bustoHeroi);
   // Fase 6D: tocar no busto do Artho durante uma fala dele (7 vezes em 4 s). O toque no busto é separado
   // do toque na caixa de texto: não avança o diálogo.
@@ -298,9 +305,10 @@ export function criarPalco(o: OpcoesPalco): Palco {
   /** Expressão do busto do herói (choque, dor, raiva, determinado); sem o arquivo, o busto normal. */
   async function expressaoHeroi(expr: string | undefined) {
     if (!p) return;
-    const normal = ASSETS.bustoHeroi(p.raca, p.genero);
-    const com = expr ? ASSETS.bustoHeroi(p.raca, p.genero, expr) : normal;
-    const alvo = await versaoDoLado(com !== normal && (await existeAssetCache(com, 'image')) ? com : normal, 'heroi');
+    // Fase 6E: a roupa (comum antes da Forja, da classe depois), com a queda: expressão → normal → comum.
+    const ap = aparenciaDoHeroi(getEstado())!;
+    const normal = ap.busto();
+    const alvo = await versaoDoLado(await ap.bustoResolvido(expr), 'heroi');
     if (bustoHeroi.dataset.retrato !== alvo) { bustoHeroi.src = src(alvo); bustoHeroi.dataset.retrato = alvo; }
     bustoHeroi.classList.toggle('espelhado', precisaEspelhar(alvo, 'heroi'));
     bustoHeroi.dataset.expressao = alvo === normal ? 'normal' : expr!;
@@ -619,6 +627,13 @@ export function criarPalco(o: OpcoesPalco): Palco {
     if (f.tremor) tremer(f.tremor === 'leve');
   }
 
+  /** Fase 6E (MODO DEV): "Pular a cena atual" vai direto para as escolhas (ou o fim) da cena. */
+  const tirarPulo = registrarPulo(() => {
+    if (destruido || !cena) return false;
+    void entrar(cena.id, 'escolhas');
+    return true;
+  });
+
   async function entrar(id: string, modo: 'falas' | 'escolhas' = 'falas'): Promise<void> {
     if (destruido) return;
     const achada = cenaGlobal(id);
@@ -698,6 +713,7 @@ export function criarPalco(o: OpcoesPalco): Palco {
     bustoHeroi: () => ({ visivel: !bustoHeroi.hidden && !bustos.hidden, expressao: bustoHeroi.dataset.expressao ?? 'normal', aura: bustoHeroi.classList.contains('aura') }),
     destruir() {
       destruido = true;
+      tirarPulo();
       window.removeEventListener('keydown', teclado, true);
       limparInicioCena();
       pararFala();

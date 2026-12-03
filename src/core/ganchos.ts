@@ -8,6 +8,7 @@ import { estadoTutorial } from './tutorial';
 import { estadoCaderno } from './caderno';
 import { estadoEtapas } from './etapas';
 import { ganchosSegredos } from '../segredos/ligar';
+import { roupaDe } from './aparencia';
 
 /**
  * Ganchos de teste (só com ?test=1), comuns a todas as telas do jogo. Cada tela acrescenta os seus
@@ -38,6 +39,8 @@ export function estadoProgresso() {
     efeitos: audio.efeitosRecentes(),
     loops: audio.loopsAtivos(),
     divindade: c.divindade ?? null,
+    /** Fase 6E: a roupa do herói (comum antes da Forja, a da classe depois). */
+    roupa: roupaDe(getEstado().personagem),
     poderes: c.poderes ?? [],
     cartao: document.querySelector('.cartao-tela:not(.saindo)')?.textContent ?? null,
     musicaAbafada: audio.abafada,

@@ -1,4 +1,5 @@
-import { ASSETS, src } from '../core/assets';
+import { src } from '../core/assets';
+import { aparenciaDoHeroi } from '../core/aparencia';
 import { classePorId, nomeDaClasse } from '../core/classes';
 import { getEstado } from '../core/estado';
 import type { Genero } from '../core/assets';
@@ -24,7 +25,7 @@ export function telaEmBreve(): Tela {
   const p = getEstado().personagem;
   const heroi = p
     ? h('figure', { class: 'embreve-heroi' },
-        h('img', { src: src(ASSETS.retrato(p.raca, p.genero, p.classe ?? 'comum')), alt: p.nome, draggable: 'false' }),
+        h('img', { src: src(aparenciaDoHeroi(getEstado())!.retrato), alt: p.nome, draggable: 'false', 'data-retrato': aparenciaDoHeroi(getEstado())!.retrato }),
         h('figcaption', {}, h('span', { class: 'embreve-nome' }, p.nome),
           h('span', { class: 'embreve-raca' }, [racaPorId(p.raca)?.nome, classeDe(p.classe, p.genero)].filter(Boolean).join(' · '))))
     : null;

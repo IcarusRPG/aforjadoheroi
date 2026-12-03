@@ -11,3 +11,4 @@ export { ClimaSonho } from './climaSonho';
 export { abrirEditor } from './editor';
 export { Cenario } from './cenario';
 export { criarMotorLateral } from './lateral';
+export { transformar } from './transformacao';

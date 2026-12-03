@@ -4,11 +4,11 @@ import { ateEscolhas, ateFala, continuar, f, foto, naCena, semear, st, umAparelh
 
 /* Fase 6: expressões do herói e bustos de frente um para o outro. */
 
-test('retratos.json: os 40 bustos do herói (8 × 5, conferidos um a um) olham para a direita e são espelhados para olhar o NPC; os NPCs olham para a direita', { tag: ['@interface'] }, () => {
+test('retratos.json: os 240 bustos do herói (8 × 6 roupas × 5, conferidos um a um) olham para a direita e são espelhados para olhar o NPC; os NPCs olham para a direita', { tag: ['@interface'] }, () => {
   const b = (RETRATOS as any).bustos as Record<string, { olhaPara: string }>;
   const herois = Object.keys(b).filter((k) => k.startsWith('heroi-'));
-  expect(herois.length).toBe(40);
-  // Fase 6B: todas as expressões (e o normal) foram desenhadas olhando para a direita; à direita da
+  expect(herois.length).toBe(240);
+  // Fase 6B/6E: todas as expressões (e o normal) foram desenhadas olhando para a direita; à direita da
   // conversa, o herói precisa olhar para a esquerda, então todas são espelhadas.
   for (const k of herois) expect(b[k].olhaPara).toBe('direita');
   expect((RETRATOS as any).lados.heroi).toBe('esquerda');

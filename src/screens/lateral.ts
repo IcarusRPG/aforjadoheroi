@@ -1,5 +1,7 @@
 import LATERAL from '../data/lateral/ato1.json';
+import { registrarPulo } from '../dev/modo';
 import { ASSETS, SFX_ATO1, src } from '../core/assets';
+import { aparenciaDoHeroi, ligarBusto } from '../core/aparencia';
 import { audio, type LoopAmbiente } from '../core/audio';
 import { paginaLida } from '../core/caderno';
 import { importar } from '../core/carregar';
@@ -200,10 +202,10 @@ export function telaLateral(): Tela {
   }
 
   function bustoRapido(expressao: string, ms = 1400) {
-    const normal = ASSETS.bustoHeroi(p.raca, p.genero);
-    const com = ASSETS.bustoHeroi(p.raca, p.genero, expressao);
-    busto.onerror = () => { busto.onerror = null; busto.src = src(normal); };
-    busto.src = src(com);
+    // Fase 6E: o busto da roupa, com a queda (expressão → normal → comum).
+    const cadeia = aparenciaDoHeroi(getEstado())!.bustos(expressao);
+    const com = cadeia[0];
+    ligarBusto(busto as HTMLImageElement, cadeia);
     busto.dataset.expressao = expressao;
     // O busto do herói fica à direita, olhando para dentro da tela (retratos.json).
     busto.classList.toggle('espelhado', precisaEspelhar(com, 'heroi'));
@@ -665,6 +667,9 @@ export function telaLateral(): Tela {
     if (motor.pular()) audio.sfx('kick', { ganho: 0.35 });
   }
 
+  /** Fase 6E (MODO DEV): "Pular a cena atual" na fase lateral pula a parte inteira (a próxima começa). */
+  const tirarPulo = registrarPulo(() => { if (saiu) return false; proximaParteDoAto(); return true; });
+
   function abrirPausa() {
     if (fecharPausa || ocupado) return;
     motor?.bloquear(true);
@@ -726,7 +731,8 @@ export function telaLateral(): Tela {
         });
         controles.c.habilitar(false);
         const pac = await importar(() => import('../exploracao/pacote'));
-        const urls: Record<string, string> = { heroi: src(`sprites/lateral-${p.raca}-${p.genero}.png`) };
+        // Fase 6E: a folha lateral da roupa (a de classe cai para a comum, se faltar).
+        const urls: Record<string, string> = { heroi: src(await aparenciaDoHeroi(getEstado())!.lateralResolvida()) };
         for (const id of PAINEIS_LATERAIS) urls[`painel-${id}`] = src(`img/lateral/${id}.webp`);
         for (const id of PECAS_FRENTE) urls[`frente-${id}`] = src(`img/lateral/frente-${id}.png`);
         for (const id of SIMBOLOS) urls[`simbolo-${id}`] = src(`img/simbolos/${id}.png`);
@@ -801,6 +807,7 @@ export function telaLateral(): Tela {
       })();
     },
     aoSair() {
+      tirarPulo();
       saiu = true;
       palco?.destruir();
       fecharPausa?.();
