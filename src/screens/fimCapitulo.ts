@@ -4,7 +4,8 @@ import { atualizarCampanha, getEstado, marcarFlag, type ParteCapitulo } from '..
 import { existeTela, irPara, type NomeTela, type Tela } from '../core/telas';
 import { textos } from '../core/textos';
 import { botao, h } from '../core/ui';
-import { ATOS, interpolar, nomeAto, parteAtual, resumoDoFim } from '../narrativa/capitulo';
+import { ATOS, dadosDeus, interpolar, nomeAto, parteAtual, resumoDoFim } from '../narrativa/capitulo';
+import { aparenciaDoHeroi, ligarBusto } from '../core/aparencia';
 import { classePorId, nomeDaClasse } from '../core/classes';
 
 /**
@@ -77,6 +78,28 @@ export function resumoDoAto1(): string[] {
   return linhas.filter((l): l is string => !!l).slice(0, 6).map((l) => interpolar(l));
 }
 
+/**
+ * Fase 6E: no "Fim do Ato I", o busto da classe (normal) ao lado do resumo, com o nome, a classe e a
+ * divindade embaixo.
+ */
+function fimComHeroi(resumo: HTMLElement): HTMLElement {
+  const e = getEstado();
+  const p = e.personagem;
+  const ap = aparenciaDoHeroi(e);
+  if (!p || !ap) return resumo;
+  const classe = classePorId(p.classe);
+  const deus = dadosDeus(e.campanha.divindade);
+  const busto = ligarBusto(h('img', { class: 'fim-heroi-busto', alt: p.nome, draggable: 'false' }) as HTMLImageElement, ap.bustos());
+  busto.dataset.roupa = ap.roupa;
+  return h('div', { class: 'fim-corpo' },
+    h('figure', { class: 'fim-heroi' }, busto,
+      h('figcaption', {},
+        h('span', { class: 'fim-heroi-nome' }, p.nome),
+        h('span', { class: 'fim-heroi-classe' }, [classe ? nomeDaClasse(classe, p.genero) : null, deus ? `de ${deus.nome}` : null].filter(Boolean).join(' '))),
+    ),
+    resumo);
+}
+
 export function telaFimCapitulo(): Tela {
   const T = textos.cenas.fim;
   const c = { ...getEstado().campanha };
@@ -95,7 +118,8 @@ export function telaFimCapitulo(): Tela {
     h('div', { class: 'fim-conteudo' },
       h('p', { class: 'fim-rotulo' }, `${T.fimDo} ${nomeAto(cap.numero)}`),
       h('h1', { class: 'fim-titulo' }, cap.titulo),
-      h('ul', { class: 'fim-resumo' }, ...resumo.map((l) => h('li', {}, l))),
+      c.ato === 1 ? fimComHeroi(h('ul', { class: 'fim-resumo' }, ...resumo.map((l) => h('li', {}, l))))
+        : h('ul', { class: 'fim-resumo' }, ...resumo.map((l) => h('li', {}, l))),
       seguir,
     ));
   return {

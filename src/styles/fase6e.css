@@ -1,0 +1,100 @@
+/* Fase 6E: o busto que muda no "Erga-se", o "Fim do Ato I" com o herói e o MODO DEV. */
+
+/* ---------- Revelação: busto comum → clarão branco de 0,3 s → busto da classe, com brilho ---------- */
+.forja-busto-quadro { position: relative; display: grid; place-items: center; }
+.forja-busto-quadro > .forja-busto { grid-area: 1 / 1; transition: opacity 0.2s ease; }
+.forja-busto-quadro .forja-busto-novo { opacity: 0; }
+.forja-busto-quadro[data-fase='depois'] .forja-busto-antes { opacity: 0; }
+.forja-busto-quadro[data-fase='depois'] .forja-busto-novo { opacity: 1; animation: forja-busto-brilho 2.4s ease-in-out infinite alternate; }
+.forja-busto-flash {
+  position: absolute; inset: -10%; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 50% 45%, #fff 0%, rgba(255, 250, 230, 0.95) 45%, rgba(255, 240, 200, 0) 72%);
+}
+.forja-busto-quadro[data-fase='clarao'] .forja-busto-flash { animation: forja-flash 0.3s ease-out; }
+@keyframes forja-flash { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes forja-busto-brilho {
+  from { filter: drop-shadow(0 0 18px rgba(255, 215, 120, 0.6)); }
+  to { filter: drop-shadow(0 0 32px rgba(255, 225, 150, 0.95)); }
+}
+/* Animações reduzidas: um crossfade de 1 s (sem clarão). */
+.animacoes-reduzidas .forja-busto-quadro > .forja-busto { transition: opacity 1s ease; }
+.animacoes-reduzidas .forja-busto-quadro[data-fase='troca'] .forja-busto-antes { opacity: 0; }
+.animacoes-reduzidas .forja-busto-quadro[data-fase='troca'] .forja-busto-novo { opacity: 1; }
+.animacoes-reduzidas .forja-busto-quadro .forja-busto-novo { animation: none !important; }
+.animacoes-reduzidas .forja-busto-flash { display: none; }
+
+/* ---------- Fim do Ato I: o busto da classe ao lado do resumo ---------- */
+.fim-corpo { display: grid; grid-template-columns: auto minmax(0, 34rem); align-items: center; gap: 1.2rem 1.6rem; text-align: left; }
+.fim-corpo .fim-resumo { margin: 0; }
+.fim-heroi { margin: 0; display: grid; justify-items: center; gap: 0.35rem; text-align: center; }
+.fim-heroi-busto { width: min(220px, 34vw); max-height: 38dvh; object-fit: contain; filter: drop-shadow(0 0 18px rgba(255, 215, 120, 0.45)); }
+.fim-heroi figcaption { display: grid; gap: 0.1rem; }
+.fim-heroi-nome { font-family: var(--fonte-titulo); color: #fff3cf; font-size: 1.15rem; }
+.fim-heroi-classe { color: var(--ouro); font-size: 0.9rem; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .fim-corpo { grid-template-columns: 1fr; justify-items: center; gap: 0.8rem; }
+  .fim-heroi-busto { width: min(160px, 42vw); max-height: 26dvh; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .fim-titulo { margin-bottom: 0.2rem; }
+  .fim-heroi-busto { width: min(150px, 22vw); max-height: 48dvh; }
+  .fim-resumo { gap: 0.25rem; font-size: 0.9rem; }
+}
+
+/* ---------- MODO DEV ---------- */
+:root { --dev-roxo: #b78cff; --dev-roxo-fundo: rgba(70, 30, 120, 0.35); }
+.btn-modo-dev, .btn-ferramentas-dev, .btn-sair-dev {
+  border: 2px dashed var(--dev-roxo) !important; background: var(--dev-roxo-fundo) !important; color: #ecdcff !important;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: 0.08em;
+}
+.selo-dev {
+  position: fixed; z-index: 2147483000; top: max(6px, env(safe-area-inset-top)); left: max(6px, env(safe-area-inset-left));
+  padding: 2px 8px; border: 1px dashed var(--dev-roxo); border-radius: 6px; background: rgba(40, 14, 70, 0.85);
+  color: #ecdcff; font: 700 11px/1.4 ui-monospace, Consolas, monospace; letter-spacing: 0.12em; pointer-events: none;
+}
+.tela-dev { background: #120c1c; color: #efe6ff; overflow: hidden; display: grid; grid-template-rows: auto 1fr; height: 100dvh; }
+.dev-topo { padding: max(28px, env(safe-area-inset-top)) var(--gutter, 16px) 0.4rem; border-bottom: 1px dashed var(--dev-roxo); }
+.dev-topo h1 { margin: 0; font: 700 1.3rem ui-monospace, Consolas, monospace; color: var(--dev-roxo); letter-spacing: 0.14em; }
+.dev-topo p { margin: 0.2rem 0 0.4rem; font-size: 0.85rem; color: #c9b8e6; }
+.dev-corpo { overflow-y: auto; overscroll-behavior: contain; padding: 0.6rem var(--gutter, 16px) max(24px, env(safe-area-inset-bottom)); display: grid; gap: 1rem; align-content: start; }
+.dev-secao { border: 1px solid rgba(183, 140, 255, 0.35); border-radius: 12px; padding: 0.7rem; background: rgba(255, 255, 255, 0.03); min-width: 0; }
+.dev-secao h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: var(--dev-roxo); }
+.dev-secao h3 { margin: 0.7rem 0 0.35rem; font-size: 0.9rem; color: #d8c6ff; }
+.dev-heroi-grade { display: grid; grid-template-columns: minmax(110px, 180px) minmax(0, 1fr); gap: 0.8rem; align-items: start; }
+.dev-previa { margin: 0; display: grid; gap: 0.3rem; justify-items: center; position: sticky; top: 0; }
+.dev-busto { width: 100%; max-height: 34dvh; object-fit: contain; }
+.dev-previa figcaption { font-size: 0.8rem; color: #c9b8e6; text-align: center; }
+.dev-campos { display: grid; gap: 0.55rem; min-width: 0; }
+.dev-campo { display: grid; gap: 0.2rem; min-width: 0; }
+.dev-rotulo { font-size: 0.78rem; color: #c9b8e6; text-transform: uppercase; letter-spacing: 0.06em; }
+.dev-select, .dev-texto, .dev-numero {
+  min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 0.6rem; border-radius: 8px;
+  border: 1px solid rgba(183, 140, 255, 0.5); background: #1d1430; color: #f4ecff; font-size: 1rem;
+}
+.dev-combos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
+.dev-combo { min-height: 44px; display: grid; justify-items: center; gap: 0.1rem; padding: 0.25rem; border-radius: 8px; border: 1px solid rgba(183, 140, 255, 0.35); background: #1d1430; color: #efe6ff; font-size: 0.72rem; cursor: pointer; }
+.dev-combo img { width: 100%; max-width: 64px; aspect-ratio: 1; object-fit: cover; object-position: top; border-radius: 6px; }
+.dev-combo[aria-pressed='true'], .dev-ponto[aria-pressed='true'], .dev-alternar[aria-pressed='true'] { border-color: var(--dev-roxo); background: rgba(120, 70, 200, 0.45); box-shadow: 0 0 0 1px var(--dev-roxo) inset; }
+.dev-pontos, .dev-flags, .dev-poderes, .dev-bencaos { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.dev-ponto, .dev-alternar { min-height: 44px; padding: 0.3rem 0.7rem; border-radius: 8px; border: 1px solid rgba(183, 140, 255, 0.35); background: #1d1430; color: #efe6ff; font-size: 0.85rem; cursor: pointer; text-align: left; }
+.dev-alternar { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; }
+.dev-atributos { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 0.35rem; }
+.dev-atributos > .dev-alternar, .dev-atributos > .dev-nota { grid-column: 1 / -1; }
+.dev-linha { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0.45rem; margin-top: 0.6rem; }
+.dev-nota { margin: 0; font-size: 0.82rem; color: #c9b8e6; }
+.dev-acoes { display: grid; gap: 0.5rem; position: sticky; bottom: 0; padding: 0.5rem 0; background: linear-gradient(transparent, #120c1c 30%); }
+.dev-comecar { min-height: 52px; }
+.dev-sair { border: 2px dashed var(--dev-roxo); background: transparent; color: #ecdcff; }
+.dev-ferramentas { display: grid; gap: 0.5rem; }
+.dev-ferramentas-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.4rem; }
+.dev-ferramenta { min-height: 44px; border: 2px dashed var(--dev-roxo); background: var(--dev-roxo-fundo); color: #ecdcff; }
+@media (max-width: 560px) {
+  .dev-heroi-grade { grid-template-columns: 1fr; }
+  .dev-previa { position: static; }
+  .dev-busto { max-height: 22dvh; width: auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .dev-topo { padding-top: max(8px, env(safe-area-inset-top)); }
+  .dev-topo p { display: none; }
+  .dev-busto { max-height: 46dvh; }
+}

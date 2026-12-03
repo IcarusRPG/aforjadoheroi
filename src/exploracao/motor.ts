@@ -79,6 +79,12 @@ export interface Motor {
   foraDaArea(): boolean;
   /** Ponto andável mais próximo do herói (ou o início do mapa, se não achar nenhum por perto). */
   pontoSeguro(): { x: number; y: number };
+  /**
+   * Fase 6E: carrega outra folha do herói (a roupa da classe, na transformação da Forja) e devolve a
+   * chave da textura, sem trocar ainda. `vestirFolha(chave)` troca a folha e as animações de caminhada.
+   */
+  carregarFolhaHeroi(url: string): Promise<string | null>;
+  vestirFolha(chave: string): void;
   /** Fade rápido da câmera (escurece, chama `meio`, clareia). */
   piscar(meio: () => void, ms?: number): Promise<void>;
   /** O controle do jogador está bloqueado (diálogo, clímax) ou o herói anda por script? */
@@ -126,6 +132,8 @@ export const PROF = {
   debug: 1_000_000,
 } as const;
 const CHAVE_FOLHA = 'heroi';
+/** Folhas trocadas em jogo (Fase 6E: a roupa da classe). */
+let folhasExtras = 0;
 
 export function criarMotor(o: OpcoesMotor): Promise<Motor> {
   return new Promise((resolver) => {
@@ -432,6 +440,32 @@ export function criarMotor(o: OpcoesMotor): Promise<Motor> {
           get cenario() { return cenario; },
           definirAnimacoes: (sim) => cenario?.definirAnimacoes(sim),
           posicao: () => ({ x: heroi.x, y: heroi.y, direcao }),
+          carregarFolhaHeroi: (url) => new Promise((ok) => {
+            const chave = `heroi-folha-${++folhasExtras}`;
+            const fim = (sucesso: boolean) => { this.load.off(Phaser.Loader.Events.FILE_LOAD_ERROR, erro); ok(sucesso ? chave : null); };
+            const erro = (f: Phaser.Loader.File) => { if (f.key === chave) fim(false); };
+            this.load.spritesheet(chave, url, { frameWidth: QUADRO, frameHeight: QUADRO });
+            this.load.once(`filecomplete-spritesheet-${chave}`, () => {
+              this.textures.get(chave).setFilter(Phaser.Textures.FilterMode.NEAREST);
+              prepararSilhueta(this, chave);
+              fim(true);
+            });
+            this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, erro);
+            this.load.start();
+          }),
+          vestirFolha: (chave) => {
+            if (!this.textures.exists(chave)) return;
+            const quadro = Number(heroi.frame.name) || 0;
+            DIRECOES.forEach((d, linha) => {
+              this.anims.remove(`andar-${d}`);
+              this.anims.create({ key: `andar-${d}`, frames: this.anims.generateFrameNumbers(chave, { start: linha * COLUNAS, end: linha * COLUNAS + COLUNAS - 1 }), frameRate: 7, repeat: -1 });
+            });
+            heroi.anims.stop();
+            heroi.setTexture(chave, quadro);
+            // O contorno dourado (atrás de recortes) é refeito com a folha nova.
+            const ator = atores.get('heroi');
+            if (ator?.contorno) { ator.contorno.destroy(); ator.contorno = undefined; }
+          },
           proximo: () => proximo,
           zoomPara(fator, ms) {
             fatorZoom = fator;

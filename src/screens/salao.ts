@@ -1,14 +1,16 @@
 import MAPA_JSON from '../data/mapas/salao-forja.json';
+import { consumirPedidoForja } from '../dev/modo';
 import PODERES from '../data/poderes-concedidos.json';
 import { ASSETS, SFX_ATO1, src, urlAsset } from '../core/assets';
+import { aparenciaDoHeroi, caminhoChibi, caminhoRetrato, ligarBusto, cadeiaBusto, roupaDaClasse, roupaDe } from '../core/aparencia';
 import { audio } from '../core/audio';
 import { verificarCaderno } from '../core/caderno';
 import { importar } from '../core/carregar';
 import { classePorId, nomeDaClasse } from '../core/classes';
 import { pmDaClasse, pvDaClasse } from '../core/progresso';
-import { animacoesReduzidas, atualizarCampanha, getEstado, marcarFlag } from '../core/estado';
+import { animacoesReduzidas, atualizarCampanha, getEstado, marcarFlag, vestirRoupa } from '../core/estado';
 import { garantirEtapa } from '../core/etapas';
-import { estadoProgresso, registrarGanchos } from '../core/ganchos';
+import { estadoProgresso, modoTeste, registrarGanchos } from '../core/ganchos';
 import { pvAntesDaForjaDe } from '../core/pericias';
 import { irPara, type Tela } from '../core/telas';
 import { ehToque, textos } from '../core/textos';
@@ -61,6 +63,11 @@ export function telaSalao(): Tela {
   let fecharPausa: (() => void) | null = null;
   let pronto = false;
   let etapaForja: string | null = null;
+  /** Fase 6E: a transformação do sprite (para os testes e as fotos). */
+  let transf: { etapa: string; progresso: number } | null = null;
+  /** Testes com ?transfPassos=1: a transformação para em cada etapa até o gancho continuarTransformacao. */
+  let seguirTransf: (() => void) | null = null;
+  let pacote: typeof import('../exploracao/pacote') | null = null;
   let efeitos: EfeitosSalao | null = null;
 
   const feito = (id: string) => getEstado().campanha.coletados.includes(`salao:${id}`);
@@ -206,6 +213,8 @@ export function telaSalao(): Tela {
   async function forja() {
     const d = deus()!;
     const c = getEstado().campanha;
+    // Fase 6E (MODO DEV): o ponto "A transformação" começa direto depois da relíquia.
+    if (consumirPedidoForja() === 'transformacao') return forjaDepoisDaReliquia(d);
     // 1. Juramento: os três votos, cada um com o eco do túnel antes do "Eu juro".
     etapaForja = 'juramento';
     const ecos: Record<string, string> = {
@@ -277,6 +286,14 @@ export function telaSalao(): Tela {
     audio.sfx('statue-glow');
     await clique(seguir3);
 
+    await forjaDepoisDaReliquia(d);
+  }
+
+  async function forjaDepoisDaReliquia(d: NonNullable<ReturnType<typeof deus>>) {
+    // 3b. Fase 6E: a transformação no mapa (o sprite comum vira o da classe). Quando o vídeo da Forja
+    // (forja-renascimento.mp4) existir, ele vem antes daqui. Retomar depois de transformado: pula.
+    await transformacao();
+
     // 4. Cura e classe: as flechas se desfazem em faíscas; os PV voltam ao máximo e viram os da classe.
     etapaForja = 'cura';
     const pvAntes = getEstado().campanha.pvAtual ?? pvAntesDaForjaDe(p);
@@ -289,7 +306,7 @@ export function telaSalao(): Tela {
     const seguir4 = botao(textos.cenas.continuar, () => {}, { classe: 'btn-principal', desabilitado: true });
     tela('forja-cura',
       h('div', { class: 'forja-cura-luz' },
-        h('img', { class: 'forja-cura-heroi', src: src(ASSETS.retrato(p.raca, p.genero, p.classe ?? 'comum')), alt: p.nome }),
+        h('img', { class: 'forja-cura-heroi', src: src(caminhoRetrato(p, roupaDaClasse(p.classe))), alt: p.nome }),
         h('div', { class: 'forja-faiscas', 'aria-hidden': 'true' }, ...Array.from({ length: 14 }, (_, i) => h('span', { style: `--i: ${i}` })))),
       h('p', { class: 'forja-texto' }, T.curaTexto),
       h('p', { class: 'forja-numeros' }, h('span', {}, 'PV '), numPv, h('span', { class: 'forja-sep' }, ' · '), h('span', {}, 'PM '), numPm),
@@ -312,19 +329,59 @@ export function telaSalao(): Tela {
     etapaForja = 'revelacao';
     const nomeClasse = classe ? nomeDaClasse(classe, p.genero) : '';
     const fim = botao(textos.cenas.continuar, () => {}, { classe: 'btn-principal' });
-    const busto = h('img', { class: 'forja-busto', alt: p.nome, src: src(ASSETS.bustoHeroi(p.raca, p.genero, 'determinado')) }) as HTMLImageElement;
+    // Fase 6E: começa no busto comum (determinado), um clarão branco de 0,3 s, e o busto da classe
+    // (determinado, com brilho). Com animações reduzidas, um crossfade.
+    const roupaNova = roupaDaClasse(p.classe);
+    const antes = ligarBusto(h('img', { class: 'forja-busto forja-busto-antes', alt: '', 'aria-hidden': 'true' }) as HTMLImageElement, cadeiaBusto(p, 'comum', 'determinado'));
+    const busto = ligarBusto(h('img', { class: 'forja-busto forja-busto-novo', alt: p.nome }) as HTMLImageElement, cadeiaBusto(p, roupaNova, 'determinado'));
     busto.dataset.expressao = 'determinado';
-    busto.onerror = () => { busto.onerror = null; busto.src = src(ASSETS.bustoHeroi(p.raca, p.genero)); busto.dataset.expressao = 'normal'; };
+    busto.dataset.roupa = roupaNova;
+    const flash = h('div', { class: 'forja-busto-flash', 'aria-hidden': 'true' });
+    const quadroBusto = h('div', { class: 'forja-busto-quadro', 'data-fase': 'antes' }, antes, busto, flash);
     tela('forja-revelacao',
-      busto,
+      quadroBusto,
       h('h1', { class: 'forja-erga' }, T.ergaSe.replace('{classe}', nomeClasse).replace('{divindade}', d.nome)),
       fim);
     audio.sfx('start');
+    void (async () => {
+      await esperar(animacoesReduzidas() ? 400 : 700);
+      quadroBusto.dataset.fase = animacoesReduzidas() ? 'troca' : 'clarao';
+      await esperar(animacoesReduzidas() ? 1000 : 300);
+      quadroBusto.dataset.fase = 'depois';
+    })();
     // O que é liberado: o Caderno (anotação e perguntas respondidas) e o Compêndio (o nome de cada voz).
     verificarCaderno();
     await clique(fim);
     etapaForja = null;
     void irPara('fimCapitulo', undefined, { duracao: 1200 });
+  }
+
+  /** Fase 6E: o sprite comum vira o da classe, no pedestal, de frente; a roupa nova vai para o save. */
+  async function transformacao() {
+    const roupaNova = roupaDaClasse(p.classe);
+    if (roupaNova === 'comum' || getEstado().personagem?.roupa === roupaNova || !motor || !pacote) {
+      if (roupaNova !== 'comum' && getEstado().personagem?.roupa !== roupaNova) vestirRoupa(roupaNova);
+      return;
+    }
+    etapaForja = 'transformacao';
+    transf = { etapa: 'preparando', progresso: 0 };
+    forjaEl.hidden = true;
+    const pedestal = MAPA.pontos!.pedestal;
+    motor.teleportar(pedestal.x, pedestal.y + 30, 'baixo');
+    motor.seguirCamera();
+    const chave = await motor.carregarFolhaHeroi(src(caminhoChibi(p, roupaNova)));
+    if (!chave) { vestirRoupa(roupaNova); transf = { etapa: 'fim', progresso: 1 }; return; }
+    audio.sfx('tochas-acendendo', { ganho: 0.35 });
+    window.setTimeout(() => audio.sfx('divine-chord', { ganho: 0.6 }), 700);
+    const passos = modoTeste() && new URLSearchParams(location.search).has('transfPassos');
+    await pacote.transformar(motor, chave, {
+      reduzidas: animacoesReduzidas(),
+      cor: Number.parseInt(corDe(getEstado().campanha.divindade ?? '').slice(1), 16),
+      aoTrocar: () => vestirRoupa(roupaNova),
+      aoEtapa: (e) => { transf = e; },
+      esperarEtapa: passos ? () => new Promise<void>((ok) => { seguirTransf = ok; }) : undefined,
+    });
+    await esperar(500);
   }
 
   const corDe = (id: string) => MAPA.estatuas.find((e) => e.id === id)?.cor ?? '#ffd25a';
@@ -354,6 +411,7 @@ export function telaSalao(): Tela {
     andarAte: (x: number, y: number) => { if (!motor) return; motor.teleportar(x, Math.min(y + 110, 1180)); void motor.caminharAte(x, y); },
     interagir: () => interagir(),
     escolherLista: () => escolherEmLista(),
+    continuarTransformacao: () => { const f = seguirTransf; seguirTransf = null; f?.(); },
     state: () => ({
       ...estadoProgresso(),
       tela: 'salao',
@@ -371,6 +429,9 @@ export function telaSalao(): Tela {
       estatuasTela: motor ? Object.fromEntries(MAPA.estatuas.map((e) => { const q = naTela(e.foco.x, e.foco.y); return [e.id, { x: Math.round(q.x), y: Math.round(q.y) }]; })) : null,
       coluna: efeitos?.estado() ?? null,
       forja: etapaForja,
+      transformacao: transf,
+      roupa: roupaDe(getEstado().personagem),
+      bustoRevelacao: (forjaEl.querySelector<HTMLElement>('.forja-busto-quadro')?.dataset.fase) ?? null,
       pvMaxForja: pvDaClasse(p),
       pmMaxForja: pmDaClasse(p),
     }),
@@ -385,6 +446,7 @@ export function telaSalao(): Tela {
         await sons;
         if (saiu) return;
         const pac = await importar(() => import('../exploracao/pacote'));
+        pacote = pac;
         const { Controles } = await importar(() => import('../exploracao/controles'));
         controles = new Controles({ raiz: el, toque: ehToque(), rotuloInteragir: textos.cenas.continuar, rotuloPausa: textos.cenas.pausa, aoInteragir: interagir, aoPausar: abrirPausa });
         controles.habilitar(false);
@@ -394,7 +456,7 @@ export function telaSalao(): Tela {
           container: jogoEl,
           mapa: MAPA,
           blocos: blocosDoChao(MAPA).map((b) => ({ ...b, url: src(b.imagem) })),
-          heroi: { raca: p.raca, genero: p.genero, spriteUrl: urlAsset(ASSETS.spriteChibi(p.raca, p.genero)) },
+          heroi: { raca: p.raca, genero: p.genero, spriteUrl: urlAsset(await aparenciaDoHeroi(getEstado())!.spriteResolvido()) },
           entrada: () => controles?.vetor() ?? { x: 0, y: 0 },
           debugPermitido: import.meta.env.DEV,
           debugInicial: false,
