@@ -1,0 +1,23 @@
+{
+  "quadro": {
+    "largura": 101,
+    "altura": 88
+  },
+  "base": 86,
+  "poses": {
+    "parado": 0,
+    "ataque": 1,
+    "atingido": 2,
+    "ferido": 3,
+    "caido": 4,
+    "vitoria": 5
+  },
+  "altura": {
+    "parado": 74,
+    "ataque": 73,
+    "atingido": 73,
+    "ferido": 68,
+    "caido": 41,
+    "vitoria": 84
+  }
+}

@@ -384,3 +384,43 @@ test('sprites: as 5 classes de uma raça no mapa (foto composta)', async ({ page
     .composite(iguais.map((input, i) => ({ input, left: i * 280, top: 0 })))
     .png().toFile('tests/screenshots/fase6e-sprites-classes-no-mapa.png');
 });
+
+/* ---------- Fase 6F · batalha com a folha da classe ---------- */
+
+/** O caminho da folha de batalha do herói na tela (o fundo do sprite do herói). */
+const folhaDoHeroi = (page: Page) => page.evaluate(() => {
+  for (const el of document.querySelectorAll<HTMLElement>('.tela-batalha *')) {
+    const m = /img\/batalha\/herois\/([a-z-]+)\.png/.exec(el.style.backgroundImage);
+    if (m) return m[1];
+  }
+  return null;
+});
+
+test('batalha (Fase 6F): depois da Forja o herói luta com a folha da classe; antes, a comum; sem a folha da classe, a comum', { tag: ['@layout'] }, async ({ page }, info) => {
+  test.setTimeout(300_000);
+  const lutar = async (roupa: string) => {
+    await abrirModoDev(page);
+    await comecarDev(page, { combo: 'nyashi-f', classe: 'ladino', roupa, ponto: 'batalha-mirtilo' });
+    await page.locator('.dev-comecar').click();
+    await expect.poll(async () => (await st(page)).tela, { timeout: 90_000 }).toBe('batalha');
+    await expect.poll(() => folhaDoHeroi(page), { timeout: 30_000 }).not.toBeNull();
+    return folhaDoHeroi(page);
+  };
+  expect(await lutar('classe')).toBe('nyashi-f-ladino');
+  if (fotoGrande(info.project.name)) await foto(page, info, 'batalha-classe');
+  expect(await lutar('comum')).toBe('nyashi-f');
+  // A folha da classe faltando: a comum.
+  await page.route('**/img/batalha/herois/nyashi-f-ladino.*', (r) => r.fulfill({ status: 404, body: '' }));
+  await page.evaluate(() => sessionStorage.removeItem('semeado'));
+  await page.reload();
+  expect(await lutar('classe')).toBe('nyashi-f');
+});
+
+test('batalha (Fase 6F): as 40 folhas de classe existem, com as 6 poses', async () => {
+  for (const r of RACAS) for (const g of GENEROS) for (const c of CLASSES) {
+    const base = `public/assets/img/batalha/herois/${r}-${g}-${c}`;
+    expect(existsSync(`${base}.png`), base).toBe(true);
+    const meta = JSON.parse(readFileSync(`${base}.json`, 'utf8'));
+    expect(Object.keys(meta.poses)).toEqual(['parado', 'ataque', 'atingido', 'ferido', 'caido', 'vitoria']);
+  }
+});

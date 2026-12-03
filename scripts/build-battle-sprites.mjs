@@ -1,7 +1,7 @@
 // Gera as folhas de batalha (estilo FF6) a partir das folhas de poses paradas em grade 3 × 2.
 //
-// Entrada: assets-src/batalha/herois/<raca>-<m|f>.png e assets-src/batalha/inimigos/<id>.png
-// Saída:   public/assets/img/batalha/herois/<raca>-<m|f>.png + .json
+// Entrada: assets-src/batalha/herois/<raca>-<m|f>[-<classe>].png e assets-src/batalha/inimigos/<id>.png
+// Saída:   public/assets/img/batalha/herois/<raca>-<m|f>[-<classe>].png + .json
 //          public/assets/img/batalha/inimigos/<id>.png + .json
 //          — folha horizontal de 6 quadros de mesmo tamanho, poses alinhadas pelos pés.
 // Prévias: tests/screenshots/batalha/<nome>-preview.png (ampliadas, com a linha da base).
@@ -138,7 +138,8 @@ function separarCelulas(img, avisos, nome) {
       if (x < minX) minX = x; if (x > maxX) maxX = x;
       if (y < minY) minY = y; if (y > maxY) maxY = y;
     }
-    if (maxX < 0) throw new Error(`${nome}: célula ${celula + 1} vazia`);
+    // Célula vazia: a pose "parado" entra no lugar (com aviso), para não travar a entrega.
+    if (maxX < 0) { avisos.push(`${nome}: célula ${celula + 1} vazia (usa a pose parado)`); return null; }
     const r = nova(maxX - minX + 1, maxY - minY + 1);
     for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
       const p = (minY + y) * w + minX + x;
@@ -149,6 +150,17 @@ function separarCelulas(img, avisos, nome) {
   });
 }
 
+/**
+ * Fase 6F · herói de classe: a escala da folha comum da mesma raça e gênero (a pose "parado" comum, na
+ * folha original, mede `alturaOriginal` px e vira ALTURA_HEROI). Se a parada da classe ficar muito
+ * diferente da comum (arte desenhada noutra escala), ela é normalizada para ALTURA_HEROI, com aviso.
+ */
+const escalaComum = new Map();
+const FAIXA_ESCALA = [0.8, 1.2];
+
+/** Poses trocadas pela "parado" (pedidas à mão, depois de olhar a folha): nome da folha → poses. */
+const TROCAR_PELA_PARADA = {};
+
 /** `alvo`: tamanho da pose "parado" — a altura (heróis e humanoides) ou a maior dimensão (bichos compridos). */
 async function processar(tipo, arquivo, alvo, suave, medida = tipo === 'herois' ? 'altura' : 'maior') {
   const nome = path.parse(arquivo).name;
@@ -158,7 +170,24 @@ async function processar(tipo, arquivo, alvo, suave, medida = tipo === 'herois' 
   if (!suave) removerBorroes(img, avisos, nome);
   limparFundo(img, suave ? 20 : 128);
   const poses = separarCelulas(img, avisos, nome);
-  const fator = alvo / (medida === 'altura' ? poses[0].h : Math.max(poses[0].w, poses[0].h));
+  if (!poses[0]) throw new Error(`${nome}: sem a pose parado`);
+  for (let i = 1; i < 6; i++) if (!poses[i]) poses[i] = poses[0];
+  const listaTroca = POSES.heroi;
+  for (const pose of TROCAR_PELA_PARADA[nome] ?? []) {
+    poses[listaTroca.indexOf(pose)] = poses[0];
+    avisos.push(`${nome}: pose ${pose} trocada pela parado`);
+  }
+  let fator = alvo / (medida === 'altura' ? poses[0].h : Math.max(poses[0].w, poses[0].h));
+  const classe = tipo === 'herois' ? nome.split('-')[2] : undefined;
+  if (tipo === 'herois' && !classe) escalaComum.set(nome, { fator, altura: poses[0].h });
+  if (classe) {
+    const comum = escalaComum.get(nome.split('-').slice(0, 2).join('-'));
+    if (!comum) throw new Error(`${nome}: falta a folha comum da mesma raça e gênero`);
+    const razao = poses[0].h / comum.altura;
+    if (razao >= FAIXA_ESCALA[0] && razao <= FAIXA_ESCALA[1]) fator = comum.fator;
+    else avisos.push(`${nome}: parada com ${Math.round(razao * 100)}% da altura da comum (normalizada para ${alvo} px)`);
+    console.log(`    escala ${nome}: parada ${poses[0].h} px na original, ${Math.round(razao * 100)}% da comum`);
+  }
   const listaPoses = POSES[tipo === 'herois' ? 'heroi' : nome] ?? [];
   for (const nomePose of ESPELHAR[nome] ?? []) {
     const i = listaPoses.indexOf(nomePose);
@@ -201,9 +230,13 @@ async function processar(tipo, arquivo, alvo, suave, medida = tipo === 'herois' 
 
 await mkdir(PREVIAS, { recursive: true });
 const avisos = [];
-const herois = (await readdir(path.join(ENTRADA, 'herois'))).filter((f) => /^[a-z]+-[mf]\.png$/.test(f)).sort();
+const todas = await readdir(path.join(ENTRADA, 'herois'));
+// As comuns primeiro: a escala delas vale para as de classe (Fase 6F).
+const herois = todas.filter((f) => /^[a-z]+-[mf]\.png$/.test(f)).sort();
+const deClasse = todas.filter((f) => /^[a-z]+-[mf]-(guerreiro|paladino|ladino|monge|arcanista)\.png$/.test(f)).sort();
 if (herois.length !== 8) console.warn(`  Atenção: esperava 8 folhas de herói, achei ${herois.length}.`);
-for (const f of herois) avisos.push(...(await processar('herois', f, ALTURA_HEROI, false)));
+if (deClasse.length !== 40) console.warn(`  Atenção: esperava 40 folhas de herói de classe, achei ${deClasse.length}.`);
+for (const f of [...herois, ...deClasse]) avisos.push(...(await processar('herois', f, ALTURA_HEROI, false)));
 for (const f of (await readdir(path.join(ENTRADA, 'inimigos'))).filter((f) => f.endsWith('.png')).sort()) {
   const suave = f.includes('enfurecido');
   const t = TAMANHOS[path.parse(f).name];

@@ -10,7 +10,7 @@ import type { Campanha, Personagem } from './estado';
  * - busto:   img/retratos/herois/<raca>-<m|f>-<roupa>[-<expressão>].webp
  * - chibi:   sprites/chibi-<raca>-<m|f>[-<classe>].png   (a roupa comum sem sufixo)
  * - lateral: sprites/lateral-<raca>-<m|f>[-<classe>].png
- * - batalha: img/batalha/herois/<raca>-<m|f>[-<classe>].{png,json} (as de classe ainda não chegaram)
+ * - batalha: img/batalha/herois/<raca>-<m|f>[-<classe>].{png,json} (Fase 6F: as 40 de classe)
  * - retrato de corpo inteiro (criação, cura da Forja, "Em breve"): img/herois/<raca>-<m|f>-<roupa>.webp
  * O id da roupa é o id interno da classe (o "paladino" serve à paladina: o nome feminino fica só nos
  * originais). Arquivo faltando: o busto cai para o normal da mesma roupa e, depois, para o comum; o
@@ -96,7 +96,7 @@ export interface Aparencia {
   spriteResolvido(): Promise<string>;
   lateral: string;
   lateralResolvida(): Promise<string>;
-  /** Folha de batalha (sem extensão): a da classe quando existir; até lá, a comum. */
+  /** Folha de batalha (sem extensão): a da classe; sem o arquivo, a comum. */
   batalhaResolvida(): Promise<string>;
   retrato: string;
 }
