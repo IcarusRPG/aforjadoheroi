@@ -4,6 +4,11 @@
 interface ImportMetaEnv {
   /** Endereço do PocketBase (ex.: https://api.icarusrpg.com.br). Nunca fixo no código. */
   readonly VITE_PB_URL?: string;
+  /**
+   * Fase 6E: e-mails das contas que veem o MODO DEV, separados por vírgula (variável do repositório no
+   * GitHub). Nunca fixos no código.
+   */
+  readonly VITE_DEV_EMAILS?: string;
 }
 
 interface ImportMeta {

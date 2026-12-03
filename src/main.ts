@@ -1,4 +1,5 @@
 import '@fontsource/cinzel/400.css';
+import { telaModoDev } from './screens/modoDev';
 import '@fontsource/cinzel/700.css';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
@@ -24,6 +25,7 @@ import './styles/paisagem.css';
 import './styles/conta.css';
 import './styles/fase6c.css';
 import './styles/fase6d.css';
+import './styles/fase6e.css';
 
 import { instalarProtecoes } from './core/carregar';
 import { definirConstrutorLocal, iniciarEstado, marcarAnimacoes } from './core/estado';
@@ -70,6 +72,7 @@ registrarTela('mapa', telaMapa);
 registrarTela('introFullmun', telaIntroFullmun);
 registrarTela('lateral', telaLateral);
 registrarTela('salao', telaSalao);
+registrarTela('modoDev', telaModoDev);
 registrarTela('entrada', telaEntrada);
 registrarTela('privacidade', telaPrivacidade);
 registrarTela('contaLink', telaContaLink);

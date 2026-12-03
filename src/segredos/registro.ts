@@ -1,4 +1,5 @@
 import { atualizarConfig, getEstado, gravarJornada, type Personagem } from '../core/estado';
+import { modoDevAtivo } from '../dev/modo';
 import { localDoJogo } from '../core/lugar';
 import { agora } from '../core/saves';
 import { telaAtual } from '../core/telas';
@@ -132,7 +133,8 @@ function aplicarNaJornada(p: Personagem, registro: RegistroBencao, r: Recompensa
   const c = getEstado().campanha;
   if (r.tipo === 'item') c.inventario[r.item] = (c.inventario[r.item] ?? 0) + 1;
   if (r.tipo === 'titulo') c.reais += r.reais;
-  if (r.tipo === 'dado') atualizarConfig({ dado: 'arco-iris' });
+  // Fase 6E: no MODO DEV, a bênção fica só no herói de teste (não muda as opções do jogo de verdade).
+  if (r.tipo === 'dado' && !modoDevAtivo()) atualizarConfig({ dado: 'arco-iris' });
   gravarJornada();
   // Vida e PM na tela (cabeçalho do MENU, mapa) acompanham a ficha nova.
   window.dispatchEvent(new CustomEvent('fdg:ficha'));
@@ -164,7 +166,7 @@ export async function entregarPendentes(): Promise<void> {
 
 /** Alcance 'conta': guarda o id na conta (campo json `bencaos` da coleção `users`). */
 async function salvarNaConta(id: IdBencao): Promise<void> {
-  if (ALCANCE_BENCAOS !== 'conta' || modoConta() !== 'conta' || !temNuvem()) return;
+  if (ALCANCE_BENCAOS !== 'conta' || modoConta() !== 'conta' || !temNuvem() || modoDevAtivo()) return;
   const u = usuarioAtual();
   if (!u || u.bencaos?.includes(id)) return;
   try {

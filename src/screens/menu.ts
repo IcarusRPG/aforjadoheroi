@@ -1,4 +1,5 @@
 import { botaoTelaCheia, dicaIphone } from '../core/telaCheia';
+import { devPermitido } from '../dev/modo';
 import { ASSETS, src } from '../core/assets';
 import { audio } from '../core/audio';
 import { atualizarConfig, carregarSlot, getEstado, temSave } from '../core/estado';
@@ -85,6 +86,8 @@ export function telaMenu(): Tela {
     temSave() ? botao(t.compendio, () => abrirCompendio()) : null,
     botao(t.opcoes, abrirOpcoes),
     botao(t.creditos, () => abrirCreditos()),
+    // Fase 6E: o MODO DEV, só para as contas de VITE_DEV_EMAILS (logado e verificado).
+    devPermitido() ? botao('MODO DEV', () => void irPara('modoDev'), { classe: 'btn-modo-dev' }) : null,
   );
   // Navegador limpo (aparelho novo): sem saves, o Carregar não aparece; a cópia de segurança fica
   // num link discreto para importar os saves de outro aparelho.

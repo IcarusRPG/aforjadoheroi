@@ -1,4 +1,7 @@
 import { botaoTelaCheia } from '../core/telaCheia';
+import { abrirFerramentasDev } from '../dev/ferramentas';
+import { modoDevAtivo, sairModoDev } from '../dev/modo';
+import { aparenciaDoHeroi, ligarBusto } from '../core/aparencia';
 import { ASSETS, src } from '../core/assets';
 import { audio } from '../core/audio';
 import { getEstado } from '../core/estado';
@@ -33,7 +36,7 @@ function cabecalhoHeroi(): HTMLElement | null {
     raca: racaPorId(p.raca)?.nome ?? p.raca, classe: classe ? nomeDaClasse(classe, p.genero) : '', pv: pvAtual(), pvMax: pvMaxAtual(),
   });
   return h('div', { class: 'pausa-heroi' },
-    h('img', { class: 'pausa-busto', src: src(ASSETS.bustoHeroi(p.raca, p.genero)), 'data-retrato': ASSETS.bustoHeroi(p.raca, p.genero), alt: '', draggable: 'false' }),
+    ligarBusto(h('img', { class: 'pausa-busto', alt: '', draggable: 'false' }) as HTMLImageElement, aparenciaDoHeroi(getEstado())!.bustos()),
     h('div', {}, h('p', { class: 'pausa-nome' }, p.nome),
       // Fase 6D: o título de quem deu ao herói o nome de Alétris.
       jaTem(p, 'nome') ? h('p', { class: 'titulo-aletris pausa-titulo-aletris' }, fmt(textos.bencaos.titulo, p.genero)) : null,
@@ -77,6 +80,9 @@ export function abrirMenuPausa(o: {
     botao(TC.painel.titulo, () => abrirPainelConta(), { classe: 'btn-conta' }),
     botaoTelaCheia('btn btn-tela-cheia-pausa', true),
     o.destravar ? botao(textos.mapa.destravar, () => o.destravar!(), { classe: 'btn-destravar', som: 'ui-back' }) : null,
+    // Fase 6E: as Ferramentas DEV, só em MODO DEV.
+    modoDevAtivo() ? botao('Ferramentas DEV', () => abrirFerramentasDev(fechar), { classe: 'btn-ferramentas-dev' }) : null,
+    modoDevAtivo() ? botao('Sair do MODO DEV', () => { fechar(); sairModoDev(); void irPara('menu'); }, { classe: 'btn-sair-dev', som: 'ui-back' }) : null,
     botao(textos.sonho.voltarMenu, () => { fechar(); void irPara('menu'); }, { som: 'ui-back' }),
   );
   // O selo "Convidado" no canto do MENU.

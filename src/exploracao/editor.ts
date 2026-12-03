@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { editorDev } from '../dev/modo';
 import { h } from '../core/ui';
 import type { Cenario, SpriteCenario } from './cenario';
 import { colisoesMontadas, montarObjetos, type ObjetoCenario, type TipoObjeto } from './montagem';
@@ -33,7 +34,8 @@ type Selecao =
   | { tipo: 'item'; i: number }
   | { tipo: 'gatilho'; i: number };
 
-export const editorPedido = (): boolean => new URLSearchParams(location.search).has('editor');
+/** ?editor=1, ou ligado na hora pelas Ferramentas DEV (Fase 6E). */
+export const editorPedido = (): boolean => new URLSearchParams(location.search).has('editor') || editorDev();
 
 export function abrirEditor(ctx: ContextoEditor): { estado: () => unknown; exportar: () => string; destruir: () => void } {
   const { cena, cenario } = ctx;

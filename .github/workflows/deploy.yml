@@ -30,6 +30,8 @@ jobs:
         env:
           # Endereço do PocketBase (Settings → Secrets and variables → Actions → Variables).
           VITE_PB_URL: ${{ vars.VITE_PB_URL }}
+          # Fase 6E: contas com o MODO DEV (vírgulas). Variável do repositório, não segredo.
+          VITE_DEV_EMAILS: ${{ vars.VITE_DEV_EMAILS }}
       - run: npm run test:unit
       - id: pages
         uses: actions/configure-pages@v5
