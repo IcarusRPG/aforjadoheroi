@@ -1,168 +1,968 @@
 {
-  "_sobre": "Fase 6: para que lado o rosto de cada busto aponta (do ponto de vista de quem olha a tela). Regra das falas: o NPC fica à esquerda, olhando para a direita, e o herói à direita, olhando para a esquerda. Busto virado para o lado errado é espelhado por CSS (scaleX(-1)), só a imagem; se houver uma versão própria (<id>-esq / <id>-dir) declarada aqui em bustos, ela tem preferência (não há consulta à rede). As divindades aparecem de frente, no centro (Forja), e não entram nessa regra. Fase 6B: os 40 bustos do herói (normal e as 4 expressões) foram conferidos um a um e todos olham para a direita, então são espelhados quando o herói fala do lado direito. Folha de conferência: node scripts/prepare-retratos.mjs → tests/screenshots/retratos-orientacao.png.",
+  "_sobre": "Fase 6: para que lado o rosto de cada busto aponta (do ponto de vista de quem olha a tela). Regra das falas: o NPC fica à esquerda, olhando para a direita, e o herói à direita, olhando para a esquerda. Busto virado para o lado errado é espelhado por CSS (scaleX(-1)), só a imagem; se houver uma versão própria (<id>-esq / <id>-dir) declarada aqui em bustos, ela tem preferência (não há consulta à rede). As divindades aparecem de frente, no centro (Forja), e não entram nessa regra. Fase 6E: os 240 bustos do herói (8 combinações × 6 roupas × normal e 4 expressões, em img/retratos/herois/) foram conferidos um a um e todos olham para a direita, então são espelhados quando o herói fala do lado direito. A chave é heroi-<raca>-<m|f>-<classe>[-<expressão>]; a busca é pelo caminho do arquivo. Folha de conferência: node scripts/prepare-retratos.mjs → tests/screenshots/retratos-orientacao.png.",
   "lados": {
     "npc": "direita",
     "heroi": "esquerda"
   },
   "bustos": {
-    "heroi-arake-f-choque": {
-      "arquivo": "img/retratos/heroi-arake-f-choque.webp",
+    "heroi-arake-f-arcanista-choque": {
+      "arquivo": "img/retratos/herois/arake-f-arcanista-choque.webp",
       "olhaPara": "direita"
     },
-    "heroi-arake-f-determinado": {
-      "arquivo": "img/retratos/heroi-arake-f-determinado.webp",
+    "heroi-arake-f-arcanista-determinado": {
+      "arquivo": "img/retratos/herois/arake-f-arcanista-determinado.webp",
       "olhaPara": "direita"
     },
-    "heroi-arake-f-dor": {
-      "arquivo": "img/retratos/heroi-arake-f-dor.webp",
+    "heroi-arake-f-arcanista-dor": {
+      "arquivo": "img/retratos/herois/arake-f-arcanista-dor.webp",
       "olhaPara": "direita"
     },
-    "heroi-arake-f-raiva": {
-      "arquivo": "img/retratos/heroi-arake-f-raiva.webp",
+    "heroi-arake-f-arcanista-raiva": {
+      "arquivo": "img/retratos/herois/arake-f-arcanista-raiva.webp",
       "olhaPara": "direita"
     },
-    "heroi-arake-f": {
-      "arquivo": "img/retratos/heroi-arake-f.webp",
+    "heroi-arake-f-arcanista": {
+      "arquivo": "img/retratos/herois/arake-f-arcanista.webp",
       "olhaPara": "direita"
     },
-    "heroi-arake-m-choque": {
-      "arquivo": "img/retratos/heroi-arake-m-choque.webp",
+    "heroi-arake-f-comum-choque": {
+      "arquivo": "img/retratos/herois/arake-f-comum-choque.webp",
       "olhaPara": "direita"
     },
-    "heroi-arake-m-determinado": {
-      "arquivo": "img/retratos/heroi-arake-m-determinado.webp",
+    "heroi-arake-f-comum-determinado": {
+      "arquivo": "img/retratos/herois/arake-f-comum-determinado.webp",
       "olhaPara": "direita"
     },
-    "heroi-arake-m-dor": {
-      "arquivo": "img/retratos/heroi-arake-m-dor.webp",
+    "heroi-arake-f-comum-dor": {
+      "arquivo": "img/retratos/herois/arake-f-comum-dor.webp",
       "olhaPara": "direita"
     },
-    "heroi-arake-m-raiva": {
-      "arquivo": "img/retratos/heroi-arake-m-raiva.webp",
+    "heroi-arake-f-comum-raiva": {
+      "arquivo": "img/retratos/herois/arake-f-comum-raiva.webp",
       "olhaPara": "direita"
     },
-    "heroi-arake-m": {
-      "arquivo": "img/retratos/heroi-arake-m.webp",
+    "heroi-arake-f-comum": {
+      "arquivo": "img/retratos/herois/arake-f-comum.webp",
       "olhaPara": "direita"
     },
-    "heroi-ayoran-f-choque": {
-      "arquivo": "img/retratos/heroi-ayoran-f-choque.webp",
+    "heroi-arake-f-guerreiro-choque": {
+      "arquivo": "img/retratos/herois/arake-f-guerreiro-choque.webp",
       "olhaPara": "direita"
     },
-    "heroi-ayoran-f-determinado": {
-      "arquivo": "img/retratos/heroi-ayoran-f-determinado.webp",
+    "heroi-arake-f-guerreiro-determinado": {
+      "arquivo": "img/retratos/herois/arake-f-guerreiro-determinado.webp",
       "olhaPara": "direita"
     },
-    "heroi-ayoran-f-dor": {
-      "arquivo": "img/retratos/heroi-ayoran-f-dor.webp",
+    "heroi-arake-f-guerreiro-dor": {
+      "arquivo": "img/retratos/herois/arake-f-guerreiro-dor.webp",
       "olhaPara": "direita"
     },
-    "heroi-ayoran-f-raiva": {
-      "arquivo": "img/retratos/heroi-ayoran-f-raiva.webp",
+    "heroi-arake-f-guerreiro-raiva": {
+      "arquivo": "img/retratos/herois/arake-f-guerreiro-raiva.webp",
       "olhaPara": "direita"
     },
-    "heroi-ayoran-f": {
-      "arquivo": "img/retratos/heroi-ayoran-f.webp",
+    "heroi-arake-f-guerreiro": {
+      "arquivo": "img/retratos/herois/arake-f-guerreiro.webp",
       "olhaPara": "direita"
     },
-    "heroi-ayoran-m-choque": {
-      "arquivo": "img/retratos/heroi-ayoran-m-choque.webp",
+    "heroi-arake-f-ladino-choque": {
+      "arquivo": "img/retratos/herois/arake-f-ladino-choque.webp",
       "olhaPara": "direita"
     },
-    "heroi-ayoran-m-determinado": {
-      "arquivo": "img/retratos/heroi-ayoran-m-determinado.webp",
+    "heroi-arake-f-ladino-determinado": {
+      "arquivo": "img/retratos/herois/arake-f-ladino-determinado.webp",
       "olhaPara": "direita"
     },
-    "heroi-ayoran-m-dor": {
-      "arquivo": "img/retratos/heroi-ayoran-m-dor.webp",
+    "heroi-arake-f-ladino-dor": {
+      "arquivo": "img/retratos/herois/arake-f-ladino-dor.webp",
       "olhaPara": "direita"
     },
-    "heroi-ayoran-m-raiva": {
-      "arquivo": "img/retratos/heroi-ayoran-m-raiva.webp",
+    "heroi-arake-f-ladino-raiva": {
+      "arquivo": "img/retratos/herois/arake-f-ladino-raiva.webp",
       "olhaPara": "direita"
     },
-    "heroi-ayoran-m": {
-      "arquivo": "img/retratos/heroi-ayoran-m.webp",
+    "heroi-arake-f-ladino": {
+      "arquivo": "img/retratos/herois/arake-f-ladino.webp",
       "olhaPara": "direita"
     },
-    "heroi-azakar-f-choque": {
-      "arquivo": "img/retratos/heroi-azakar-f-choque.webp",
+    "heroi-arake-f-monge-choque": {
+      "arquivo": "img/retratos/herois/arake-f-monge-choque.webp",
       "olhaPara": "direita"
     },
-    "heroi-azakar-f-determinado": {
-      "arquivo": "img/retratos/heroi-azakar-f-determinado.webp",
+    "heroi-arake-f-monge-determinado": {
+      "arquivo": "img/retratos/herois/arake-f-monge-determinado.webp",
       "olhaPara": "direita"
     },
-    "heroi-azakar-f-dor": {
-      "arquivo": "img/retratos/heroi-azakar-f-dor.webp",
+    "heroi-arake-f-monge-dor": {
+      "arquivo": "img/retratos/herois/arake-f-monge-dor.webp",
       "olhaPara": "direita"
     },
-    "heroi-azakar-f-raiva": {
-      "arquivo": "img/retratos/heroi-azakar-f-raiva.webp",
+    "heroi-arake-f-monge-raiva": {
+      "arquivo": "img/retratos/herois/arake-f-monge-raiva.webp",
       "olhaPara": "direita"
     },
-    "heroi-azakar-f": {
-      "arquivo": "img/retratos/heroi-azakar-f.webp",
+    "heroi-arake-f-monge": {
+      "arquivo": "img/retratos/herois/arake-f-monge.webp",
       "olhaPara": "direita"
     },
-    "heroi-azakar-m-choque": {
-      "arquivo": "img/retratos/heroi-azakar-m-choque.webp",
+    "heroi-arake-f-paladino-choque": {
+      "arquivo": "img/retratos/herois/arake-f-paladino-choque.webp",
       "olhaPara": "direita"
     },
-    "heroi-azakar-m-determinado": {
-      "arquivo": "img/retratos/heroi-azakar-m-determinado.webp",
+    "heroi-arake-f-paladino-determinado": {
+      "arquivo": "img/retratos/herois/arake-f-paladino-determinado.webp",
       "olhaPara": "direita"
     },
-    "heroi-azakar-m-dor": {
-      "arquivo": "img/retratos/heroi-azakar-m-dor.webp",
+    "heroi-arake-f-paladino-dor": {
+      "arquivo": "img/retratos/herois/arake-f-paladino-dor.webp",
       "olhaPara": "direita"
     },
-    "heroi-azakar-m-raiva": {
-      "arquivo": "img/retratos/heroi-azakar-m-raiva.webp",
+    "heroi-arake-f-paladino-raiva": {
+      "arquivo": "img/retratos/herois/arake-f-paladino-raiva.webp",
       "olhaPara": "direita"
     },
-    "heroi-azakar-m": {
-      "arquivo": "img/retratos/heroi-azakar-m.webp",
+    "heroi-arake-f-paladino": {
+      "arquivo": "img/retratos/herois/arake-f-paladino.webp",
       "olhaPara": "direita"
     },
-    "heroi-nyashi-f-choque": {
-      "arquivo": "img/retratos/heroi-nyashi-f-choque.webp",
+    "heroi-arake-m-arcanista-choque": {
+      "arquivo": "img/retratos/herois/arake-m-arcanista-choque.webp",
       "olhaPara": "direita"
     },
-    "heroi-nyashi-f-determinado": {
-      "arquivo": "img/retratos/heroi-nyashi-f-determinado.webp",
+    "heroi-arake-m-arcanista-determinado": {
+      "arquivo": "img/retratos/herois/arake-m-arcanista-determinado.webp",
       "olhaPara": "direita"
     },
-    "heroi-nyashi-f-dor": {
-      "arquivo": "img/retratos/heroi-nyashi-f-dor.webp",
+    "heroi-arake-m-arcanista-dor": {
+      "arquivo": "img/retratos/herois/arake-m-arcanista-dor.webp",
       "olhaPara": "direita"
     },
-    "heroi-nyashi-f-raiva": {
-      "arquivo": "img/retratos/heroi-nyashi-f-raiva.webp",
+    "heroi-arake-m-arcanista-raiva": {
+      "arquivo": "img/retratos/herois/arake-m-arcanista-raiva.webp",
       "olhaPara": "direita"
     },
-    "heroi-nyashi-f": {
-      "arquivo": "img/retratos/heroi-nyashi-f.webp",
+    "heroi-arake-m-arcanista": {
+      "arquivo": "img/retratos/herois/arake-m-arcanista.webp",
       "olhaPara": "direita"
     },
-    "heroi-nyashi-m-choque": {
-      "arquivo": "img/retratos/heroi-nyashi-m-choque.webp",
+    "heroi-arake-m-comum-choque": {
+      "arquivo": "img/retratos/herois/arake-m-comum-choque.webp",
       "olhaPara": "direita"
     },
-    "heroi-nyashi-m-determinado": {
-      "arquivo": "img/retratos/heroi-nyashi-m-determinado.webp",
+    "heroi-arake-m-comum-determinado": {
+      "arquivo": "img/retratos/herois/arake-m-comum-determinado.webp",
       "olhaPara": "direita"
     },
-    "heroi-nyashi-m-dor": {
-      "arquivo": "img/retratos/heroi-nyashi-m-dor.webp",
+    "heroi-arake-m-comum-dor": {
+      "arquivo": "img/retratos/herois/arake-m-comum-dor.webp",
       "olhaPara": "direita"
     },
-    "heroi-nyashi-m-raiva": {
-      "arquivo": "img/retratos/heroi-nyashi-m-raiva.webp",
+    "heroi-arake-m-comum-raiva": {
+      "arquivo": "img/retratos/herois/arake-m-comum-raiva.webp",
       "olhaPara": "direita"
     },
-    "heroi-nyashi-m": {
-      "arquivo": "img/retratos/heroi-nyashi-m.webp",
+    "heroi-arake-m-comum": {
+      "arquivo": "img/retratos/herois/arake-m-comum.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-guerreiro-choque": {
+      "arquivo": "img/retratos/herois/arake-m-guerreiro-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-guerreiro-determinado": {
+      "arquivo": "img/retratos/herois/arake-m-guerreiro-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-guerreiro-dor": {
+      "arquivo": "img/retratos/herois/arake-m-guerreiro-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-guerreiro-raiva": {
+      "arquivo": "img/retratos/herois/arake-m-guerreiro-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-guerreiro": {
+      "arquivo": "img/retratos/herois/arake-m-guerreiro.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-ladino-choque": {
+      "arquivo": "img/retratos/herois/arake-m-ladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-ladino-determinado": {
+      "arquivo": "img/retratos/herois/arake-m-ladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-ladino-dor": {
+      "arquivo": "img/retratos/herois/arake-m-ladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-ladino-raiva": {
+      "arquivo": "img/retratos/herois/arake-m-ladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-ladino": {
+      "arquivo": "img/retratos/herois/arake-m-ladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-monge-choque": {
+      "arquivo": "img/retratos/herois/arake-m-monge-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-monge-determinado": {
+      "arquivo": "img/retratos/herois/arake-m-monge-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-monge-dor": {
+      "arquivo": "img/retratos/herois/arake-m-monge-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-monge-raiva": {
+      "arquivo": "img/retratos/herois/arake-m-monge-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-monge": {
+      "arquivo": "img/retratos/herois/arake-m-monge.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-paladino-choque": {
+      "arquivo": "img/retratos/herois/arake-m-paladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-paladino-determinado": {
+      "arquivo": "img/retratos/herois/arake-m-paladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-paladino-dor": {
+      "arquivo": "img/retratos/herois/arake-m-paladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-paladino-raiva": {
+      "arquivo": "img/retratos/herois/arake-m-paladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-arake-m-paladino": {
+      "arquivo": "img/retratos/herois/arake-m-paladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-arcanista-choque": {
+      "arquivo": "img/retratos/herois/ayoran-f-arcanista-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-arcanista-determinado": {
+      "arquivo": "img/retratos/herois/ayoran-f-arcanista-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-arcanista-dor": {
+      "arquivo": "img/retratos/herois/ayoran-f-arcanista-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-arcanista-raiva": {
+      "arquivo": "img/retratos/herois/ayoran-f-arcanista-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-arcanista": {
+      "arquivo": "img/retratos/herois/ayoran-f-arcanista.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-comum-choque": {
+      "arquivo": "img/retratos/herois/ayoran-f-comum-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-comum-determinado": {
+      "arquivo": "img/retratos/herois/ayoran-f-comum-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-comum-dor": {
+      "arquivo": "img/retratos/herois/ayoran-f-comum-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-comum-raiva": {
+      "arquivo": "img/retratos/herois/ayoran-f-comum-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-comum": {
+      "arquivo": "img/retratos/herois/ayoran-f-comum.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-guerreiro-choque": {
+      "arquivo": "img/retratos/herois/ayoran-f-guerreiro-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-guerreiro-determinado": {
+      "arquivo": "img/retratos/herois/ayoran-f-guerreiro-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-guerreiro-dor": {
+      "arquivo": "img/retratos/herois/ayoran-f-guerreiro-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-guerreiro-raiva": {
+      "arquivo": "img/retratos/herois/ayoran-f-guerreiro-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-guerreiro": {
+      "arquivo": "img/retratos/herois/ayoran-f-guerreiro.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-ladino-choque": {
+      "arquivo": "img/retratos/herois/ayoran-f-ladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-ladino-determinado": {
+      "arquivo": "img/retratos/herois/ayoran-f-ladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-ladino-dor": {
+      "arquivo": "img/retratos/herois/ayoran-f-ladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-ladino-raiva": {
+      "arquivo": "img/retratos/herois/ayoran-f-ladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-ladino": {
+      "arquivo": "img/retratos/herois/ayoran-f-ladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-monge-choque": {
+      "arquivo": "img/retratos/herois/ayoran-f-monge-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-monge-determinado": {
+      "arquivo": "img/retratos/herois/ayoran-f-monge-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-monge-dor": {
+      "arquivo": "img/retratos/herois/ayoran-f-monge-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-monge-raiva": {
+      "arquivo": "img/retratos/herois/ayoran-f-monge-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-monge": {
+      "arquivo": "img/retratos/herois/ayoran-f-monge.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-paladino-choque": {
+      "arquivo": "img/retratos/herois/ayoran-f-paladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-paladino-determinado": {
+      "arquivo": "img/retratos/herois/ayoran-f-paladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-paladino-dor": {
+      "arquivo": "img/retratos/herois/ayoran-f-paladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-paladino-raiva": {
+      "arquivo": "img/retratos/herois/ayoran-f-paladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-f-paladino": {
+      "arquivo": "img/retratos/herois/ayoran-f-paladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-arcanista-choque": {
+      "arquivo": "img/retratos/herois/ayoran-m-arcanista-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-arcanista-determinado": {
+      "arquivo": "img/retratos/herois/ayoran-m-arcanista-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-arcanista-dor": {
+      "arquivo": "img/retratos/herois/ayoran-m-arcanista-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-arcanista-raiva": {
+      "arquivo": "img/retratos/herois/ayoran-m-arcanista-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-arcanista": {
+      "arquivo": "img/retratos/herois/ayoran-m-arcanista.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-comum-choque": {
+      "arquivo": "img/retratos/herois/ayoran-m-comum-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-comum-determinado": {
+      "arquivo": "img/retratos/herois/ayoran-m-comum-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-comum-dor": {
+      "arquivo": "img/retratos/herois/ayoran-m-comum-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-comum-raiva": {
+      "arquivo": "img/retratos/herois/ayoran-m-comum-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-comum": {
+      "arquivo": "img/retratos/herois/ayoran-m-comum.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-guerreiro-choque": {
+      "arquivo": "img/retratos/herois/ayoran-m-guerreiro-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-guerreiro-determinado": {
+      "arquivo": "img/retratos/herois/ayoran-m-guerreiro-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-guerreiro-dor": {
+      "arquivo": "img/retratos/herois/ayoran-m-guerreiro-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-guerreiro-raiva": {
+      "arquivo": "img/retratos/herois/ayoran-m-guerreiro-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-guerreiro": {
+      "arquivo": "img/retratos/herois/ayoran-m-guerreiro.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-ladino-choque": {
+      "arquivo": "img/retratos/herois/ayoran-m-ladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-ladino-determinado": {
+      "arquivo": "img/retratos/herois/ayoran-m-ladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-ladino-dor": {
+      "arquivo": "img/retratos/herois/ayoran-m-ladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-ladino-raiva": {
+      "arquivo": "img/retratos/herois/ayoran-m-ladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-ladino": {
+      "arquivo": "img/retratos/herois/ayoran-m-ladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-monge-choque": {
+      "arquivo": "img/retratos/herois/ayoran-m-monge-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-monge-determinado": {
+      "arquivo": "img/retratos/herois/ayoran-m-monge-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-monge-dor": {
+      "arquivo": "img/retratos/herois/ayoran-m-monge-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-monge-raiva": {
+      "arquivo": "img/retratos/herois/ayoran-m-monge-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-monge": {
+      "arquivo": "img/retratos/herois/ayoran-m-monge.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-paladino-choque": {
+      "arquivo": "img/retratos/herois/ayoran-m-paladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-paladino-determinado": {
+      "arquivo": "img/retratos/herois/ayoran-m-paladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-paladino-dor": {
+      "arquivo": "img/retratos/herois/ayoran-m-paladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-paladino-raiva": {
+      "arquivo": "img/retratos/herois/ayoran-m-paladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-ayoran-m-paladino": {
+      "arquivo": "img/retratos/herois/ayoran-m-paladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-arcanista-choque": {
+      "arquivo": "img/retratos/herois/azakar-f-arcanista-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-arcanista-determinado": {
+      "arquivo": "img/retratos/herois/azakar-f-arcanista-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-arcanista-dor": {
+      "arquivo": "img/retratos/herois/azakar-f-arcanista-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-arcanista-raiva": {
+      "arquivo": "img/retratos/herois/azakar-f-arcanista-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-arcanista": {
+      "arquivo": "img/retratos/herois/azakar-f-arcanista.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-comum-choque": {
+      "arquivo": "img/retratos/herois/azakar-f-comum-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-comum-determinado": {
+      "arquivo": "img/retratos/herois/azakar-f-comum-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-comum-dor": {
+      "arquivo": "img/retratos/herois/azakar-f-comum-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-comum-raiva": {
+      "arquivo": "img/retratos/herois/azakar-f-comum-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-comum": {
+      "arquivo": "img/retratos/herois/azakar-f-comum.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-guerreiro-choque": {
+      "arquivo": "img/retratos/herois/azakar-f-guerreiro-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-guerreiro-determinado": {
+      "arquivo": "img/retratos/herois/azakar-f-guerreiro-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-guerreiro-dor": {
+      "arquivo": "img/retratos/herois/azakar-f-guerreiro-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-guerreiro-raiva": {
+      "arquivo": "img/retratos/herois/azakar-f-guerreiro-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-guerreiro": {
+      "arquivo": "img/retratos/herois/azakar-f-guerreiro.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-ladino-choque": {
+      "arquivo": "img/retratos/herois/azakar-f-ladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-ladino-determinado": {
+      "arquivo": "img/retratos/herois/azakar-f-ladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-ladino-dor": {
+      "arquivo": "img/retratos/herois/azakar-f-ladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-ladino-raiva": {
+      "arquivo": "img/retratos/herois/azakar-f-ladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-ladino": {
+      "arquivo": "img/retratos/herois/azakar-f-ladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-monge-choque": {
+      "arquivo": "img/retratos/herois/azakar-f-monge-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-monge-determinado": {
+      "arquivo": "img/retratos/herois/azakar-f-monge-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-monge-dor": {
+      "arquivo": "img/retratos/herois/azakar-f-monge-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-monge-raiva": {
+      "arquivo": "img/retratos/herois/azakar-f-monge-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-monge": {
+      "arquivo": "img/retratos/herois/azakar-f-monge.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-paladino-choque": {
+      "arquivo": "img/retratos/herois/azakar-f-paladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-paladino-determinado": {
+      "arquivo": "img/retratos/herois/azakar-f-paladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-paladino-dor": {
+      "arquivo": "img/retratos/herois/azakar-f-paladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-paladino-raiva": {
+      "arquivo": "img/retratos/herois/azakar-f-paladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-f-paladino": {
+      "arquivo": "img/retratos/herois/azakar-f-paladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-arcanista-choque": {
+      "arquivo": "img/retratos/herois/azakar-m-arcanista-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-arcanista-determinado": {
+      "arquivo": "img/retratos/herois/azakar-m-arcanista-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-arcanista-dor": {
+      "arquivo": "img/retratos/herois/azakar-m-arcanista-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-arcanista-raiva": {
+      "arquivo": "img/retratos/herois/azakar-m-arcanista-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-arcanista": {
+      "arquivo": "img/retratos/herois/azakar-m-arcanista.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-comum-choque": {
+      "arquivo": "img/retratos/herois/azakar-m-comum-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-comum-determinado": {
+      "arquivo": "img/retratos/herois/azakar-m-comum-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-comum-dor": {
+      "arquivo": "img/retratos/herois/azakar-m-comum-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-comum-raiva": {
+      "arquivo": "img/retratos/herois/azakar-m-comum-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-comum": {
+      "arquivo": "img/retratos/herois/azakar-m-comum.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-guerreiro-choque": {
+      "arquivo": "img/retratos/herois/azakar-m-guerreiro-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-guerreiro-determinado": {
+      "arquivo": "img/retratos/herois/azakar-m-guerreiro-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-guerreiro-dor": {
+      "arquivo": "img/retratos/herois/azakar-m-guerreiro-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-guerreiro-raiva": {
+      "arquivo": "img/retratos/herois/azakar-m-guerreiro-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-guerreiro": {
+      "arquivo": "img/retratos/herois/azakar-m-guerreiro.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-ladino-choque": {
+      "arquivo": "img/retratos/herois/azakar-m-ladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-ladino-determinado": {
+      "arquivo": "img/retratos/herois/azakar-m-ladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-ladino-dor": {
+      "arquivo": "img/retratos/herois/azakar-m-ladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-ladino-raiva": {
+      "arquivo": "img/retratos/herois/azakar-m-ladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-ladino": {
+      "arquivo": "img/retratos/herois/azakar-m-ladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-monge-choque": {
+      "arquivo": "img/retratos/herois/azakar-m-monge-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-monge-determinado": {
+      "arquivo": "img/retratos/herois/azakar-m-monge-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-monge-dor": {
+      "arquivo": "img/retratos/herois/azakar-m-monge-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-monge-raiva": {
+      "arquivo": "img/retratos/herois/azakar-m-monge-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-monge": {
+      "arquivo": "img/retratos/herois/azakar-m-monge.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-paladino-choque": {
+      "arquivo": "img/retratos/herois/azakar-m-paladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-paladino-determinado": {
+      "arquivo": "img/retratos/herois/azakar-m-paladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-paladino-dor": {
+      "arquivo": "img/retratos/herois/azakar-m-paladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-paladino-raiva": {
+      "arquivo": "img/retratos/herois/azakar-m-paladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-azakar-m-paladino": {
+      "arquivo": "img/retratos/herois/azakar-m-paladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-arcanista-choque": {
+      "arquivo": "img/retratos/herois/nyashi-f-arcanista-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-arcanista-determinado": {
+      "arquivo": "img/retratos/herois/nyashi-f-arcanista-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-arcanista-dor": {
+      "arquivo": "img/retratos/herois/nyashi-f-arcanista-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-arcanista-raiva": {
+      "arquivo": "img/retratos/herois/nyashi-f-arcanista-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-arcanista": {
+      "arquivo": "img/retratos/herois/nyashi-f-arcanista.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-comum-choque": {
+      "arquivo": "img/retratos/herois/nyashi-f-comum-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-comum-determinado": {
+      "arquivo": "img/retratos/herois/nyashi-f-comum-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-comum-dor": {
+      "arquivo": "img/retratos/herois/nyashi-f-comum-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-comum-raiva": {
+      "arquivo": "img/retratos/herois/nyashi-f-comum-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-comum": {
+      "arquivo": "img/retratos/herois/nyashi-f-comum.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-guerreiro-choque": {
+      "arquivo": "img/retratos/herois/nyashi-f-guerreiro-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-guerreiro-determinado": {
+      "arquivo": "img/retratos/herois/nyashi-f-guerreiro-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-guerreiro-dor": {
+      "arquivo": "img/retratos/herois/nyashi-f-guerreiro-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-guerreiro-raiva": {
+      "arquivo": "img/retratos/herois/nyashi-f-guerreiro-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-guerreiro": {
+      "arquivo": "img/retratos/herois/nyashi-f-guerreiro.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-ladino-choque": {
+      "arquivo": "img/retratos/herois/nyashi-f-ladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-ladino-determinado": {
+      "arquivo": "img/retratos/herois/nyashi-f-ladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-ladino-dor": {
+      "arquivo": "img/retratos/herois/nyashi-f-ladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-ladino-raiva": {
+      "arquivo": "img/retratos/herois/nyashi-f-ladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-ladino": {
+      "arquivo": "img/retratos/herois/nyashi-f-ladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-monge-choque": {
+      "arquivo": "img/retratos/herois/nyashi-f-monge-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-monge-determinado": {
+      "arquivo": "img/retratos/herois/nyashi-f-monge-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-monge-dor": {
+      "arquivo": "img/retratos/herois/nyashi-f-monge-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-monge-raiva": {
+      "arquivo": "img/retratos/herois/nyashi-f-monge-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-monge": {
+      "arquivo": "img/retratos/herois/nyashi-f-monge.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-paladino-choque": {
+      "arquivo": "img/retratos/herois/nyashi-f-paladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-paladino-determinado": {
+      "arquivo": "img/retratos/herois/nyashi-f-paladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-paladino-dor": {
+      "arquivo": "img/retratos/herois/nyashi-f-paladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-paladino-raiva": {
+      "arquivo": "img/retratos/herois/nyashi-f-paladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-f-paladino": {
+      "arquivo": "img/retratos/herois/nyashi-f-paladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-arcanista-choque": {
+      "arquivo": "img/retratos/herois/nyashi-m-arcanista-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-arcanista-determinado": {
+      "arquivo": "img/retratos/herois/nyashi-m-arcanista-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-arcanista-dor": {
+      "arquivo": "img/retratos/herois/nyashi-m-arcanista-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-arcanista-raiva": {
+      "arquivo": "img/retratos/herois/nyashi-m-arcanista-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-arcanista": {
+      "arquivo": "img/retratos/herois/nyashi-m-arcanista.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-comum-choque": {
+      "arquivo": "img/retratos/herois/nyashi-m-comum-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-comum-determinado": {
+      "arquivo": "img/retratos/herois/nyashi-m-comum-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-comum-dor": {
+      "arquivo": "img/retratos/herois/nyashi-m-comum-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-comum-raiva": {
+      "arquivo": "img/retratos/herois/nyashi-m-comum-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-comum": {
+      "arquivo": "img/retratos/herois/nyashi-m-comum.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-guerreiro-choque": {
+      "arquivo": "img/retratos/herois/nyashi-m-guerreiro-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-guerreiro-determinado": {
+      "arquivo": "img/retratos/herois/nyashi-m-guerreiro-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-guerreiro-dor": {
+      "arquivo": "img/retratos/herois/nyashi-m-guerreiro-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-guerreiro-raiva": {
+      "arquivo": "img/retratos/herois/nyashi-m-guerreiro-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-guerreiro": {
+      "arquivo": "img/retratos/herois/nyashi-m-guerreiro.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-ladino-choque": {
+      "arquivo": "img/retratos/herois/nyashi-m-ladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-ladino-determinado": {
+      "arquivo": "img/retratos/herois/nyashi-m-ladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-ladino-dor": {
+      "arquivo": "img/retratos/herois/nyashi-m-ladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-ladino-raiva": {
+      "arquivo": "img/retratos/herois/nyashi-m-ladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-ladino": {
+      "arquivo": "img/retratos/herois/nyashi-m-ladino.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-monge-choque": {
+      "arquivo": "img/retratos/herois/nyashi-m-monge-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-monge-determinado": {
+      "arquivo": "img/retratos/herois/nyashi-m-monge-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-monge-dor": {
+      "arquivo": "img/retratos/herois/nyashi-m-monge-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-monge-raiva": {
+      "arquivo": "img/retratos/herois/nyashi-m-monge-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-monge": {
+      "arquivo": "img/retratos/herois/nyashi-m-monge.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-paladino-choque": {
+      "arquivo": "img/retratos/herois/nyashi-m-paladino-choque.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-paladino-determinado": {
+      "arquivo": "img/retratos/herois/nyashi-m-paladino-determinado.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-paladino-dor": {
+      "arquivo": "img/retratos/herois/nyashi-m-paladino-dor.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-paladino-raiva": {
+      "arquivo": "img/retratos/herois/nyashi-m-paladino-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "heroi-nyashi-m-paladino": {
+      "arquivo": "img/retratos/herois/nyashi-m-paladino.webp",
       "olhaPara": "direita"
     },
     "npc-artho": {

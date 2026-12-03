@@ -21,6 +21,8 @@ const SAIDA = path.join(ROOT, 'public', 'assets', 'sprites');
 const PREVIAS = path.join(ROOT, 'tests', 'screenshots', 'sprites');
 
 const QUADRO = 48;
+/** Folha de herói: <raca>-<m|f> (roupa comum) ou <raca>-<m|f>-<classe>. */
+const HEROI = /^(arake|ayoran|azakar|nyashi)-[mf](-(guerreiro|paladino|ladino|monge|arcanista))?$/;
 const ALTURA_ALVO = 46;
 /** Ampliação da folha lateral (Fase 6): quadros de 240 × 240. */
 export const ESCALA_LATERAL = 5;
@@ -31,6 +33,8 @@ export const ESCALA_LATERAL = 5;
  */
 const ORDEM_PADRAO = { baixo: [0, 0], esquerda: [1, 0], direita: [0, 1], cima: [1, 1] };
 const ORDEM_ESPECIAL = {};
+/** Fase 6E: as folhas de classe em tira 1 × 4 (de frente, esquerda, direita, de costas). */
+const ORDEM_TIRA = { baixo: [0, 0], esquerda: [1, 0], direita: [2, 0], cima: [3, 0] };
 const DIRECOES = ['baixo', 'esquerda', 'direita', 'cima'];
 
 /**
@@ -38,7 +42,7 @@ const DIRECOES = ['baixo', 'esquerda', 'direita', 'cima'];
  * chifres), então não dá para cortar exatamente no meio: cada mancha de pixels conectados vai para
  * o quadrante onde fica o seu centro, e a vista é recortada pela caixa das suas manchas.
  */
-function separarVistas(img) {
+function separarVistas(img, tira = false) {
   const { w, h, d } = img;
   const rotulo = new Int32Array(w * h).fill(-1);
   const quadrante = []; // por mancha
@@ -59,10 +63,11 @@ function separarVistas(img) {
         if (rotulo[q] === -1 && d[q * 4 + 3] !== 0) { rotulo[q] = id; fila[fim++] = q; }
       }
     }
-    quadrante.push((sx / fim < w / 2 ? 0 : 1) + (sy / fim < h / 2 ? 0 : 2));
+    // Grade 2 × 2: o quadrante do centro da mancha; tira 1 × 4 (Fase 6E): a coluna (0 a 3).
+    quadrante.push(tira ? Math.min(3, Math.floor((sx / fim) / (w / 4))) : (sx / fim < w / 2 ? 0 : 1) + (sy / fim < h / 2 ? 0 : 2));
   }
   return (qx, qy, nome) => {
-    const alvo = qx + qy * 2;
+    const alvo = tira ? qx : qx + qy * 2;
     let minX = Infinity, minY = Infinity, maxX = -1, maxY = -1;
     for (let p = 0; p < w * h; p++) {
       if (rotulo[p] === -1 || quadrante[rotulo[p]] !== alvo) continue;
@@ -140,8 +145,10 @@ async function processar(arquivo) {
   const avisos = [];
   const img = await ler(path.join(ENTRADA, arquivo));
   limparFundo(img);
-  const ordem = ORDEM_ESPECIAL[nome] ?? ORDEM_PADRAO;
-  const recortar = separarVistas(img);
+  // Fase 6E: folha quadrada = grade 2 × 2; folha larga (2172×724, 1774×887) = tira 1 × 4.
+  const tira = img.w > img.h * 1.6;
+  const ordem = ORDEM_ESPECIAL[nome] ?? (tira ? ORDEM_TIRA : ORDEM_PADRAO);
+  const recortar = separarVistas(img, tira);
   const brutas = DIRECOES.map((d) => recortar(ordem[d][0], ordem[d][1], nome));
   // 3. Escala única: a vista mais alta fica com 46 px (e nenhuma passa da largura do quadro).
   const altMax = Math.max(...brutas.map((v) => v.h));
@@ -156,7 +163,7 @@ async function processar(arquivo) {
   await salvarPng(folha, path.join(SAIDA, `chibi-${nome}.png`));
   // Fase 6 (fase lateral): as linhas de baixo (parado), esquerda e direita, já na escala final
   // (5×, filtro nearest), para o herói do túnel ficar nítido com ~20% da altura do painel.
-  if (/-(m|f)$/.test(nome)) {
+  if (HEROI.test(nome)) {
   const lateral = nova(QUADRO * 4, QUADRO * 3);
   for (let linha = 0; linha < 3; linha++) for (let y = 0; y < QUADRO; y++) for (let x = 0; x < QUADRO * 4; x++) {
     const a = idx(folha, x, linha * QUADRO + y), b = idx(lateral, x, linha * QUADRO + y);
@@ -166,16 +173,17 @@ async function processar(arquivo) {
   }
   await salvarPng(folha, path.join(PREVIAS, `${nome}-preview.png`), 6);
   await salvarGif(folha, path.join(PREVIAS, `${nome}-andando.gif`));
-  console.log(`  ${nome}: vistas ${reduzidas.map((v) => `${v.w}×${v.h}`).join(', ')} (fator ${fator.toFixed(4)})`);
+  console.log(`  ${nome} (${tira ? 'tira 1 × 4' : 'grade 2 × 2'}): vistas ${reduzidas.map((v) => `${v.w}×${v.h}`).join(', ')} (fator ${fator.toFixed(4)})`);
   return avisos;
 }
 
 await mkdir(SAIDA, { recursive: true });
 await mkdir(PREVIAS, { recursive: true });
-// Heróis: <raca>-<m|f>.png; NPCs: <id>.png (artho, nyme…). Saída: chibi-<nome>.png.
+// Heróis: <raca>-<m|f>[-<classe>].png (Fase 6E: a roupa comum sem sufixo, as 5 classes com o id interno);
+// NPCs: <id>.png (artho, nyme…). Saída: chibi-<nome>.png (e lateral-<nome>.png dos heróis).
 const arquivos = (await readdir(ENTRADA)).filter((f) => /^[a-z]+(-[a-z]+)*\.png$/.test(f)).sort();
-const herois = arquivos.filter((f) => /-[mf]\.png$/.test(f));
-if (herois.length !== 8) console.warn(`  Atenção: esperava 8 folhas de herói, achei ${herois.length}.`);
+const herois = arquivos.filter((f) => HEROI.test(path.parse(f).name));
+if (herois.length !== 48) console.warn(`  Atenção: esperava 48 folhas de herói (8 × 6 roupas), achei ${herois.length}.`);
 const avisos = [];
 for (const f of arquivos) avisos.push(...(await processar(f)));
 if (avisos.length) console.warn('  AVISOS:\n   - ' + avisos.join('\n   - '));

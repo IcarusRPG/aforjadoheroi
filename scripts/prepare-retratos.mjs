@@ -3,54 +3,22 @@
 //   node scripts/prepare-retratos.mjs                  (usa C:\Users\...\Documents\FdG)
 //   node scripts/prepare-retratos.mjs --so-folha       (só a folha de conferência)
 //
-// - Copia (não move) os bustos de FdG\img\herois\portraits nos 5 estados (normal, choque, dor, raiva,
-//   determinado) para public/assets/img/retratos/heroi-<raca>-<m|f>[-<expressao>].webp e imprime a
-//   tabela das 8 combinações × 5 estados, com o que falta (sem o arquivo, o jogo usa o busto normal).
-//   O busto normal do Nyashi masculino se chama "Nyashi-male-comun.png" (sem "-busto"), e as expressões
-//   dele também vêm sem "-busto".
+// - Os bustos do herói (Fase 6E: 8 combinações × 6 roupas × 5 estados) vêm de scripts/prepare-herois.mjs,
+//   em public/assets/img/retratos/herois/. Este script, sem --so-folha, roda aquele primeiro.
 // - Gera tests/screenshots/retratos-orientacao.png: todos os bustos (NPCs, heróis em todas as
 //   expressões e as divindades) com a orientação gravada em src/data/retratos.json, para conferir.
 import sharp from 'sharp';
-import { mkdir, readdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 const SRC = process.argv[2] || process.env.FDG_DIR || 'C:\\Users\\AdamPauloCarrijoNeve\\Documents\\FdG';
-const OUT = path.join('public', 'assets', 'img', 'retratos');
-const RACAS = { 'araké': 'arake', arake: 'arake', azakar: 'azakar', nyashi: 'nyashi', ayoran: 'ayoran' };
-const NOME_RACA = { arake: 'Araké', azakar: 'Azakar', nyashi: 'Nyashi', ayoran: 'Ayoran' };
-const GENEROS = { male: 'm', female: 'f' };
-const EXPRESSOES = ['normal', 'choque', 'dor', 'raiva', 'determinado'];
-const chave = (s) => s.normalize('NFC').toLowerCase();
-
-async function expressoes() {
-  const dir = path.join(SRC, 'img', 'herois', 'portraits');
-  await mkdir(OUT, { recursive: true });
-  const achados = new Set();
-  for (const f of (await readdir(dir)).filter((n) => /\.png$/i.test(n))) {
-    const m = chave(path.parse(f).name).match(/^([a-zé]+)-(male|female)-comun(?:-busto)?(?:-(choque|dor|raiva|determinado))?$/);
-    const r = m && RACAS[m[1]];
-    if (!r) { console.warn(`  não reconhecido: ${f}`); continue; }
-    const expr = m[3] ?? 'normal';
-    const nome = `heroi-${r}-${GENEROS[m[2]]}${expr === 'normal' ? '' : `-${expr}`}`;
-    await sharp(path.join(dir, f)).resize({ width: 768, withoutEnlargement: true }).webp({ quality: 85, alphaQuality: 90 }).toFile(path.join(OUT, `${nome}.webp`));
-    achados.add(`${r}-${GENEROS[m[2]]}-${expr}`);
-  }
-  console.log('\n| Herói | ' + EXPRESSOES.join(' | ') + ' |');
-  console.log('| --- | ' + EXPRESSOES.map(() => '---').join(' | ') + ' |');
-  const faltam = [];
-  for (const r of ['arake', 'ayoran', 'azakar', 'nyashi']) for (const g of ['m', 'f']) {
-    const linha = EXPRESSOES.map((e) => (achados.has(`${r}-${g}-${e}`) ? 'ok' : (faltam.push(`${r}-${g}-${e}`), 'falta')));
-    console.log(`| ${NOME_RACA[r]} ${g === 'm' ? 'masculino' : 'feminino'} | ${linha.join(' | ')} |`);
-  }
-  console.log(faltam.length ? `\nFaltam: ${faltam.join(', ')}` : '\nNada falta: 8 × 5 = 40 bustos.');
-}
 
 /** Folha de conferência: cada busto como aparece no jogo (já espelhado), com a seta para onde ele olha. */
 async function folha() {
   const dados = JSON.parse(await readFile(path.join('src', 'data', 'retratos.json'), 'utf8'));
   const itens = Object.entries(dados.bustos);
-  const L = 180, A = 230, COLS = 8;
+  const L = 180, A = 230, COLS = 15;
   const linhas = Math.ceil(itens.length / COLS);
   const comps = [];
   for (const [i, [id, info]] of itens.entries()) {
@@ -75,5 +43,8 @@ async function folha() {
   console.log(`\nFolha de conferência: ${dest} (${itens.length} bustos)`);
 }
 
-if (!process.argv.includes('--so-folha')) { console.log('Expressões dos bustos do herói…'); await expressoes(); }
+if (!process.argv.includes('--so-folha')) {
+  const { execFileSync } = await import('node:child_process');
+  execFileSync(process.execPath, [path.join('scripts', 'prepare-herois.mjs'), SRC], { stdio: 'inherit' });
+}
 if (process.argv.includes('--folha') || existsSync(path.join('src', 'data', 'retratos.json'))) await folha();
