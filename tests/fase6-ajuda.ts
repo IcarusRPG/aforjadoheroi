@@ -18,7 +18,7 @@ export function semear(page: Page, campanha: Record<string, unknown>, o: { confi
     if (sessionStorage.getItem('semeado')) return;
     sessionStorage.setItem('semeado', '1');
     localStorage.setItem('fdg.opcoes', JSON.stringify(cf));
-    const campanha = { ato: 1, parte: 1, cena: 'inicio', modo: 'falas', flags: ['fim_capitulo_02', 'nyme_caiu'], caminho: [], usadas: [], pvAtual: null, bonusProximoTeste: 0, cenaAntesDaBatalha: null, local: { tela: 'capitulo' }, ...c };
+    const campanha = { ato: 1, parte: 1, cena: 'inicio', modo: 'falas', flags: ['fim_capitulo_02', 'par_caiu'], caminho: [], usadas: [], pvAtual: null, bonusProximoTeste: 0, cenaAntesDaBatalha: null, local: { tela: 'capitulo' }, ...c };
     localStorage.setItem('fdg.save.teste1.auto', JSON.stringify({
       formato: 'forja-do-heroi-save', versaoSave: 7,
       meta: { nomeHeroi: h.nome, raca: h.raca, variante: null, genero: h.genero, classe: h.classe, ato: campanha.ato, parte: campanha.parte, local: '', tempoDeJogo: 60, salvoEm: new Date().toISOString(), tipo: 'auto', versaoSave: 7 },

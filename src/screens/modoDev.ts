@@ -111,6 +111,8 @@ export function telaModoDev(params?: unknown): Tela {
           campo('Divindade', select(heroi.divindade, deuses, (v) => { heroi = { ...heroi, divindade: v, poderes: null }; desenhar(); }, 'divindade')),
           campo('Nível', select(String(heroi.nivel ?? 'auto'), [['auto', `do ponto (${ponto.nivel})`], ['1', '1 (antes da Forja)'], ['3', '3 (depois da Forja)']], (v) => { heroi = { ...heroi, nivel: v === 'auto' ? null : (Number(v) as 1 | 3) }; desenhar(); }, 'nivel')),
           campo('Roupa', select(heroi.roupa, [['auto', 'automática'], ['comum', 'comum'], ['classe', 'da classe']], (v) => { heroi = { ...heroi, roupa: v as HeroiDev['roupa'] }; desenhar(); }, 'roupa')),
+          // Fase 6G: o par segue o gênero; aqui dá para forçar o outro (só para testar).
+          campo('Forçar par', select(heroi.par, [['auto', `pelo gênero (${heroi.genero === 'f' ? 'Lino' : 'Nyme'})`], ['nyme', 'Nyme'], ['lino', 'Lino']], (v) => { heroi = { ...heroi, par: v as HeroiDev['par'] }; desenhar(); }, 'par')),
           h('div', { class: 'dev-campo' }, h('span', { class: 'dev-rotulo' }, 'Atributos'), atributos),
           h('div', { class: 'dev-campo' }, h('span', { class: 'dev-rotulo' }, `Poderes (${dadosDeus(heroi.divindade)?.nome ?? ''}, ${max})`), poderes),
           aleatorio)));

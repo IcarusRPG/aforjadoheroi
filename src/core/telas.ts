@@ -4,6 +4,8 @@ import { contarTempo, limparInicioCena } from './estado';
 import { registrarGanchosBase } from './ganchos';
 import { definirTelaAtual } from './erros';
 import { turbo } from './turbo';
+import { consumirAvisoPar } from './par';
+import { avisar } from './toasts';
 
 /** Máquina de telas: uma tela visível por vez, com fade entre elas. */
 
@@ -43,6 +45,7 @@ export interface OpcoesTroca {
 }
 
 const SEM_TEMPO_DE_JOGO: NomeTela[] = ['loading', 'intro', 'menu', 'criacao'];
+const TELAS_DE_JOGO: NomeTela[] = ['introFullmun', 'sonho', 'capitulo', 'mapa', 'batalha', 'lateral', 'salao', 'fimCapitulo'];
 
 export async function irPara(nome: NomeTela, params?: unknown, opcoes: OpcoesTroca = {}): Promise<void> {
   if (trocando) return;
@@ -66,6 +69,9 @@ export async function irPara(nome: NomeTela, params?: unknown, opcoes: OpcoesTro
     // Tempo de jogo só conta jogando (não no menu, na criação nem nas telas de abertura).
     contarTempo(!SEM_TEMPO_DE_JOGO.includes(nome));
     limparInicioCena();
+    // Fase 6G: save antigo de heroína (a Nyme virou o Lino): o aviso, uma vez, na primeira tela de jogo.
+    // Consumido antes de montar a tela, para o início da cena (save no meio dela) já vir sem a flag.
+    const aviso = TELAS_DE_JOGO.includes(nome) ? consumirAvisoPar() : null;
     const nova = fabrica(params);
     nova.el.classList.add('tela', 'tela-entrando');
     nova.el.style.setProperty('--fade', `${duracao}ms`);
@@ -76,6 +82,7 @@ export async function irPara(nome: NomeTela, params?: unknown, opcoes: OpcoesTro
     nova.el.classList.remove('tela-entrando');
     nova.aoEntrar?.();
     registrarGanchosBase();
+    if (aviso) avisar(aviso, 'toast-par');
   } finally {
     trocando = false;
   }

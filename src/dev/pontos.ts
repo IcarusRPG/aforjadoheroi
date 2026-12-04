@@ -8,6 +8,7 @@ import { atributosFinais, bonusAEscolher } from '../core/regras';
 import { irPara, type NomeTela } from '../core/telas';
 import { telaDaCampanha } from '../screens/fimCapitulo';
 import { pedirForja } from './modo';
+import { parDoGenero, type IdPar } from '../core/par';
 
 /**
  * Fase 6E · MODO DEV: os pontos de início (src/data/dev/pontos.json) e a montagem do jogo de teste.
@@ -65,6 +66,8 @@ export interface HeroiDev {
   poderes: string[] | null;
   /** auto = comum antes da Forja, da classe depois. */
   roupa: 'auto' | 'comum' | 'classe';
+  /** Fase 6G: auto = o do gênero (herói → Nyme, heroína → Lino); ou forçado, para testar. */
+  par: 'auto' | IdPar;
 }
 
 export interface AjustesDev {
@@ -77,7 +80,7 @@ export interface AjustesDev {
 }
 
 export function heroiPadrao(): HeroiDev {
-  return { nome: 'Teste', raca: 'arake', genero: 'm', classe: 'guerreiro', divindade: 'solem', nivel: null, atributos: atributosPadrao('guerreiro'), poderes: null, roupa: 'auto' };
+  return { nome: 'Teste', raca: 'arake', genero: 'm', classe: 'guerreiro', divindade: 'solem', nivel: null, atributos: atributosPadrao('guerreiro'), poderes: null, roupa: 'auto', par: 'auto' };
 }
 
 const sortear = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)];
@@ -86,7 +89,7 @@ export function heroiAleatorio(): HeroiDev {
   return {
     nome: sortear(['Teste', 'Lira', 'Bram', 'Iara', 'Tomas', 'Nara']),
     raca: sortear(RACAS_DEV), genero: sortear(['m', 'f'] as const), classe, divindade: sortear(DEUSES_DEV),
-    nivel: null, atributos: atributosPadrao(classe), poderes: null, roupa: 'auto',
+    nivel: null, atributos: atributosPadrao(classe), poderes: null, roupa: 'auto', par: 'auto',
   };
 }
 
@@ -128,6 +131,7 @@ export function montarJogo(heroi: HeroiDev, ponto: PontoInicio, aj: AjustesDev):
     pedras: pedrasIniciais(),
     criadoEm: new Date().toISOString(),
     roupa,
+    par: heroi.par === 'auto' ? parDoGenero(heroi.genero) : heroi.par,
   };
   const base = campanhaNova();
   const pc = ponto.campanha;
@@ -171,5 +175,6 @@ export function heroiDoJogo(): HeroiDev | null {
   return {
     nome: p.nome, raca: p.raca as HeroiDev['raca'], genero: p.genero, classe: p.classe,
     divindade: e.campanha.divindade ?? 'solem', nivel: null, atributos: { ...p.atributosComprados }, poderes: null, roupa: 'auto',
+    par: p.par && p.par !== parDoGenero(p.genero) ? p.par : 'auto',
   };
 }

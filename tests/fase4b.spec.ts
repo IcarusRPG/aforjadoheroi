@@ -231,7 +231,7 @@ test('salvar manual no mapa: Manual 1 guarda a posição exata; o autosave segue
   await expect(card(page, 'auto')).toContainText('AUTOMÁTICO');
   await expect(card(page, 'auto')).toContainText('Salvo pelo jogo');
   const m1 = (await saves(page)).find((s) => s.slot === 'manual1')!;
-  expect(m1).toMatchObject({ estado: 'ok', tipo: 'manual', nomeHeroi: 'Thaelion', ato: 0, local: 'Füllmun — Praça do mercado', versaoSave: 7 });
+  expect(m1).toMatchObject({ estado: 'ok', tipo: 'manual', nomeHeroi: 'Thaelion', ato: 0, local: 'Füllmun — Praça do mercado', versaoSave: 8 });
   await page.waitForTimeout(600);
   await foto(page, info.project.name, 'tela-salvar');
   await page.locator('.saves-fechar').click();
@@ -472,7 +472,7 @@ test('migração: o save único antigo vira o slot automático; os manuais come�
   await irAteMenu(page, './?test=1');
   const lista = await saves(page);
   expect(lista.map((s) => s.estado)).toEqual(['ok', 'vazio', 'vazio']);
-  expect(lista[0]).toMatchObject({ slot: 'auto', tipo: 'auto', nomeHeroi: 'Thaelion', ato: 0, local: 'Füllmun', versaoSave: 7 });
+  expect(lista[0]).toMatchObject({ slot: 'auto', tipo: 'auto', nomeHeroi: 'Thaelion', ato: 0, local: 'Füllmun', versaoSave: 8 });
   expect(await page.evaluate(() => localStorage.getItem('a-forja-do-heroi:estado'))).toBeNull();
   expect(JSON.parse((await page.evaluate(() => localStorage.getItem('fdg.opcoes')))!)).toMatchObject({ musica: 0.7, efeitos: 0.8 });
   await page.locator('.btn-continuar').click();

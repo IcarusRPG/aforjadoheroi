@@ -1,6 +1,7 @@
 {
   "id": "ratazana",
   "nome": "Ratazana",
+  "genero": "f",
   "regiao": "plantacao",
   "sprite": "ratazana",
   "pv": 3,

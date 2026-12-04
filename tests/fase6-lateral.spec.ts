@@ -521,9 +521,9 @@ test('retomar o save no meio de um trecho continua dali (não recomeça a parte)
    ====================================================================== */
 
 for (const leal of [true, false]) {
-  test(`Parte 5: a tocha apaga, voltar é bloqueado, Vontade grava a flag, a lembrança da Nyme ${leal ? 'aparece (Leal)' : 'não aparece'}, as tochas acendem e a porta abre`, { tag: ['@layout', '@ato1-p5'] }, async ({ page }, info) => {
+  test(`Parte 5: a tocha apaga, voltar é bloqueado, Vontade grava a flag, a lembrança do par ${leal ? 'aparece (Leal)' : 'não aparece'}, as tochas acendem e a porta abre`, { tag: ['@layout', '@ato1-p5'] }, async ({ page }, info) => {
     test.setTimeout(360_000);
-    await naLateral(page, 5, { relacoes: { nyme: leal ? 6 : 2 } });
+    await naLateral(page, 5, { relacoes: { par: leal ? 6 : 2 } });
     await cenaLateral(page, 'e-apaga', 40_000);
     const l = await lat(page);
     expect(l.luz.acesa).toBe(false);
@@ -544,7 +544,7 @@ for (const leal of [true, false]) {
     await irA(page, P['5'].inicio.x + 60, 700);
     await cenaLateral(page, 'e-vontade-ok', 20_000);
     await fecharFala(page);
-    if (leal) { await cenaLateral(page, 'e-nyme'); await ateFala(page, 'mas sempre chega'); await fecharFala(page); }
+    if (leal) { await cenaLateral(page, 'e-par'); await ateFala(page, 'mas sempre chega'); await fecharFala(page); }
     await livre(page);
     expect((await st(page)).flags).toContain('coragem_escuro');
     expect((await st(page)).cena).toBeNull();

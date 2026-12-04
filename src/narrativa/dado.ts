@@ -52,7 +52,7 @@ export interface Dado {
 const esperar = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
 
 /**
- * Cria um dado. `tamanho` em px; `cinza` para o dado de um adversário (o da Nyme na Rasteira);
+ * Cria um dado. `tamanho` em px; `cinza` para o dado de um adversário (o do par na Rasteira);
  * `dado` para forçar um modelo (a prévia das Opções e da criação).
  */
 export function criarDado(o: { tamanho?: number; cinza?: boolean; dado?: DefDado; classe?: string; previa?: boolean } = {}): Dado {

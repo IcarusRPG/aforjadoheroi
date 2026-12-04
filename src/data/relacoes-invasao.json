@@ -1,5 +1,5 @@
 {
-  "_sobre": "Bônus das relações na invasão do Ato I. Só dados: o Ato I lê este arquivo. A Nyme não entra.",
+  "_sobre": "Bônus das relações na invasão do Ato I. Só dados: o Ato I lê este arquivo. O par não entra.",
   "vo-hulda": {
     "amigo": { "descricao": "Esconde aldeões no porão", "efeito": "menos_vitimas" },
     "leal": { "descricao": "Esconde o herói numa fuga e um combate pode ser evitado", "efeito": "evita_combate" },

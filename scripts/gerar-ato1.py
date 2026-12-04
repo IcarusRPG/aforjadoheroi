@@ -52,7 +52,7 @@ cena("c1-02", [
     A("Desça. Siga o túnel até o fim. Não volte, aconteça o que acontecer."),
 ], fundo="cena-artho-alcapao-aberto", musica=TRAGEDIA_CALMA, escolhas=[
     {"texto": "“Venha comigo, Artho!”", "efeitos": {"flag": "implorou_artho"}, "vai_para": "c1-02-implorou"},
-    {"texto": "“Eu vou lutar! A Nyme…”", "efeitos": {"flag": "quis_lutar"}, "vai_para": "c1-02-lutar"},
+    {"texto": "“Eu vou lutar! {par:A|O} {par}…”", "efeitos": {"flag": "quis_lutar"}, "vai_para": "c1-02-lutar"},
     {"texto": "Apertar a tocha e assentir, em silêncio", "efeitos": {"flag": "obedeceu_artho"}, "vai_para": "c1-02-silencio"},
 ])
 cena("c1-02-implorou", [
@@ -60,9 +60,9 @@ cena("c1-02-implorou", [
     A("Meu lugar é aqui. Alguém precisa ganhar tempo."),
 ], fundo="cena-artho-alcapao-aberto", musica=TRAGEDIA_CALMA, seguir={"vai_para": "c1-02-pronto"})
 cena("c1-02-lutar", [
-    {"quem": "heroi", "expressao": "raiva", "texto": "Eu vou lutar! A Nyme…"},
+    {"quem": "heroi", "expressao": "raiva", "texto": "Eu vou lutar! {par:A|O} {par}…"},
     N("Ele segura o seu rosto com as duas mãos.", bustoHeroi="raiva"),
-    A("A Nyme escolheu proteger você. Não torne a escolha dela em vão."),
+    A("{par:A|O} {par} escolheu proteger você. Não torne a escolha {par:dela|dele} em vão."),
 ], fundo="cena-artho-alcapao-aberto", musica=TRAGEDIA_CALMA, seguir={"vai_para": "c1-02-pronto"})
 cena("c1-02-silencio", [
     N("Você aperta a tocha e assente, em silêncio."),
@@ -149,7 +149,7 @@ cena("e-apaga", [N("A tocha se apaga."), N("A escuridão é total. Você não v�
 cena("e-voltar", [P("Não há caminho de volta. Artho trancou o alçapão.")], seguir=V)
 cena("e-vontade-ok", [P("O medo está aqui. Mas você também está.")], seguir=V)
 cena("e-vontade-falha", [N("Suas pernas tremem. Você para, respira… e dá o passo mesmo assim.")], seguir=V)
-cena("e-nyme", [P("Você sempre chega atrasad{o|a}, {nome}… mas sempre chega.")], seguir=V)
+cena("e-par", [P("Você sempre chega atrasad{o|a}, {nome}… mas sempre chega.")], seguir=V)
 cena("e-porta", [N("No fim do corredor, uma porta imensa, entalhada com padrões sagrados. No centro, um sol dourado brilha sozinho, como se esperasse por você.")],
      fundo="cena-porta-solem", seguir={"voltar": True, "texto": "Abrir a porta"})
 
@@ -181,7 +181,7 @@ ato = {
     # Diário (cresce ao longo das partes).
     "resumo": [
         {"flag": "implorou_artho", "texto": "Você implorou que Artho viesse junto. Ele ficou."},
-        {"flag": "quis_lutar", "texto": "Você quis voltar e lutar pela Nyme. Artho não deixou."},
+        {"flag": "quis_lutar", "texto": "Você quis voltar e lutar {par:pela|pelo} {par}. Artho não deixou."},
         {"flag": "obedeceu_artho", "texto": "Você apertou a tocha e desceu, em silêncio."},
         {"flag": "desceu_alcapao", "texto": "Artho trancou o alçapão sobre você."},
         {"flag": "memoria_liessa", "texto": "No túnel, você lembrou de Liessa."},

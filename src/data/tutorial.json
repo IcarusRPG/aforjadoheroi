@@ -106,14 +106,14 @@
   },
   {
     "id": "rasteira",
-    "gatilho": "Primeiro turno no treino com a Nyme",
-    "texto": "Rasteira é uma manobra: sua Luta contra a Fortitude dela. Se ela cair, o treino acaba.",
+    "gatilho": "Primeiro turno no treino com {par:a|o} {par}",
+    "texto": "Rasteira é uma manobra: sua Luta contra a Fortitude {par:dela|dele}. Se {par:ela|ele} cair, o treino acaba.",
     "alvo": "[data-comando=\"rasteira\"]"
   },
   {
     "id": "rasteira-defesa",
-    "gatilho": "A Nyme se defende no treino",
-    "texto": "Ela está se defendendo. A Rasteira não olha a Defesa…",
+    "gatilho": "{par:A|O} {par} se defende no treino",
+    "texto": "{par:Ela|Ele} está se defendendo. A Rasteira não olha a Defesa…",
     "alvo": "[data-comando=\"rasteira\"]"
   },
   {

@@ -7,6 +7,7 @@ import type { IdPericia } from '../core/pericias';
 import { textos } from '../core/textos';
 import { atrasoFinal, cestoIntacto, contador, estadoMissao, qtdItem, relacao } from '../core/progresso';
 import { flexionar } from '../core/genero';
+import { parTexto } from '../core/par';
 
 /**
  * Formato dos capítulos (src/data/capitulos/capNN.json): uma lista de cenas com fundo, música, falas,
@@ -306,13 +307,14 @@ export function atende(cond: Condicao | undefined, p: Personagem | null = getEst
 
 /**
  * Variáveis do texto: {nome} é o nome do herói; {a|b} flexiona pelo gênero do herói (o primeiro termo
- * para homem, o segundo para mulher). Ex.: "{garoto|garota}".
+ * para homem, o segundo para mulher). Ex.: "{garoto|garota}". Fase 6G: {par} é o nome do par (Nyme ou
+ * Lino) e {par:x|y} flexiona pelo gênero DO PAR (x para a Nyme, y para o Lino), resolvido antes.
  */
 export function interpolar(texto: string, p: Personagem | null = getEstado().personagem): string {
-  return texto
+  const t = texto
     .replace(/\{nome\}/g, p?.nome ?? 'Herói')
-    .replace(/\{[Dd]ivindade\}/g, () => dadosDeus(getEstado().campanha.divindade)?.nome ?? 'Sólem')
-    .replace(/\{[^{}|]*\|[^{}|]*\}/g, (m) => flexionar(m, p?.genero));
+    .replace(/\{[Dd]ivindade\}/g, () => dadosDeus(getEstado().campanha.divindade)?.nome ?? 'Sólem');
+  return flexionar(t, p?.genero, parTexto(p));
 }
 
 /** Os deuses do Caderno (nome, Alfar ou Baldur, domínio e imagem do panteão). */
@@ -335,7 +337,7 @@ export function resumoDoDiario(numero: number): string[] {
 
 /**
  * Resumo da tela de fim de capítulo: até 8 linhas. As de maior prioridade (escolhas raras) entram
- * primeiro; aparecem na ordem da lista, e a linha final (a Nyme) vem por último, sozinha.
+ * primeiro; aparecem na ordem da lista, e a linha final (o par) vem por último, sozinha.
  */
 export function resumoDoFim(numero: number, max = 8): string[] {
   const cap = ATOS[numero];

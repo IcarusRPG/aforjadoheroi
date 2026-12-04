@@ -295,25 +295,25 @@ function conferirSequencia(passos: Passo[]) {
     expect(p, `fala "${trecho}"`).toBeTruthy();
     return p!;
   };
-  expect(passo('empurram a porta').fundo).toBe('cena-nyme-porta');
+  expect(passo('empurram a porta').fundo).toBe('cena-par-porta');
   expect(passo('empurram a porta').visual).toBe('visual-camera-lenta');
   const f1 = passo('O mundo volta de repente');
-  expect(f1.fundo).toBe('cena-nyme-flecha1');
+  expect(f1.fundo).toBe('cena-par-flecha1');
   expect(f1.efeitos.map((e) => e.nome)).toContain('flecha-nyme');
   const f2 = passo('Depois outra');
-  expect(f2.fundo).toBe('cena-nyme-flecha2');
+  expect(f2.fundo).toBe('cena-par-flecha2');
   expect(f2.efeitos.find((e) => e.nome === 'flecha-nyme')?.taxa).toBeCloseTo(0.95);
-  expect(passo('escorrega dos dedos').fundo).toBe('cena-nyme-espada');
+  expect(passo('escorrega dos dedos').fundo).toBe('cena-par-espada');
   const clang = passo('bate no chão de pedra');
-  expect(clang.fundo).toBe('cena-nyme-espada');
+  expect(clang.fundo).toBe('cena-par-espada');
   expect(clang.efeitos.map((e) => e.nome)).toContain('espada-clang');
-  expect(passo('uma última vez').fundo).toBe('cena-nyme-flecha2');
+  expect(passo('uma última vez').fundo).toBe('cena-par-flecha2');
   expect(passo('E então ela tomba').visual).toBe('visual-para-preto');
   expect(passo('querida e segura').visual).toBe('visual-preto');
   expect(passo('O silêncio que vem depois').visual).toBe('visual-preto');
   // A ordem das imagens: porta → flecha1 → flecha2 → espada → flecha2.
   const ordem = passos.map((p) => p.fundo).filter((x, i, a) => i === 0 || x !== a[i - 1]);
-  expect(ordem).toEqual(['cena-nyme-porta', 'cena-nyme-flecha1', 'cena-nyme-flecha2', 'cena-nyme-espada', 'cena-nyme-flecha2']);
+  expect(ordem).toEqual(['cena-par-porta', 'cena-par-flecha1', 'cena-par-flecha2', 'cena-par-espada', 'cena-par-flecha2']);
 }
 
 const ALCAPAO = {

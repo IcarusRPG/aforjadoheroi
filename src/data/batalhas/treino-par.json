@@ -1,7 +1,7 @@
 {
-  "id": "treino-nyme",
+  "id": "treino-par",
   "inimigos": [
-    "nyme"
+    "par"
   ],
   "regiao": "templo",
   "musica": "treino",
@@ -17,7 +17,7 @@
         "treino_feito"
       ],
       "relacao": {
-        "nyme": 1
+        "par": 1
       }
     },
     "vitoria": {

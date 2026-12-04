@@ -1,0 +1,60 @@
+{
+  "id": "lino",
+  "nome": "Lino",
+  "genero": "m",
+  "regiao": "templo",
+  "sprite": "lino",
+  "pv": 14,
+  "defesa": 13,
+  "iniciativa": 3,
+  "fortitude": 2,
+  "fogeComPv": -99,
+  "aceitaConversa": false,
+  "semConversa": true,
+  "poses": {
+    "parado": "parado",
+    "ataque": "ataque",
+    "atingido": "atingido",
+    "fugindo": "rindo",
+    "defendendo": "defendendo",
+    "caido": "caido",
+    "vitoria": "rindo"
+  },
+  "ataques": {
+    "espada": {
+      "nome": "Espada de treino",
+      "bonus": 3,
+      "dano": "1d4+1",
+      "tipoDano": "impacto",
+      "pose": "ataque",
+      "som": "espada-treino",
+      "mensagem": "O Lino ataca com a espada de treino (de lado, sem fio)!"
+    },
+    "provocar": {
+      "nome": "Provocar",
+      "acao": "provocar",
+      "mensagem": "Vem! Eu deixo você tentar primeiro."
+    },
+    "defender": {
+      "nome": "Defender",
+      "acao": "defender",
+      "bonusDefesa": 2,
+      "pose": "defendendo",
+      "mensagem": "O Lino se defende."
+    }
+  },
+  "ia": {
+    "tipo": "padrao",
+    "primeiro": "provocar",
+    "senao": [
+      [
+        "espada",
+        0.7
+      ],
+      [
+        "defender",
+        0.3
+      ]
+    ]
+  }
+}

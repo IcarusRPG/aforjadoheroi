@@ -1,6 +1,7 @@
 {
   "id": "nyme",
   "nome": "Nyme",
+  "genero": "f",
   "regiao": "templo",
   "sprite": "nyme",
   "pv": 14,

@@ -1,0 +1,29 @@
+{
+  "_sobre": "Fase 6G: o par do herói, decidido na criação pelo gênero e gravado no personagem (campo par). Nas cenas, mapas, batalhas e relações ele é sempre o id genérico \"par\"; os textos usam {par} (o nome) e {par:x|y} (x quando o par é ela, y quando é ele). Aqui ficam só os dados de cada um: nome, gênero, raça, a imagem original do busto (busto) e o id do retrato no jogo (retrato → img/retratos/npc-<retrato>.webp), a folha de caminhada (sprite → sprites/chibi-<sprite>.png), a folha de batalha original (batalha) e o inimigo do treino (inimigo → src/data/inimigos/<inimigo>.json), e as quatro cenas da tragédia (cena-par-<chave> → img/cenas/<valor>.webp).",
+  "porGenero": { "m": "nyme", "f": "lino" },
+  "aviso": "Uma pessoa importante da sua história foi atualizada.",
+  "personagens": {
+    "nyme": {
+      "nome": "Nyme",
+      "genero": "f",
+      "raca": "meia-elfa",
+      "busto": "Nyme-portrait",
+      "retrato": "nyme",
+      "sprite": "nyme",
+      "batalha": "inimigo-nyme",
+      "inimigo": "nyme",
+      "cenas": { "porta": "cena-nyme-porta", "flecha1": "cena-nyme-flecha1", "flecha2": "cena-nyme-flecha2", "espada": "cena-nyme-espada" }
+    },
+    "lino": {
+      "nome": "Lino",
+      "genero": "m",
+      "raca": "meio-elfo",
+      "busto": "Lino-portrait",
+      "retrato": "lino",
+      "sprite": "lino",
+      "batalha": "inimigo-lino",
+      "inimigo": "lino",
+      "cenas": { "porta": "cena-lino-porta", "flecha1": "cena-lino-flecha1", "flecha2": "cena-lino-flecha2", "espada": "cena-lino-espada" }
+    }
+  }
+}

@@ -9,7 +9,13 @@ import { estadoProgresso, registrarGanchos } from '../core/ganchos';
 import { pvAntesDaForjaDe } from '../core/pericias';
 import { irPara, type Tela } from '../core/telas';
 import { botaoMenu, esperar, h } from '../core/ui';
-import { type Capitulo, cenaPorId, nomeAto, parteAtual } from '../narrativa/capitulo';
+import { type Capitulo, PARTES, cenaPorId, interpolar, nomeAto, parteAtual } from '../narrativa/capitulo';
+import COMPENDIO from '../data/compendio.json';
+import TUTORIAL from '../data/tutorial.json';
+import TEXTOS from '../data/textos.json';
+import NPCS from '../data/npcs.json';
+import { INIMIGOS } from '../batalha/inimigos';
+import { inimigoReal } from '../core/par';
 import { aplicarEfeitos, criarPalco, tocarMusicaDaCena } from '../narrativa/palco';
 import { abrirMenuPausa } from './pausa';
 
@@ -24,6 +30,21 @@ export { aplicarEfeitos, tocarMusicaDaCena };
 export interface ParamsCapitulo {
   /** Vai direto para esta cena (volta de batalha, saída de um mapa…). */
   cena?: string;
+}
+
+/**
+ * Fase 6G (testes): todos os textos do jogo como o jogador os veria agora (cenas, Compêndio, tutorial,
+ * textos de tela, nomes e o inimigo do treino), já com o nome e as flexões do herói e do par.
+ */
+function textosDoJogo(): string[] {
+  const r: string[] = [];
+  const andar = (v: unknown): void => {
+    if (typeof v === 'string') r.push(interpolar(v));
+    else if (Array.isArray(v)) v.forEach(andar);
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (k !== '_sobre' && k !== '_comentario') andar(x);
+  };
+  andar([PARTES, COMPENDIO, TUTORIAL, TEXTOS, NPCS, INIMIGOS[inimigoReal('par')]]);
+  return r;
 }
 
 export function telaCapitulo(params?: unknown): Tela {
@@ -82,6 +103,7 @@ export function telaCapitulo(params?: unknown): Tela {
   registrarGanchos({
     goto: (id: string) => void palco.entrar(id, 'falas'),
     avancar: () => palco.tocar(),
+    textosDoJogo,
     state: () => ({
       ...estadoProgresso(),
       tela: 'capitulo',

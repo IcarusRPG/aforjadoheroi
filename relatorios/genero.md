@@ -11,13 +11,13 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 
 | | Total |
 |---|---|
-| Textos lidos | 1504 |
-| Flexões (lista 1) | 55 |
+| Textos lidos | 1619 |
+| Flexões (lista 1) | 109 |
 | Flexões com par proibido (ERRO) | 0 |
-| Textos sem flexão com suspeita (lista 2) | 34 |
-| — conferidos e OK | 33 |
-| — **REVISAR** | 1 |
-| **Correções feitas nesta revisão** | 9 |
+| Textos sem flexão com suspeita (lista 2) | 32 |
+| — conferidos e OK | 30 |
+| — **REVISAR** | 2 |
+| **Correções feitas nesta revisão** | 11 |
 
 ## Correções feitas
 
@@ -26,6 +26,8 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/capitulos/cap01.json**: ““Meus pés bastam, obrigado.”” → ““Meus pés bastam, {obrigado|obrigada}.”” (escolha falada pelo herói)
 - **src/data/capitulos/cap02.json**: “Ficar parado e levantar as mãos” → “Ficar {parado|parada} e levantar as mãos” (escolha do herói)
 - **src/data/capitulos/cap02.json**: “Vocês dois trabalham bem juntos.” → “{Vocês dois trabalham bem juntos|Vocês duas trabalham bem juntas}.” (o Artho fala do herói e da Nyme: com heroína, são duas)
+- **src/data/capitulos/cap02.json**: “{Vocês dois trabalham bem juntos|Vocês duas trabalham bem juntas}.” → “Vocês dois trabalham bem juntos.” (Fase 6G: o par é sempre do gênero oposto ao herói (Nyme ou Lino), então são sempre dois)
+- **src/data/capitulos/cap02.json**: “E agora, quem está com cara de bobo?” → “E agora, quem está com cara de {bobo|boba}?” (Fase 6G: o par fala do herói)
 - **src/data/textos.json (sonho)**: “O escolhido…” → “{O escolhido|A escolhida}…” (a voz do sonho fala do herói; o texto era fixo)
 - **src/data/textos.json (prólogo)**: “"O escolhido…"” → “"{O escolhido|A escolhida}…"” (a mesma voz, no prólogo)
 - **src/data/classes.json**: “Arcanista (Mago) (feminino)” → “Arcanista (Maga)” (nome da classe da heroína na revelação e nos cards)
@@ -35,6 +37,8 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 
 - **src/data/poderes-concedidos.json:137** — **REVISAR** · _Filho_
   - Filho das Águas
+- **src/data/textos.json:631** — **REVISAR** · _Estava jogando_
+  - Estava jogando à meia-noite.
 
 ## Lista 1: cada flexão, nas duas versões
 
@@ -47,6 +51,18 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/caderno.json:109**
   - herói: Sólem. Eu fui ouvido.
   - heroína: Sólem. Eu fui ouvida.
+- **src/data/capitulos/ato1.json:29**
+  - herói: Você quis voltar e lutar pela Nyme. Artho não deixou.
+  - heroína: Você quis voltar e lutar pelo Lino. Artho não deixou.
+- **src/data/capitulos/ato1.json:135**
+  - herói: “Eu vou lutar! A Nyme…”
+  - heroína: “Eu vou lutar! O Lino…”
+- **src/data/capitulos/ato1.json:175** (heroi)
+  - herói: Eu vou lutar! A Nyme…
+  - heroína: Eu vou lutar! O Lino…
+- **src/data/capitulos/ato1.json:183** (artho)
+  - herói: A Nyme escolheu proteger você. Não torne a escolha dela em vão.
+  - heroína: O Lino escolheu proteger você. Não torne a escolha dele em vão.
 - **src/data/capitulos/ato1.json:200** (artho)
   - herói: Bom menino.
   - heroína: Boa menina.
@@ -74,6 +90,18 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/capitulos/cap01.json:106**
   - herói: Você enfrentou o Mirtilo e acabou na lama, salvo pela corda de Gerulf.
   - heroína: Você enfrentou o Mirtilo e acabou na lama, salva pela corda de Gerulf.
+- **src/data/capitulos/cap01.json:156**
+  - herói: Você derrubou a Nyme com uma rasteira.
+  - heroína: Você derrubou o Lino com uma rasteira.
+- **src/data/capitulos/cap01.json:162**
+  - herói: Você venceu a Nyme no treino.
+  - heroína: Você venceu o Lino no treino.
+- **src/data/capitulos/cap01.json:167**
+  - herói: A Nyme venceu o treino.
+  - heroína: O Lino venceu o treino.
+- **src/data/capitulos/cap01.json:192**
+  - herói: A Nyme deu a vida pela vila.
+  - heroína: O Lino deu a vida pela vila.
 - **src/data/capitulos/cap01.json:341**
   - herói: A voz grave de Artho ecoa na sua cabeça: “Por que você está atrasado?” Você quase se vê de joelhos, esfregando o piso do templo como castigo.
   - heroína: A voz grave de Artho ecoa na sua cabeça: “Por que você está atrasada?” Você quase se vê de joelhos, esfregando o piso do templo como castigo.
@@ -85,7 +113,10 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - heroína: Você se levanta devagar, coberta de lama, e vai até a Aylin.
 - **src/data/capitulos/cap01.json:571** (aylin)
   - herói: Você tá todo sujo de lama… e sangrando! A Nyme vai brigar com você.
-  - heroína: Você tá toda suja de lama… e sangrando! A Nyme vai brigar com você.
+  - heroína: Você tá toda suja de lama… e sangrando! O Lino vai brigar com você.
+- **src/data/capitulos/cap01.json:578** (aylin)
+  - herói: Mas mesmo assim, não vou deixar a Nyme ficar muito perto de você!
+  - heroína: Mas mesmo assim, não vou deixar o Lino ficar muito perto de você!
 - **src/data/capitulos/cap01.json:784**
   - herói: O suor escorre pelo rosto, mas a pressa passou. Sim, você está atrasado. Muito atrasado. Mas hoje você tem um bom motivo.
   - heroína: O suor escorre pelo rosto, mas a pressa passou. Sim, você está atrasada. Muito atrasada. Mas hoje você tem um bom motivo.
@@ -113,39 +144,99 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/capitulos/cap01.json:1781**
   - herói: “Meus pés bastam, obrigado.”
   - heroína: “Meus pés bastam, obrigada.”
+- **src/data/capitulos/cap01.json:1856** (aylin)
+  - herói: Obrigada de novo, Thaelion. E não esquece: a Nyme fica longe de você!
+  - heroína: Obrigada de novo, Liraen. E não esquece: o Lino fica longe de você!
+- **src/data/capitulos/cap02.json:21**
+  - herói: Você derrubou a Nyme com uma rasteira.
+  - heroína: Você derrubou o Lino com uma rasteira.
+- **src/data/capitulos/cap02.json:25**
+  - herói: Você venceu a Nyme no treino.
+  - heroína: Você venceu o Lino no treino.
+- **src/data/capitulos/cap02.json:29**
+  - herói: A Nyme venceu o treino.
+  - heroína: O Lino venceu o treino.
+- **src/data/capitulos/cap02.json:54**
+  - herói: A Nyme deu a vida pela vila.
+  - heroína: O Lino deu a vida pela vila.
 - **src/data/capitulos/cap02.json:76**
   - herói: Ficar parado e levantar as mãos
   - heroína: Ficar parada e levantar as mãos
-- **src/data/capitulos/cap02.json:137** (nyme)
+- **src/data/capitulos/cap02.json:137** (par)
   - herói: Você está atrasado mais uma vez, Thaelion. Atrasado e desligado. Se eu não te conhecesse, diria que você está perdido.
   - heroína: Você está atrasada mais uma vez, Liraen. Atrasada e desligada. Se eu não te conhecesse, diria que você está perdida.
+- **src/data/capitulos/cap02.json:141**
+  - herói: Nyme. Sua amiga de longa data, um pouco mais alta que você, os cabelos entre o loiro e o castanho balançando ao vento. Ela aprendeu a lutar ao seu lado, com Bran e Liessa. Hoje é guarda de Füllmun; você escolheu os livros.
+  - heroína: Lino. Seu amigo de longa data, um pouco mais alto que você, os cabelos entre o loiro e o castanho balançando ao vento. Ele aprendeu a lutar ao seu lado, com Bran e Liessa. Hoje é guarda do templo; você escolheu os livros.
 - **src/data/capitulos/cap02.json:165**
   - herói: “Eu sempre atrasado e você sempre confiante. Vamos lá.”
   - heroína: “Eu sempre atrasada e você sempre confiante. Vamos lá.”
+- **src/data/capitulos/cap02.json:197**
+  - herói: Num gesto rápido, você prende a Nyme no chão.
+  - heroína: Num gesto rápido, você prende o Lino no chão.
+- **src/data/capitulos/cap02.json:216**
+  - herói: Por um instante, você fica olhando para ela. Os olhos claros arregalados de surpresa, cada traço como se tivesse sido desenhado com cuidado. O tempo parece parar.
+  - heroína: Por um instante, você fica olhando para ele. Os olhos claros arregalados de surpresa, cada traço como se tivesse sido desenhado com cuidado. O tempo parece parar.
+- **src/data/capitulos/cap02.json:225**
+  - herói: Então a voz da Aylin ecoa na sua cabeça: “Mas mesmo assim, não vou deixar a Nyme ficar muito perto de você!”
+  - heroína: Então a voz da Aylin ecoa na sua cabeça: “Mas mesmo assim, não vou deixar o Lino ficar muito perto de você!”
+- **src/data/capitulos/cap02.json:234**
+  - herói: Seu rosto esquenta. É o que basta: a Nyme gira o corpo e inverte as posições.
+  - heroína: Seu rosto esquenta. É o que basta: o Lino gira o corpo e inverte as posições.
+- **src/data/capitulos/cap02.json:243**
+  - herói: A Nyme passa a perna por trás da sua e você vai ao chão, com ela por cima, sorrindo.
+  - heroína: O Lino passa a perna por trás da sua e você vai ao chão, com ele por cima, sorrindo.
+- **src/data/capitulos/cap02.json:249** (par)
+  - herói: E agora, quem está com cara de bobo?
+  - heroína: E agora, quem está com cara de boba?
 - **src/data/capitulos/cap02.json:269** (artho)
   - herói: Além de atrasado, fazendo bagunça na frente do Templo de Sólem?
   - heroína: Além de atrasada, fazendo bagunça na frente do Templo de Sólem?
 - **src/data/capitulos/cap02.json:422** (artho)
   - herói: Hoje você vai limpar a biblioteca. Mas não estará sozinho. Nyme vai com você.
-  - heroína: Hoje você vai limpar a biblioteca. Mas não estará sozinha. Nyme vai com você.
+  - heroína: Hoje você vai limpar a biblioteca. Mas não estará sozinha. Lino vai com você.
 - **src/data/capitulos/cap02.json:432** (artho)
   - herói: Hoje você vai esfregar o piso do salão principal. Depois, a biblioteca. Mas não estará sozinho. Nyme vai com você.
-  - heroína: Hoje você vai esfregar o piso do salão principal. Depois, a biblioteca. Mas não estará sozinha. Nyme vai com você.
+  - heroína: Hoje você vai esfregar o piso do salão principal. Depois, a biblioteca. Mas não estará sozinha. Lino vai com você.
 - **src/data/capitulos/cap02.json:442** (artho)
   - herói: Hoje você vai esfregar o salão principal, polir o altar de Sólem e, depois, limpar a biblioteca. Mas não estará sozinho. Nyme vai com você.
-  - heroína: Hoje você vai esfregar o salão principal, polir o altar de Sólem e, depois, limpar a biblioteca. Mas não estará sozinha. Nyme vai com você.
-- **src/data/capitulos/cap02.json:648** (nyme)
+  - heroína: Hoje você vai esfregar o salão principal, polir o altar de Sólem e, depois, limpar a biblioteca. Mas não estará sozinha. Lino vai com você.
+- **src/data/capitulos/cap02.json:648** (par)
   - herói: Viu? Eu disse que você ainda não estava pronto pra mim.
   - heroína: Viu? Eu disse que você ainda não estava pronta pra mim.
+- **src/data/capitulos/cap02.json:695**
+  - herói: Imitar a Aylin, mãos na cintura: “Mesmo sendo salva por você, não vou deixar a Nyme ficar muito perto de você!”
+  - heroína: Imitar a Aylin, mãos na cintura: “Mesmo sendo salva por você, não vou deixar o Lino ficar muito perto de você!”
+- **src/data/capitulos/cap02.json:728** (par)
+  - herói: Sabe, Thaelion… eu gosto da sua presença perto de mim. Eu me sinto… querida e segura.
+  - heroína: Sabe, Liraen… eu gosto da sua presença perto de mim. Eu me sinto… querido e seguro.
 - **src/data/capitulos/cap02.json:744**
   - herói: Ficar vermelho e mudar de assunto
   - heroína: Ficar vermelha e mudar de assunto
-- **src/data/capitulos/cap02.json:841** (artho)
-  - herói: Vocês dois trabalham bem juntos.
-  - heroína: Vocês duas trabalham bem juntas.
+- **src/data/capitulos/cap02.json:765**
+  - herói: A Nyme puxa um livro grosso da prateleira, ainda envergonhada.
+  - heroína: O Lino puxa um livro grosso da prateleira, ainda envergonhado.
+- **src/data/capitulos/cap02.json:808**
+  - herói: A Nyme te olha de um jeito estranho.
+  - heroína: O Lino te olha de um jeito estranho.
+- **src/data/capitulos/cap02.json:848** (par)
+  - herói: E nem reclamou. Tô impressionada.
+  - heroína: E nem reclamou. Tô impressionado.
 - **src/data/capitulos/cap02.json:873**
   - herói: Você olha para o chão, pensativo. Os dedos do sonho apontados para você. O porco azul. A coragem de hoje cedo.
   - heroína: Você olha para o chão, pensativa. Os dedos do sonho apontados para você. O porco azul. A coragem de hoje cedo.
+- **src/data/capitulos/cap02.json:934**
+  - herói: A Nyme sorri, orgulhosa da sua coragem. Mas algo no ar fica mais denso. Ela decide deixar vocês dois a sós.
+  - heroína: O Lino sorri, orgulhoso da sua coragem. Mas algo no ar fica mais denso. Ele decide deixar vocês dois a sós.
+- **src/data/capitulos/cap02.json:937**
+  - herói: Ela te abraça e te dá um beijo no rosto.
+  - heroína: Ele te abraça e te dá um beijo no rosto.
+- **src/data/capitulos/cap02.json:944**
+  - herói: Ela sai pela porta.
+  - heroína: Ele sai pela porta.
+- **src/data/capitulos/cap02.json:963**
+  - herói: Artho observa a Nyme sair, em silêncio, como se esperasse exatamente por isso. Quando volta a olhar para você, o olhar é sério, quase pesaroso.
+  - heroína: Artho observa o Lino sair, em silêncio, como se esperasse exatamente por isso. Quando volta a olhar para você, o olhar é sério, quase pesaroso.
 - **src/data/capitulos/cap02.json:966** (heroi)
   - herói: Então…? Eu estou pronto.
   - heroína: Então…? Eu estou pronta.
@@ -155,6 +246,48 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/capitulos/cap02.json:985**
   - herói: “Eu ESTOU pronto!”
   - heroína: “Eu ESTOU pronta!”
+- **src/data/capitulos/cap02.json:1028**
+  - herói: No fim do salão, a Nyme já está na porta do templo, a espada firme na mão.
+  - heroína: No fim do salão, o Lino já está na porta do templo, a espada firme na mão.
+- **src/data/capitulos/cap02.json:1032**
+  - herói: Ela se vira para trás e olha para vocês, como quem diz: eu cuido disso.
+  - heroína: Ele se vira para trás e olha para vocês, como quem diz: eu cuido disso.
+- **src/data/capitulos/cap02.json:1065**
+  - herói: A espada da Nyme escorrega dos dedos dela…
+  - heroína: A espada do Lino escorrega dos dedos dele…
+- **src/data/capitulos/cap02.json:1077**
+  - herói: Ela se vira uma última vez para vocês, os lábios entreabertos, como se quisesse dizer alguma coisa. As palavras nunca saem.
+  - heroína: Ele se vira uma última vez para vocês, os lábios entreabertos, como se quisesse dizer alguma coisa. As palavras nunca saem.
+- **src/data/capitulos/cap02.json:1083**
+  - herói: E então ela tomba.
+  - heroína: E então ele tomba.
+- **src/data/capitulos/cap02.json:1089** (pensamento)
+  - herói: Eu me sinto querida e segura.
+  - heroína: Eu me sinto querido e seguro.
+- **src/data/compendio.json:12**
+  - herói: Meia-elfa
+  - heroína: Meio-elfo
+- **src/data/compendio.json:12**
+  - herói: Guarda de Füllmun, amiga de infância
+  - heroína: Guarda do templo, amigo de infância
+- **src/data/compendio.json:14**
+  - herói: Guarda de Füllmun e sua amiga de infância. Aprendeu a lutar ao seu lado, com Bran e Liessa.
+  - heroína: Guarda do templo de Sólem e seu amigo de infância. Aprendeu a lutar ao seu lado, com Bran e Liessa. Ninguém na vila maneja uma espada curta como ele.
+- **src/data/compendio.json:15**
+  - herói: Irmã mais velha da Aylin. Nunca admite uma derrota, nem caída de costas no chão.
+  - heroína: Irmão mais velho da Aylin. Nunca admite uma derrota, nem caído de costas no chão.
+- **src/data/compendio.json:16**
+  - herói: Disse que se sente querida e segura perto de você. Disse isso uma vez só.
+  - heroína: Disse que se sente querido e seguro perto de você. Disse isso uma vez só.
+- **src/data/compendio.json:20**
+  - herói: Irmãzinha da Nyme
+  - heroína: Irmãzinha do Lino
+- **src/data/compendio.json:22**
+  - herói: A meia-elfa mais teimosa de Füllmun. Irmãzinha da Nyme.
+  - heroína: A meia-elfa mais teimosa de Füllmun. Irmãzinha do Lino.
+- **src/data/compendio.json:23**
+  - herói: Jura que não vai deixar a Nyme chegar perto de você. Ninguém sabe bem por quê.
+  - heroína: Jura que não vai deixar o Lino chegar perto de você. Ninguém sabe bem por quê.
 - **src/data/textos.json:100**
   - herói: Forje o seu herói
   - heroína: Forje a sua heroína
@@ -194,15 +327,48 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/textos.json:469**
   - herói: Em **Füllmun**, você é conhecido por duas coisas: chegar sempre atrasado… e fazer perguntas demais.
   - heroína: Em **Füllmun**, você é conhecida por duas coisas: chegar sempre atrasada… e fazer perguntas demais.
+- **src/data/textos.json:471**
+  - herói: E há **Nyme**. Meia-elfa, guarda da vila, sua melhor amiga desde que vocês dois aprenderam a segurar uma espada.
+  - heroína: E há **Lino**. Meio-elfo, guarda do templo, seu melhor amigo desde que vocês dois aprenderam a segurar uma espada.
 - **src/data/textos.json:477**
   - herói: Mesmo atrasado, você nunca deixa de saudar o sol de **Sólem**.
   - heroína: Mesmo atrasada, você nunca deixa de saudar o sol de **Sólem**.
 - **src/data/textos.json:551**
   - herói: Cada tarefa concluída **custa tempo**. Você já está atrasado, e Artho vai perceber. Ajudar a vila ou chegar mais cedo: a escolha é sua.
   - heroína: Cada tarefa concluída **custa tempo**. Você já está atrasada, e Artho vai perceber. Ajudar a vila ou chegar mais cedo: a escolha é sua.
-- **src/screens/fimCapitulo.ts:70**
+- **src/data/textos.json:608**
+  - herói: Escolhido de Alétris
+  - heroína: Escolhida de Alétris
+- **src/data/textos.json:630**
+  - herói: Ficou três minutos parado, só olhando.
+  - heroína: Ficou três minutos parada, só olhando.
+- **src/data/textos.json:632**
+  - herói: Deu ao herói o nome de Alétris.
+  - heroína: Deu à heroína o nome de Alétris.
+- **src/data/tutorial.json:109**
+  - herói: Primeiro turno no treino com a Nyme
+  - heroína: Primeiro turno no treino com o Lino
+- **src/data/tutorial.json:110**
+  - herói: Rasteira é uma manobra: sua Luta contra a Fortitude dela. Se ela cair, o treino acaba.
+  - heroína: Rasteira é uma manobra: sua Luta contra a Fortitude dele. Se ele cair, o treino acaba.
+- **src/data/tutorial.json:115**
+  - herói: A Nyme se defende no treino
+  - heroína: O Lino se defende no treino
+- **src/data/tutorial.json:116**
+  - herói: Ela está se defendendo. A Rasteira não olha a Defesa…
+  - heroína: Ele está se defendendo. A Rasteira não olha a Defesa…
+- **src/core/saves.ts:41**
+  - herói: Escolhido de Alétris
+  - heroína: Escolhida de Alétris
+- **src/screens/fimCapitulo.ts:71**
   - herói: Você aprendeu o caminho dos símbolos, mesmo ferido.
   - heroína: Você aprendeu o caminho dos símbolos, mesmo ferida.
+- **src/segredos/bonus.ts:124**
+  - herói: o
+  - heroína: a
+- **src/segredos/bonus.ts:135**
+  - herói: Título “Escolhido de Alétris” e ${r.reais} Reais
+  - heroína: Título “Escolhida de Alétris” e ${r.reais} Reais
 
 ## Lista 2: textos sem flexão já conferidos (OK)
 
@@ -234,18 +400,14 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - Você sobe pelo barril e alcança a camisa.
 - **src/data/capitulos/cap01.json:1310** — OK: o Kobanu · _fica em silêncio_
   - Kobanu fica em silêncio e baixa o chapéu.
-- **src/data/capitulos/cap02.json:225** — OK: "perto" é advérbio · _ficar muito perto_
-  - Então a voz da Aylin ecoa na sua cabeça: “Mas mesmo assim, não vou deixar a Nyme ficar muito perto de você!”
 - **src/data/capitulos/cap02.json:266** — OK: o Artho · _velho_
   - O velho Artho está ali, a barba grisalha descendo pelo peito, apoiado no cajado.
 - **src/data/capitulos/cap02.json:664** — OK: piada: o herói finge ser o Artho · _sou o Artho_
   - “Claro. E eu sou o Artho.” (rindo)
-- **src/data/capitulos/cap02.json:695** — OK: "perto" é advérbio · _ficar muito perto_
-  - Imitar a Aylin, mãos na cintura: “Mesmo sendo salva por você, não vou deixar a Nyme ficar muito perto de você!”
 - **src/data/capitulos/cap02.json:788** — OK: "algo" · _tão sangrento_
   - “Às vezes acho que sim… mas olhando a paz de Füllmun, como imaginar algo tão sangrento?”
-- **src/data/capitulos/cap02.json:934** — OK: "algo"; e "vocês dois" são o herói e o Artho (masculino correto) · _fica mais denso_
-  - A Nyme sorri, orgulhosa da sua coragem. Mas algo no ar fica mais denso. Ela decide deixar vocês dois a sós.
+- **src/data/capitulos/cap02.json:841** (artho) — OK: Fase 6G: o herói e o par (sempre do gênero oposto): masculino plural correto · _bem juntos_
+  - Vocês dois trabalham bem juntos.
 - **src/data/capitulos/cap02.json:1006** — OK: o herói e o Artho: "nenhum dos dois" vale nos dois gêneros · _Você e Artho_
   - Você e Artho se olham. Nenhum dos dois diz nada. Vocês correm.
 - **src/data/conta.json:114** — OK: interjeição · _Pronto_
@@ -268,7 +430,5 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - Tarefa pronta para entregar. Volte e fale com a pessoa.
 - **src/data/tutorial.json:80** — OK: o jogo · _sozinho_
   - O jogo salva sozinho, mas você também tem 2 espaços de save manual no menu.
-- **src/data/tutorial.json:116** — OK: a Nyme; gerúndio · _está se defendendo_
-  - Ela está se defendendo. A Rasteira não olha a Defesa…
-- **src/screens/lateral.ts:557** — OK: "impulso" é substantivo · _Você toma impulso_
+- **src/screens/lateral.ts:561** — OK: "impulso" é substantivo · _Você toma impulso_
   - Você toma impulso para pular o buraco.

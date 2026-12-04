@@ -189,8 +189,8 @@ export function telaBatalha(params?: unknown): Tela {
   const chaves = new WeakMap<SpriteBatalha, string>();
   let seqAlvo = 0;
   const chaveDe = (s: SpriteBatalha) => { if (!chaves.has(s)) chaves.set(s, `alvo${++seqAlvo}`); return chaves.get(s)!; };
-  /** Inimigas (a Nyme e as ratazanas): o efeito concorda no feminino. */
-  const ehEla = (i: Inimigo) => i.dados.id === 'nyme' || i.dados.id === 'ratazana';
+  /** Inimigas (genero "f" no JSON: a Nyme e as ratazanas; o Lino não): o efeito concorda no feminino. */
+  const ehEla = (i: Inimigo) => i.dados.genero === 'f';
   function numeroSobre(alvo: SpriteBatalha, textoNum: string, tipo: TipoNumero) {
     mostrarNumero(camada, alvoDoElemento(camada, alvo.corpoVisivel(), chaveDe(alvo)), textoNum, tipo);
   }
@@ -483,7 +483,7 @@ export function telaBatalha(params?: unknown): Tela {
     const tH = dH + luta.total;
     const tA = dA + forti;
     const venceu = tH > tA;
-    const ela = alvo.dados.id === 'nyme' || alvo.dados.id === 'ratazana';
+    const ela = ehEla(alvo);
     const veredito = venceu ? (ela ? T.elaCai : T.eleCai) : (ela ? T.elaAguenta : T.eleAguenta);
     const linha = `${T.cmd.rasteira}: ${dH} + FOR ${atributosDe(p).FOR} = ${tH} × ${T.fortitudeDe.replace('{nome}', alvo.nome)}: ${dA} + ${forti} = ${tA} · ${veredito}`;
     msg(fmt(T.rasteiraMsg, p.genero, { nome: p.nome }));
