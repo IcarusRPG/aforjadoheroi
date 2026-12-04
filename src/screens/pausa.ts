@@ -22,6 +22,9 @@ import { modoConta } from '../nuvem/conta';
 import { T as TC, abrirPainelConta } from './conta';
 import { iconePena } from '../segredos/pena';
 import { jaTem } from '../segredos/bonus';
+import { painelEquipado } from './inventario';
+import { abrirFicha } from './ficha';
+import { resumoEscolhasNivel3 } from './nivel3';
 
 /**
  * Menu de pausa compartilhado (cenas e mapas): Continuar · Itens · Compêndio · Diário · Opções ·
@@ -71,6 +74,8 @@ export function abrirMenuPausa(o: {
     botao(textos.cenas.continuar, () => fechar(), { classe: 'btn-principal' }),
     btnSalvar, dicaSalvar,
     o.emBatalha ? null : botao(textos.progresso.itens, () => abrirItens({ aoMudarPv: o.aoMudarPv })),
+    // Fase 6G: a ficha completa, em abas.
+    getEstado().personagem ? botao('Ficha', () => abrirFicha(), { classe: 'btn-ficha' }) : null,
     btnCaderno,
     btnCompendio,
     botao(textos.cenas.diario.titulo, () => abrirDiario()),
@@ -106,6 +111,9 @@ export function abrirDiario(): void {
     const testes = (c.registro ?? []).filter((r) => r.ato === cap.numero);
     if (testes.length) corpo.append(h('h4', { class: 'diario-subtitulo' }, T.diario.testes), h('ul', { class: 'diario-testes' }, ...testes.map((r) => h('li', {}, r.texto))));
   }
+  // Fase 6G: as escolhas do nível 3.
+  const escolhas = resumoEscolhasNivel3();
+  if (escolhas.length) corpo.append(h('h3', {}, 'A Forja · nível 3'), h('ul', { class: 'diario-nivel3' }, ...escolhas.map((l) => h('li', {}, l))));
   // Fase 6D: uma linha por bênção de Alétris ("Alétris te abençoou (+1 FOR)").
   const p = getEstado().personagem;
   const bencaos = p?.bencaosAletris ?? [];
@@ -173,7 +181,8 @@ export function abrirItens(o: { aoMudarPv?: (recuperou: number) => void } = {}):
         h('div', { class: 'item-info' }, h('p', { class: 'item-nome' }, `${grupo} ${g.atual}/${g.total}`))));
     }
     if (linhas.length === 2) linhas.push(h('p', { class: 'itens-vazio' }, T.semItens));
-    corpo.replaceChildren(...linhas);
+    // Fase 6G: o inventário vestido em cima; a mochila embaixo.
+    corpo.replaceChildren(...(getEstado().personagem ? [h('div', { class: 'inventario' }, painelEquipado()), h('h3', { class: 'inventario-mochila-titulo' }, 'Mochila')] : []), ...linhas);
   };
   const aviso = (t: string) => {
     const a = h('p', { class: 'itens-aviso', role: 'status' }, t);
