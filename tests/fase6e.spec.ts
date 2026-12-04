@@ -211,6 +211,10 @@ test('saves antigos: o card do save e o Salão (antes da Forja: comum; já forja
   await page.keyboard.press('Escape');
   await page.goto('./?test=1');
   await continuarEm(page, './?test=1');
+  // Fase 6G: save forjado de antes do nível 3 recebe a oferta "A Forja mudou"; sobe e segue para o Salão.
+  await page.locator('.forja-oferta-subir').click({ timeout: 60_000 });
+  await passarNivel3(page, { ateVestir: true });
+  await page.locator('.forja-oferta').getByRole('button', { name: 'Continuar' }).click({ timeout: 20_000 });
   await expect.poll(async () => (await st(page)).tela, { timeout: 90_000 }).toBe('salao');
   expect((await st(page)).roupa).toBe('arcanista');
 });
@@ -356,6 +360,8 @@ test('MODO DEV: o ponto "A transformação" começa a Forja na transformação e
   await expect.poll(async () => (await st(page)).tela, { timeout: 90_000 }).toBe('salao');
   await expect.poll(async () => (await st(page)).roupa, { timeout: 30_000 }).toBe('guerreiro');
   await page.locator('.forja').getByRole('button', { name: 'Continuar' }).click({ timeout: 30_000 });
+  // Fase 6G: depois da transformação vêm o nível 3 e o inventário vestido.
+  await passarNivel3(page);
   await expect(page.locator('.forja-erga')).toContainText('Guerreiro', { timeout: 30_000 });
   expect(await page.evaluate(() => localStorage.getItem('fdg.save.dev'))).not.toBeNull();
 });

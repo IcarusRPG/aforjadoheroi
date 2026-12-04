@@ -166,7 +166,7 @@ test('menu de pausa: busto pequeno, nome, raça, classe e PV', { tag: ['@interfa
   const nomes = await page.locator('.pausa-botoes > .btn:not(.btn-tela-cheia)').allTextContents();
   const telaCheia = await page.locator('.pausa-botoes > .btn-tela-cheia').count();
   expect(telaCheia).toBe(await page.evaluate(() => (/iPhone|iPad/.test(navigator.userAgent) || !document.fullscreenEnabled ? 0 : 1)));
-  expect(nomes.map((n) => n.trim())).toEqual(['Continuar', 'Salvar', 'Itens', 'Caderno', 'Compêndio', 'Diário', 'Opções', 'Conta', 'Voltar ao menu']);
+  expect(nomes.map((n) => n.trim())).toEqual(['Continuar', 'Salvar', 'Ficha', 'Itens', 'Caderno', 'Compêndio', 'Diário', 'Opções', 'Conta', 'Voltar ao menu']);
   await foto(page, info.project.name, 'pausa');
 });
 

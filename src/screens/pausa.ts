@@ -73,9 +73,9 @@ export function abrirMenuPausa(o: {
     cabecalhoHeroi(),
     botao(textos.cenas.continuar, () => fechar(), { classe: 'btn-principal' }),
     btnSalvar, dicaSalvar,
-    o.emBatalha ? null : botao(textos.progresso.itens, () => abrirItens({ aoMudarPv: o.aoMudarPv })),
-    // Fase 6G: a ficha completa, em abas.
+    // Fase 6G: a ficha completa, em abas (antes de Itens, para o Caderno seguir colado em Itens).
     getEstado().personagem ? botao('Ficha', () => abrirFicha(), { classe: 'btn-ficha' }) : null,
+    o.emBatalha ? null : botao(textos.progresso.itens, () => abrirItens({ aoMudarPv: o.aoMudarPv })),
     btnCaderno,
     btnCompendio,
     botao(textos.cenas.diario.titulo, () => abrirDiario()),

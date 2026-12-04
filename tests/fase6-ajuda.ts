@@ -120,7 +120,8 @@ export async function livre(page: Page, timeout = 20_000) {
  */
 export async function passarNivel3(page: Page, o: { ateVestir?: boolean } = {}) {
   const raiz = page.locator('.forja');
-  await expect(raiz.locator('.nivel3-subida')).toBeVisible({ timeout: 60_000 });
+  // A subida pode já ter passado (modo turbo): basta estar em qualquer tela do nível 3.
+  await expect(raiz.locator('.nivel3-subida, .nivel3-cartao, .nivel3-continuar, .nivel3-confirmar').first()).toBeVisible({ timeout: 60_000 });
   for (let i = 0; i < 60; i++) {
     await fecharBencao(page);
     const confirmar = raiz.locator('.nivel3-confirmar');
