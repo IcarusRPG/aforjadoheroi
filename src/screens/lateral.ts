@@ -25,6 +25,7 @@ import { proximaParteDoAto } from './fimCapitulo';
 import { abrirMenuPausa } from './pausa';
 import { camadaNumeros, mostrarNumero, textoDoNumero, type TipoNumero } from '../core/numeros';
 import { segredosDaParede } from '../segredos/ligar';
+import { conjurarLuz } from '../core/luz';
 
 /**
  * Fase lateral do Ato I (Partes 2 a 5): o túnel, os símbolos, o corredor de Sólem e a escuridão.
@@ -109,6 +110,8 @@ export function telaLateral(): Tela {
   let painelAtual = -1;
   /** O jogador já tem o controle (depois do cartão e da primeira fala). */
   let pronto = false;
+  /** Fase 6G: a magia Luz acesa nesta cena (o círculo em volta do herói). */
+  let luzConjurada = false;
 
   const pvMax = () => pvAntesDaForjaDe(p);
   const pvAtual = () => getEstado().campanha.pvAtual ?? pvMax();
@@ -688,6 +691,7 @@ export function telaLateral(): Tela {
     forceDano: (v: number[]) => { danosForcados = [...v]; },
     forceRoll: (v: number[]) => forcarD20(v),
     state: () => ({
+      luzConjurada,
       ...estadoProgresso(),
       tela: 'lateral',
       parte,
@@ -799,6 +803,13 @@ export function telaLateral(): Tela {
           loopTocha = null;
           motor.silhueta(true);
           await falar('e-apaga');
+          // Fase 6G: quem conhece a magia Luz (nível 3) acende um círculo de luz em volta de si (1 PM).
+          if (conjurarLuz()) {
+            audio.sfx('statue-glow');
+            motor.silhueta(false);
+            await motor.luz({ raio: 1, ambiente: 0.03, ms: 600 });
+            luzConjurada = true;
+          }
         }
         motor.aoMover((x, y) => void aoMover(x, y));
         motor.bloquear(false);

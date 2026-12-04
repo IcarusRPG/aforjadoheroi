@@ -34,6 +34,13 @@ export interface DadosInimigo {
   iniciativa: number;
   /** Bônus de Fortitude (teste oposto da Rasteira). */
   fortitude?: number;
+  /** Fase 6G: testes de resistência contra as magias (sem valor: Reflexos = iniciativa, Vontade = 0). */
+  reflexos?: number;
+  vontade?: number;
+  /** Fase 6G: Intuição contra a Finta (sem valor: 0). */
+  intuicao?: number;
+  /** Fase 6G: espírito ou incorpóreo (Golpe Espiritual +1d6). */
+  espirito?: boolean;
   /** Foge com esses PV ou menos (vitória do herói). */
   fogeComPv: number;
   /** Com os PV de fuga, fica assustado e só foge no próprio turno (ratazana). */

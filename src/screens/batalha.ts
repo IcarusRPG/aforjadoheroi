@@ -3,10 +3,15 @@ import { aparenciaDoHeroi } from '../core/aparencia';
 import { ASSETS, SFX_CAPITULO, SFX_FASE4, src, type NomeSfx } from '../core/assets';
 import { audio } from '../core/audio';
 import { lerDado, rolar, rolarD20 } from '../core/dados';
-import { atributosDe, atualizarCampanha, getEstado, marcarFlag } from '../core/estado';
+import { animacoesReduzidas, atributosDe, atualizarCampanha, getEstado, marcarFlag } from '../core/estado';
 import { estadoProgresso, registrarGanchos } from '../core/ganchos';
-import { bonusPericia, defesaDe, pvAntesDaForjaDe, type IdPericia } from '../core/pericias';
-import { ITENS_DEF, curarCom, darItem, encontrarCriatura, mudarRelacao, qtdItem, somarContador } from '../core/progresso';
+import { atributosFicha, baseFicha, bonusPericia, defesaDe, nivelDe, pvAntesDaForjaDe, type IdPericia } from '../core/pericias';
+import { ITENS_DEF, curarCom, darItem, encontrarCriatura, mudarRelacao, pmAtual, pmMaxAtual, pvMaxAtual, qtdItem, somarContador } from '../core/progresso';
+import { turbo } from '../core/turbo';
+import {
+  MAGIAS, REACOES, cdDe, curaFolego, curaFolegoFe, curaToque, custoToque, dadosDevastador, dadosFurtivo, dadosToque, danoGolpe, danoMagia, danoMisseis,
+  limitePunicao, penalidadeAtaque, perfilAtaque, pmSurto, reacoesDo, resolverAtaque, type Arma, type Magia,
+} from '../regras/nivel3';
 import { irPara, type Tela } from '../core/telas';
 import { fmt, textos } from '../core/textos';
 import { botao, botaoMenu, esperar, h } from '../core/ui';
@@ -42,7 +47,9 @@ export interface ParamsBatalha {
   retorno?: 'capitulo' | 'mapa';
 }
 
-type Comando = 'bicuda' | 'intimidar' | 'acalmar' | 'aguardar' | 'item' | 'rasteira';
+type Comando = 'bicuda' | 'intimidar' | 'acalmar' | 'aguardar' | 'item' | 'rasteira' | 'atacar' | 'poderes' | 'magia';
+/** Fase 6G: condições dos inimigos (poderes e magias do nível 3). */
+interface Cond { pasmo?: boolean; inconsciente?: boolean; enredado?: boolean; chamas?: boolean; fraco?: boolean; debilitado?: boolean; ofuscado?: number; desprevenido?: boolean; agiu?: boolean; estudado?: boolean }
 type Fim = 'vitoria' | 'derrota' | 'rasteira' | null;
 
 interface Inimigo {
@@ -57,6 +64,7 @@ interface Inimigo {
   defesaExtra: number;
   turnos: number;
   sprite: SpriteBatalha;
+  cond: Cond;
 }
 
 const T = textos.batalha;
@@ -67,10 +75,16 @@ export function telaBatalha(params?: unknown): Tela {
   const def: DadosBatalha = batalhaPorId(prm.batalha ?? prm.inimigo!);
   const regiao = (REGIOES as Record<string, { fundo: string; musica: string }>)[def.regiao];
   const p = getEstado().personagem!;
-  const pvMax = pvAntesDaForjaDe(p);
+  // Fase 6G: no nível 3, os PV e os PM da classe, a Defesa da peça, a relíquia, os poderes e as magias.
+  const b3 = baseFicha(p);
+  const e3 = b3 ? p.nivel3 ?? null : null;
+  const nivel = nivelDe(p);
+  const pvMax = b3 ? pvMaxAtual() : pvAntesDaForjaDe(p);
   const defesa = defesaDe(p);
   const treino = def.treino === true;
   const pvAntes = Math.max(1, Math.min(pvMax, getEstado().campanha.pvAtual ?? pvMax));
+  const pmMax = b3 ? pmMaxAtual() : 0;
+  const pmAntes = b3 ? pmAtual() : 0;
 
   // ---- estado da luta ----
   let pvHeroi = treino ? pvMax : pvAntes;
@@ -85,6 +99,27 @@ export function telaBatalha(params?: unknown): Tela {
   let saiu = false;
   /** Fase 6D: a bênção da tempestade (+1 de dano em todos os ataques do herói até o fim deste combate). */
   let tempestade = false;
+  // ---- Fase 6G: nível 3 ----
+  let pm = treino ? pmMax : pmAntes;
+  const perfil = b3 ? perfilAtaque(b3) : null;
+  const temPoder = (id: string) => !!e3?.poderes.includes(id);
+  const classe3 = b3?.classe ?? null;
+  /** Usados uma vez por combate (Recobrar o Fôlego, Fôlego da Fé, Toque Restaurador, Surto Arcano). */
+  const usados = new Set<string>();
+  let movimentoUsado = false;
+  let reacaoUsada = false;
+  let furtivoNaRodada = false;
+  /** Postura Defensiva: +2 até o início do próximo turno. Armadura Arcana: +4 até o fim do combate. */
+  let defesaPostura = 0;
+  let armaduraArcana = 0;
+  /** Olhar do Juiz: a sentenciada (uid). */
+  let sentenciada: string | null = null;
+  /** Escudo Arcano: imune a Mísseis até o próximo turno (sem efeito aqui: nenhum inimigo lança mísseis). */
+  let modsAtaque: string[] = [];
+  interface PoderCombate { id: string; nome: string; custo: number; tipo: 'movimento' | 'padrao' | 'livre'; pode: () => string | null; usar: () => Promise<void> }
+  let poderEscolhido: PoderCombate | null = null;
+  let magiaEscolhida: { magia: Magia; aprimoramentos: number[]; potente: boolean; fragilizar: boolean } | null = null;
+  const defesaAtual = () => defesa + defesaPostura + armaduraArcana;
 
   // ---- elementos ----
   const arena = h('div', { class: 'batalha-arena' });
@@ -111,10 +146,14 @@ export function telaBatalha(params?: unknown): Tela {
   const barraPv = h('div', { class: 'pv-barra' }, h('div', { class: 'pv-preenchido' }));
   const numeroPv = h('span', { class: 'pv-numero' });
   const status = h('span', { class: 'batalha-status' });
+  const barraPm = h('div', { class: 'pm-barra' }, h('div', { class: 'pm-preenchido' }));
+  const numeroPm = h('span', { class: 'pm-numero' });
+  const defesaEl = h('p', { class: 'ficha-defesa' });
   const ficha = h('div', { class: 'batalha-ficha' },
     h('p', { class: 'ficha-nome' }, p.nome, status),
     h('div', { class: 'ficha-pv' }, h('span', { class: 'pv-rotulo' }, 'PV'), barraPv, numeroPv),
-    h('p', { class: 'ficha-defesa' }, `${T.defesa} ${defesa}${treino ? ` · ${T.treino}` : ''}`));
+    b3 ? h('div', { class: 'ficha-pm' }, h('span', { class: 'pv-rotulo' }, 'PM'), barraPm, numeroPm) : null,
+    defesaEl);
   const registro = h('ol', { class: 'batalha-log' });
   const btnRegistro = h('button', { type: 'button', class: 'batalha-btn-log', 'aria-expanded': 'false' }, T.registro);
   const caixaLog = h('div', { class: 'batalha-caixa-log', hidden: true }, registro);
@@ -153,6 +192,12 @@ export function telaBatalha(params?: unknown): Tela {
     numeroPv.textContent = `${Math.max(0, pvHeroi)} / ${pvMax}`;
     status.textContent = heroiCaido ? ` · ${T.caido}` : '';
     iconeTempestade.hidden = !tempestade;
+    if (b3) {
+      (barraPm.firstElementChild as HTMLElement).style.width = `${pmMax ? Math.max(0, pm / pmMax) * 100 : 0}%`;
+      numeroPm.textContent = `${pm} / ${pmMax}`;
+    }
+    const extra = defesaPostura + armaduraArcana;
+    defesaEl.textContent = `${T.defesa} ${defesaAtual()}${extra ? ` (${sinal(extra)})` : ''}${treino ? ` · ${T.treino}` : ''}`;
   }
 
   /** Pose parada do herói: ajoelhado com 25% dos PV ou menos; caído com 0 ou derrubado. */
@@ -281,15 +326,18 @@ export function telaBatalha(params?: unknown): Tela {
   function montarComandos() {
     const conversa = inimigos.every((i) => i.dados.aceitaConversa);
     const semConversa = inimigos.every((i) => i.dados.semConversa);
-    const itens: [Comando, string, boolean][] = [['bicuda', T.cmd.bicuda, true]];
+    // Fase 6G: no nível 3, "Atacar" com a relíquia no lugar da Bicuda; "Poderes" e "Magia" (Arcanista).
+    const itens: [Comando, string, boolean][] = [b3 ? ['atacar', 'Atacar', true] : ['bicuda', T.cmd.bicuda, true]];
     for (const extra of def.comandosExtras ?? []) itens.push([extra as Comando, (T.cmd as Record<string, string>)[extra] ?? extra, true]);
+    if (b3 && listaPoderes().length) itens.push(['poderes', 'Poderes', true]);
+    if (b3 && magiasDeCombate().length) itens.push(['magia', 'Magia', true]);
     if (!semConversa) itens.push(['intimidar', T.cmd.intimidar, conversa], ['acalmar', T.cmd.acalmar, conversa]);
     itens.push(['aguardar', T.cmd.aguardar, true], ['item', T.cmd.item, temItensDeCura()]);
     listaComandos.replaceChildren(...itens.map(([id, rotulo, ok]) => {
       const b = botao(rotulo, () => void aoComando(id), { classe: 'batalha-cmd', som: 'ui-confirm' });
       b.dataset.comando = id;
       b.dataset.liberado = ok ? '1' : '0';
-      const ajuda = (T.ajudaComandos as Record<string, string>)[id];
+      const ajuda = (b3 ? AJUDA3[id] : undefined) ?? (T.ajudaComandos as Record<string, string>)[id];
       if (!ok && (id === 'intimidar' || id === 'acalmar')) b.setAttribute('aria-description', T.furiosoDemais);
       else if (ajuda) b.setAttribute('aria-description', ajuda);
       if (ajuda) ajudaDoComando(b, !ok && (id === 'intimidar' || id === 'acalmar') ? T.furiosoDemais : ajuda);
@@ -334,6 +382,12 @@ export function telaBatalha(params?: unknown): Tela {
     b.addEventListener('click', (e) => { if (segurou) { segurou = false; e.stopImmediatePropagation(); } }, { capture: true });
   }
 
+  const AJUDA3: Record<string, string> = {
+    atacar: 'Ataca com a relíquia. Antes, dá para somar poderes que gastam PM.',
+    poderes: 'Os poderes da classe: curas, posturas e golpes especiais.',
+    magia: 'Lança uma magia gastando PM.',
+    aguardar: 'Prepara um ataque que acerta antes do próximo ataque inimigo.',
+  };
   const temItensDeCura = () => Object.entries(ITENS_DEF).some(([id, d]) => d.tipo === 'cura' && qtdItem(id) > 0);
 
   function habilitarComandos(sim: boolean) {
@@ -349,8 +403,211 @@ export function telaBatalha(params?: unknown): Tela {
   async function aoComando(cmd: Comando) {
     if (!escolher) return;
     if (cmd === 'item') return escolherItem();
-    if ((cmd === 'bicuda' || cmd === 'rasteira') && ativos().length > 1) return escolherAlvo(cmd);
+    if (cmd === 'poderes') return escolherPoder();
+    if (cmd === 'magia') return escolherMagia();
+    if (cmd === 'atacar' && modificadoresDisponiveis().length) return escolherModificadores();
+    if (cmd === 'atacar') modsAtaque = [];
+    if ((cmd === 'bicuda' || cmd === 'rasteira' || cmd === 'atacar') && ativos().length > 1) return escolherAlvo(cmd);
     escolher({ cmd, alvo: ativos()[0] });
+  }
+
+  /* ---------------------------------------------------------------- Fase 6G: menus do nível 3 */
+
+  /** Uma tela de submenu na janela de comandos (com Voltar). */
+  function submenu(botoes: HTMLButtonElement[], titulo?: string, aoVoltar?: () => void) {
+    const voltar = botao(T.voltar, () => {
+      if (aoVoltar) return aoVoltar();
+      montarComandos();
+      habilitarComandos(true);
+      msg(fmt(T.vezDoHeroi, p.genero, { nome: p.nome }));
+    }, { classe: 'batalha-cmd batalha-voltar', som: 'ui-back' });
+    listaComandos.replaceChildren(...botoes, voltar);
+    if (titulo) msg(titulo);
+    (listaComandos.querySelector('.batalha-cmd:not(:disabled)') as HTMLButtonElement | null)?.focus({ preventScroll: true });
+  }
+
+  /** Os modificadores do Atacar (gastam PM ao atacar). */
+  function modificadoresDisponiveis(): { id: string; nome: string; custo: number }[] {
+    const l: { id: string; nome: string; custo: number }[] = [];
+    if (temPoder('golpe-certeiro')) l.push({ id: 'golpe-certeiro', nome: 'Golpe Certeiro (+3)', custo: 2 });
+    if (temPoder('golpe-devastador') && perfil?.armas[0].duasMaos) l.push({ id: 'golpe-devastador', nome: 'Golpe Devastador', custo: 2 });
+    if (temPoder('quebra-guarda')) l.push({ id: 'quebra-guarda', nome: 'Quebra-Guarda', custo: 2 });
+    if (classe3 === 'monge') l.push({ id: 'rajada-de-golpes', nome: 'Rajada de Golpes', custo: 1 });
+    return l;
+  }
+
+  function escolherModificadores() {
+    const mods = modificadoresDisponiveis();
+    const marcados = new Set<string>();
+    const custo = () => mods.filter((m) => marcados.has(m.id)).reduce((t, m) => t + m.custo, 0);
+    const ir = botao('Atacar', () => {}, { classe: 'batalha-cmd batalha-mod-ir', som: 'ui-confirm' });
+    const botoes = mods.map((m) => {
+      const b = botao(`${m.nome} · ${m.custo} PM`, () => { if (marcados.has(m.id)) marcados.delete(m.id); else marcados.add(m.id); desenhar(); }, { classe: 'batalha-cmd batalha-mod', som: 'ui-click' });
+      b.dataset.mod = m.id;
+      return b;
+    });
+    function desenhar() {
+      for (const b of botoes) {
+        const m = mods.find((x) => x.id === b.dataset.mod)!;
+        b.setAttribute('aria-pressed', String(marcados.has(m.id)));
+        b.disabled = !marcados.has(m.id) && custo() + m.custo > pm;
+      }
+      ir.textContent = custo() ? `Atacar (${custo()} PM)` : 'Atacar';
+    }
+    ir.addEventListener('click', () => {
+      modsAtaque = [...marcados];
+      montarComandos();
+      if (ativos().length > 1) escolherAlvo('atacar');
+      else escolher?.({ cmd: 'atacar', alvo: ativos()[0] });
+    });
+    submenu([...botoes, ir], 'Somar algum poder ao ataque?');
+    desenhar();
+  }
+
+  function listaPoderes(): PoderCombate[] {
+    const l: PoderCombate[] = [];
+    const uma = (id: string) => (usados.has(id) ? 'Já usado neste combate' : null);
+    if (classe3 === 'guerreiro') l.push({ id: 'recobrar-o-folego', nome: 'Recobrar o Fôlego', custo: 0, tipo: 'movimento', pode: () => uma('recobrar-o-folego'),
+      usar: async () => curarHeroi('Recobrar o Fôlego', curaFolego(rolar(1, 8)[0], nivel, atributosFicha(p).CON), '1d8 + nível + CON') });
+    if (temPoder('folego-da-fe')) l.push({ id: 'folego-da-fe', nome: 'Fôlego da Fé', custo: 2, tipo: 'movimento', pode: () => uma('folego-da-fe'),
+      usar: async () => curarHeroi('Fôlego da Fé', curaFolegoFe(rolar(1, 8)[0], nivel), '1d8 + nível') });
+    if (temPoder('postura-defensiva')) l.push({ id: 'postura-defensiva', nome: 'Postura Defensiva', custo: 1, tipo: 'movimento', pode: () => (defesaPostura ? 'Já em postura' : null),
+      usar: async () => {
+        defesaPostura = 2;
+        atualizarFicha();
+        numeroSobre(heroi, '+2 Defesa', 'efeito');
+        msg(`${p.nome} assume a Postura Defensiva (+2 na Defesa).`);
+        registrar('Postura Defensiva: +2 na Defesa até o próximo turno');
+        await esperar(800);
+      } });
+    if (e3?.voto === 'sentenca') l.push({ id: 'olhar-do-juiz', nome: 'Olhar do Juiz', custo: 1, tipo: 'movimento', pode: () => null,
+      usar: async () => {
+        const alvo = await alvoPara('Olhar do Juiz');
+        sentenciada = alvo.uid;
+        numeroSobre(alvo.sprite, 'Sentenciado', 'efeito');
+        msg(`${p.nome} sentencia ${alvo.nome}: +1 no ataque contra ele.`);
+        registrar(`Olhar do Juiz: ${alvo.nome} sentenciado`);
+        await esperar(800);
+      } });
+    if (e3?.voto === 'muralha') l.push({ id: 'interpor-se', nome: 'Interpor-se', custo: 1, tipo: 'livre', pode: () => 'Sem efeito agora (não há aliado na batalha)', usar: async () => {} });
+    if (classe3 === 'paladino') {
+      l.push({ id: 'toque-restaurador', nome: 'Toque Restaurador', custo: custoToque(e3?.voto), tipo: 'padrao', pode: () => uma('toque-restaurador'),
+        usar: async () => {
+          const n = dadosToque(nivel);
+          await curarHeroi('Toque Restaurador', curaToque(rolar(n, 8), atributosFicha(p).CAR), `${n}d8 + CAR`);
+        } });
+    }
+    if (temPoder('finta')) l.push({ id: 'finta', nome: 'Finta', custo: 1, tipo: 'padrao', pode: () => null, usar: async () => finta(await alvoPara('Finta')) });
+    if (temPoder('chute-giratorio')) l.push({ id: 'chute-giratorio', nome: 'Chute Giratório', custo: 2, tipo: 'padrao', pode: () => null,
+      usar: async () => {
+        msg(`${p.nome} gira num chute contra todos!`);
+        for (const i of [...ativos()]) { if (fim) break; await atacar(i, { prefixo: 'Chute Giratório', semMods: true }); }
+      } });
+    if (temPoder('surto-arcano')) l.push({ id: 'surto-arcano', nome: 'Surto Arcano', custo: 0, tipo: 'livre', pode: () => uma('surto-arcano') ?? (pm >= pmMax ? 'PM cheios' : null),
+      usar: async () => {
+        const n = Math.min(pmMax - pm, pmSurto(nivel, atributosFicha(p).INT));
+        pm += n;
+        atualizarFicha();
+        numeroSobre(heroi, `+${n} PM`, 'cura');
+        msg(`Surto Arcano: +${n} PM.`);
+        registrar(`Surto Arcano: +${n} PM`);
+        await esperar(700);
+      } });
+    return l;
+  }
+
+  function escolherPoder() {
+    submenu(listaPoderes().map((x) => {
+      const motivo = x.pode() ?? (x.tipo === 'movimento' && movimentoUsado ? 'Ação de movimento já usada neste turno' : null) ?? (pm < x.custo ? 'PM insuficientes' : null);
+      const rotulo = `${x.nome}${x.custo ? ` · ${x.custo} PM` : ''}${x.tipo === 'movimento' ? ' · movimento' : x.tipo === 'livre' ? ' · livre' : ''}`;
+      const b = botao(rotulo, () => {
+        if (motivo) { msg(`${x.nome}: ${motivo}.`); return; }
+        poderEscolhido = x;
+        montarComandos();
+        escolher?.({ cmd: 'poderes' });
+      }, { classe: 'batalha-cmd batalha-poder', som: 'ui-confirm' });
+      b.dataset.poder = x.id;
+      if (motivo) { b.dataset.liberado = '0'; b.setAttribute('aria-disabled', 'true'); b.title = motivo; }
+      return b;
+    }), 'Qual poder?');
+  }
+
+  function magiasDeCombate(): Magia[] {
+    return (e3?.magias ?? []).map((id) => MAGIAS.find((m) => m.id === id)!).filter((m) => m && m.id !== 'escudo-arcano');
+  }
+  const causaDano = (m: Magia) => ['misseis-magicos', 'cone-de-chamas', 'pulso-de-mana', 'golpe-espiritual'].includes(m.id);
+  const custoMagia = (m: Magia, apr: number[], potente: boolean, fragilizar: boolean) =>
+    m.custo + apr.reduce((t, k) => t + m.aprimoramentos[k].custo, 0) + (potente ? 2 : 0) + (fragilizar ? 1 : 0);
+
+  function escolherMagia() {
+    submenu(magiasDeCombate().map((m) => {
+      // Luz em batalha: só o clarão (o aprimoramento vem marcado).
+      const minimo = m.id === 'luz' ? 2 : m.custo;
+      const b = botao(`${m.nome} · ${minimo} PM`, () => configurarMagia(m), { classe: 'batalha-cmd batalha-magia', som: 'ui-confirm' });
+      b.dataset.magia = m.id;
+      if (pm < minimo) { b.disabled = true; b.dataset.liberado = '0'; }
+      return b;
+    }), 'Qual magia?');
+  }
+
+  function configurarMagia(m: Magia) {
+    const apr = new Set<number>(m.id === 'luz' ? [0] : []);
+    let potente = false;
+    let fragilizar = false;
+    const ir = botao('Lançar', () => {}, { classe: 'batalha-cmd batalha-lancar', som: 'ui-confirm' });
+    const opcoes: HTMLButtonElement[] = [];
+    const desenhar = () => {
+      const total = custoMagia(m, [...apr], potente, fragilizar);
+      for (const b of opcoes) {
+        const k = b.dataset.apr!;
+        const marcado = k === 'potente' ? potente : k === 'fragilizar' ? fragilizar : apr.has(Number(k));
+        b.setAttribute('aria-pressed', String(marcado));
+        const c = k === 'potente' ? 2 : k === 'fragilizar' ? 1 : m.aprimoramentos[Number(k)].custo;
+        b.disabled = (m.id === 'luz' && k === '0') || (!marcado && total + c > pm);
+      }
+      ir.textContent = `Lançar (${total} PM)`;
+      ir.disabled = total > pm;
+    };
+    m.aprimoramentos.forEach((a, k) => {
+      const b = botao(`${a.texto} · +${a.custo} PM`, () => { if (apr.has(k)) apr.delete(k); else apr.add(k); desenhar(); }, { classe: 'batalha-cmd batalha-apr', som: 'ui-click' });
+      b.dataset.apr = String(k);
+      opcoes.push(b);
+    });
+    if (temPoder('magia-potente') && causaDano(m)) {
+      const b = botao('Magia Potente: +1d6 · +2 PM', () => { potente = !potente; desenhar(); }, { classe: 'batalha-cmd batalha-apr', som: 'ui-click' });
+      b.dataset.apr = 'potente';
+      opcoes.push(b);
+    }
+    if (temPoder('fragilizar') && m.resistencia && m.id !== 'luz') {
+      const b = botao('Fragilizar: −2 na resistência · +1 PM', () => { fragilizar = !fragilizar; desenhar(); }, { classe: 'batalha-cmd batalha-apr', som: 'ui-click' });
+      b.dataset.apr = 'fragilizar';
+      opcoes.push(b);
+    }
+    ir.addEventListener('click', () => {
+      magiaEscolhida = { magia: m, aprimoramentos: [...apr], potente, fragilizar };
+      montarComandos();
+      const umAlvo = !['cone-de-chamas', 'teia', 'armadura-arcana'].includes(m.id);
+      if (umAlvo && ativos().length > 1) escolherAlvo('magia');
+      else escolher?.({ cmd: 'magia', alvo: ativos()[0] });
+    });
+    submenu([...opcoes, ir], `${m.nome}: ${m.adaptacao}`, () => escolherMagia());
+    desenhar();
+  }
+
+  /** Para poderes com alvo: pergunta o alvo (se houver mais de um). */
+  function alvoPara(titulo: string): Promise<Inimigo> {
+    const vivos = ativos();
+    if (vivos.length === 1) return Promise.resolve(vivos[0]);
+    return new Promise((ok) => {
+      listaComandos.replaceChildren(...vivos.map((i, k) => {
+        const b = botao(i.nome, () => ok(i), { classe: 'batalha-cmd batalha-alvo', som: 'ui-confirm' });
+        b.dataset.alvo = String(k);
+        b.dataset.liberado = '1';
+        return b;
+      }));
+      msg(`${titulo}: escolha o alvo.`);
+      habilitarComandos(true);
+    });
   }
 
   function escolherAlvo(cmd: Comando) {
@@ -457,6 +714,320 @@ export function telaBatalha(params?: unknown): Tela {
     heroiEmGuarda();
     await depoisDoDano(alvo);
   }
+
+  /* ---------------------------------------------------------------- Fase 6G: ações do nível 3 */
+
+  /** Um aviso com botões que some sozinho (reações, Punição Consagrada, Golpe Atordoante). */
+  function perguntarRapido<K extends string>(texto: string, opcoes: { id: K; rotulo: string }[], ms: number | null): Promise<K | null> {
+    return new Promise((ok) => {
+      let timer = 0;
+      let barra: HTMLElement | null = null;
+      const fechar = (r: K | null) => { clearTimeout(timer); caixa.remove(); ok(r); };
+      const caixa = h('div', { class: 'batalha-reacao', role: 'alertdialog', 'aria-label': texto },
+        h('p', { class: 'batalha-reacao-texto' }, texto),
+        h('div', { class: 'batalha-reacao-botoes' }, ...opcoes.map((o) => {
+          const b = botao(o.rotulo, () => fechar(o.id), { classe: 'btn-principal batalha-reacao-usar', som: 'ui-confirm' });
+          b.dataset.reacao = o.id;
+          return b;
+        }), botao(ms ? 'Não' : 'Não usar', () => fechar(null), { classe: 'btn-discreto batalha-reacao-nao', som: 'ui-back' })));
+      if (ms) {
+        barra = h('div', { class: 'batalha-reacao-tempo' }, h('span', { style: `animation-duration: ${ms}ms` }));
+        caixa.append(barra);
+        timer = window.setTimeout(() => fechar(null), ms);
+      }
+      arena.append(caixa);
+      caixa.querySelector<HTMLButtonElement>('.batalha-reacao-usar')?.focus({ preventScroll: true });
+    });
+  }
+  /** As reações ficam 3 s na tela (1,5 s no modo rápido: testes ou animações reduzidas). */
+  let tempoReacaoTeste: number | null = null;
+  const tempoReacao = () => tempoReacaoTeste ?? (turbo() || animacoesReduzidas() ? 1500 : 3000);
+
+  function gastarPm(n: number) {
+    pm = Math.max(0, pm - n);
+    atualizarFicha();
+  }
+
+  async function curarHeroi(nome: string, valor: number, conta: string) {
+    const antes = pvHeroi;
+    pvHeroi = Math.min(pvMax, pvHeroi + valor);
+    const n = pvHeroi - antes;
+    atualizarFicha();
+    heroiEmGuarda();
+    sfx('coracao-mais');
+    numeroSobre(heroi, textoDoNumero('cura', n), 'cura');
+    msg(`${nome}: ${p.nome} recupera ${n} PV.`);
+    registrar(`${nome}: ${conta} = ${valor} · +${n} PV`);
+    await esperar(900);
+  }
+
+  /** Desprevenido: −5 na Defesa (Finta, Surpreender, Inconsciente). Enredado: −2. */
+  function desprevenidoContra(i: Inimigo): boolean {
+    return !!i.cond.desprevenido || !!i.cond.inconsciente || (temPoder('surpreender') && !i.cond.agiu);
+  }
+  function defesaDoAlvo(i: Inimigo, quebraGuarda: boolean): number {
+    return i.dados.defesa + (quebraGuarda ? 0 : i.defesaExtra) - (desprevenidoContra(i) ? 5 : 0) - (i.cond.enredado ? 2 : 0);
+  }
+  /** Bônus de ataque com a relíquia: Luta com o atributo do perfil (Ágil: DES; Fé Marcial: CAR). */
+  function bonusAtaque(i: Inimigo, certeiro: boolean): { total: number; partes: string } {
+    const luta = bonusPericia(p, 'luta');
+    const a = atributosFicha(p);
+    const troca = perfil && perfil.atributo !== 'FOR' ? a[perfil.atributo] - a.FOR : 0;
+    const extras: [string, number][] = [];
+    if (troca) extras.push([perfil!.atributo, troca]);
+    if (certeiro) extras.push(['Golpe Certeiro', 3]);
+    if (sentenciada === i.uid) extras.push(['Olhar do Juiz', 1]);
+    if (temPoder('estudo-do-inimigo') && i.cond.estudado) extras.push(['Estudo', 1]);
+    const total = luta.total + extras.reduce((t, [, n]) => t + n, 0);
+    return { total, partes: `Luta ${sinal(luta.total)}${extras.map(([n, v]) => ` ${n} ${sinal(v)}`).join('')}` };
+  }
+
+  /**
+   * Atacar com a relíquia (nível 3): um golpe por arma (Duas Armas: as duas adagas; a segunda sem o
+   * atributo no dano), mais o golpe extra da Rajada. Modificadores pagos antes; Punição Consagrada e Golpe
+   * Atordoante perguntados depois do acerto.
+   */
+  async function atacar(alvo: Inimigo, o: { prefixo?: string; semMods?: boolean } = {}) {
+    if (!perfil) return bicuda(alvo, o.prefixo);
+    const mods = o.semMods ? [] : modsAtaque;
+    modsAtaque = [];
+    const custoMods = mods.reduce((t, id) => t + (id === 'rajada-de-golpes' ? 1 : 2), 0);
+    if (custoMods) { gastarPm(custoMods); registrar(`PM: ${mods.join(', ')} (−${custoMods})`); }
+    const golpes: { arma: Arma; somaAtributo: boolean; nome: string }[] = [{ arma: perfil.armas[0], somaAtributo: true, nome: perfil.armas[0].nome }];
+    if (classe3 === 'ladino' && perfil.armas[1] && !o.semMods) golpes.push({ arma: perfil.armas[1], somaAtributo: false, nome: `${perfil.armas[1].nome} (2ª)` });
+    if (mods.includes('rajada-de-golpes')) golpes.push({ arma: perfil.armas[0], somaAtributo: false, nome: 'Rajada' });
+    msg(o.prefixo ?? `${p.nome} ataca ${alvo.nome}!`);
+    for (const [k, g] of golpes.entries()) {
+      if (fim || !alvo.ativo) break;
+      const bonus = bonusAtaque(alvo, mods.includes('golpe-certeiro'));
+      const defAlvo = defesaDoAlvo(alvo, mods.includes('quebra-guarda'));
+      let d = rolarD20();
+      await dadoNaArena(d, heroi);
+      if (k === 0 && await ofertaPena(arena)) { d = rolarD20(); await dadoNaArena(d, heroi); }
+      const r = resolverAtaque(d, bonus.total, defAlvo, g.arma.margem);
+      let dano = 0;
+      let conta = '';
+      if (r.acerto) {
+        const dados = rolar(g.arma.qtd, g.arma.lados);
+        dano = danoGolpe({ dados, atributo: perfil.danoAtributo, somaAtributo: g.somaAtributo, extra: perfil.danoExtra + (tempestade ? 1 : 0), critico: r.critico, mult: g.arma.mult });
+        conta = `${g.arma.qtd}d${g.arma.lados} [${dados.join(', ')}]${g.somaAtributo ? ` ${sinal(perfil.danoAtributo)}` : ''}${perfil.danoExtra ? ` +${perfil.danoExtra}` : ''}${tempestade ? ' +1' : ''}${r.critico ? ` × ${g.arma.mult}` : ''}`;
+        if (k === 0 && mods.includes('golpe-devastador')) {
+          const extra = rolar(dadosDevastador(nivel), g.arma.lados);
+          dano += extra.reduce((t, x) => t + x, 0);
+          conta += ` + Devastador [${extra.join(', ')}]`;
+        }
+        if (classe3 === 'ladino' && !furtivoNaRodada && g.arma.agil && desprevenidoContra(alvo)) {
+          furtivoNaRodada = true;
+          const extra = rolar(dadosFurtivo(nivel), 6);
+          dano += extra.reduce((t, x) => t + x, 0);
+          conta += ` + Furtivo [${extra.join(', ')}]`;
+        }
+      }
+      await heroi.atacar('ataque', 20, async () => {
+        if (!r.acerto) { sfx('miss'); numeroSobre(alvo.sprite, T.errouNumero, 'errou'); return; }
+        sfx(r.critico ? 'crit' : 'kick');
+        numeroSobre(alvo.sprite, textoDoNumero('dano', dano), r.critico ? 'critico' : 'dano');
+        alvo.pv -= dano;
+        causouDano = true;
+        await alvo.sprite.levarDano(alvo.dados.poses.atingido);
+      });
+      registrar(`${g.nome}: ${d} ${bonus.partes} = ${r.total} ${T.contra} ${T.defesa} ${defAlvo}${inimigos.length > 1 ? ` (${alvo.nome})` : ''} · ${r.acerto ? (r.critico ? T.critico : T.acerto) : T.erro}${r.acerto ? ` · ${conta} = ${dano}` : ''}`);
+      // A Finta vale para o próximo ataque; o Estudo do Inimigo, para os seguintes.
+      alvo.cond.desprevenido = false;
+      if (temPoder('estudo-do-inimigo')) alvo.cond.estudado = true;
+      if (r.acerto) {
+        if (alvo.cond.inconsciente) { alvo.cond.inconsciente = false; numeroSobre(alvo.sprite, 'Acordou', 'efeito'); }
+        if (classe3 === 'paladino' && alvo.pv > 0) await punicao(alvo);
+        if (temPoder('golpe-atordoante') && perfil.armas[0].desarmado && alvo.pv > 0 && !alvo.cond.pasmo) await atordoar(alvo);
+      }
+      heroiEmGuarda();
+      if (alvo.pv <= 0 || (treino && alvo.pv <= metade(alvo.pvMax)) || alvo.pv <= alvo.dados.fogeComPv) { await depoisDoDano(alvo); return; }
+      inimigoEmGuarda(alvo);
+    }
+  }
+
+  async function punicao(alvo: Inimigo) {
+    const max = Math.min(pm, limitePunicao(nivel, sentenciada === alvo.uid));
+    if (max < 1) return;
+    const opcoes = Array.from({ length: max }, (_, k) => ({ id: String(k + 1), rotulo: `Usar ${k + 1} PM: +${k + 1}d6` }));
+    const r = await perguntarRapido('Punição Consagrada?', opcoes, null);
+    if (!r) return;
+    const n = Number(r);
+    gastarPm(n);
+    const dados = rolar(n, 6);
+    const extra = dados.reduce((t, x) => t + x, 0);
+    alvo.pv -= extra;
+    sfx('crit');
+    numeroSobre(alvo.sprite, textoDoNumero('dano', extra), 'critico');
+    registrar(`Punição Consagrada: ${n} PM · ${n}d6 [${dados.join(', ')}] = ${extra} de Essência`);
+    await esperar(600);
+  }
+
+  async function atordoar(alvo: Inimigo) {
+    if (pm < 2) return;
+    const r = await perguntarRapido('Golpe Atordoante? (2 PM)', [{ id: 'sim', rotulo: 'Usar 2 PM' }], null);
+    if (!r) return;
+    gastarPm(2);
+    const cd = cdDe(nivel, atributosFicha(p).SAB);
+    const d = rolarD20();
+    await dadoNaArena(d, alvo.sprite, true);
+    const t = d + (alvo.dados.fortitude ?? 0);
+    const falhou = t < cd;
+    if (falhou) { alvo.cond.pasmo = true; numeroSobre(alvo.sprite, 'Pasmo', 'efeito'); }
+    registrar(`Golpe Atordoante: Fortitude ${d} ${sinal(alvo.dados.fortitude ?? 0)} = ${t} · CD ${cd} · ${falhou ? 'Pasmo' : 'resistiu'}`);
+    await esperar(600);
+  }
+
+  async function finta(alvo: Inimigo) {
+    const b = bonusPericia(p, 'enganacao');
+    const dH = rolarD20();
+    const dA = rolarD20();
+    const tH = dH + b.total;
+    const tA = dA + (alvo.dados.intuicao ?? 0);
+    const venceu = tH > tA;
+    msg(`${p.nome} finge um golpe…`);
+    await mostrarOposto(dH, tH, dA, tA, alvo.nome, venceu, venceu ? 'Desprevenido!' : 'Não caiu.');
+    if (venceu) { alvo.cond.desprevenido = true; numeroSobre(alvo.sprite, 'Desprevenido', 'efeito'); }
+    registrar(`Finta: Enganação ${dH} ${sinal(b.total)} = ${tH} × Intuição ${dA} ${sinal(alvo.dados.intuicao ?? 0)} = ${tA} · ${venceu ? 'desprevenido' : 'falhou'}`);
+  }
+
+  /** O teste de resistência de um inimigo contra uma magia (Fragilizar: −2). */
+  async function resistir(i: Inimigo, tipo: 'Fortitude' | 'Reflexos' | 'Vontade', cd: number, fragil: boolean): Promise<boolean> {
+    const bonus = (tipo === 'Fortitude' ? i.dados.fortitude ?? 0 : tipo === 'Reflexos' ? i.dados.reflexos ?? i.dados.iniciativa : i.dados.vontade ?? 0) - (fragil ? 2 : 0);
+    const d = rolarD20();
+    await dadoNaArena(d, i.sprite, true);
+    const passou = d + bonus >= cd;
+    registrar(`${i.nome}: ${tipo} ${d} ${sinal(bonus)} = ${d + bonus} · CD ${cd} · ${passou ? 'passou' : 'falhou'}`);
+    return passou;
+  }
+
+  async function lancarMagia(alvo: Inimigo) {
+    const esc = magiaEscolhida;
+    magiaEscolhida = null;
+    if (!esc) return;
+    const { magia: m, aprimoramentos: apr, potente, fragilizar } = esc;
+    const tem = (efeito: string) => apr.some((k) => m.aprimoramentos[k].efeito === efeito);
+    const custo = custoMagia(m, apr, potente, fragilizar);
+    gastarPm(custo);
+    const cd = cdDe(nivel, atributosFicha(p).INT);
+    msg(`${p.nome} lança ${m.nome}!`);
+    sfx('statue-glow');
+    registrar(`${m.nome}: ${custo} PM${apr.length ? ` (${apr.map((k) => m.aprimoramentos[k].texto).join(' ')})` : ''}${potente ? ' · Magia Potente' : ''}${fragilizar ? ' · Fragilizar' : ''}`);
+    await heroi.atacar('ataque', 0, async () => {});
+    const extraD6 = () => (apr.filter((k) => m.aprimoramentos[k].efeito === 'dado').length + (potente ? 1 : 0));
+    const ferir = async (i: Inimigo, dano: number, conta: string) => {
+      if (dano <= 0) { numeroSobre(i.sprite, '0', 'errou'); return; }
+      sfx('kick');
+      numeroSobre(i.sprite, textoDoNumero('dano', dano), 'dano');
+      i.pv -= dano;
+      causouDano = true;
+      if (i.cond.inconsciente) i.cond.inconsciente = false;
+      registrar(`${m.nome} em ${i.nome}: ${conta} = ${dano}`);
+      await i.sprite.levarDano(i.dados.poses.atingido);
+    };
+    const area = ativos().slice(0, 3);
+    if (m.id === 'misseis-magicos') {
+      const dardos = 3 + apr.length;
+      const d4 = rolar(dardos, 4);
+      const pot = potente ? rolar(1, 6) : [];
+      await ferir(alvo, danoMisseis(d4) + pot.reduce((t, x) => t + x, 0), `${dardos} × (1d4+1) [${d4.join(', ')}]${pot.length ? ` + 1d6 [${pot[0]}]` : ''}`);
+      await depoisDoDano(alvo);
+    } else if (m.id === 'cone-de-chamas' || m.id === 'pulso-de-mana' || m.id === 'golpe-espiritual') {
+      const alvos = m.id === 'cone-de-chamas' ? area : [alvo];
+      const base = m.id === 'golpe-espiritual' ? 3 : 2;
+      const res = m.id === 'cone-de-chamas' ? 'Reflexos' : m.id === 'pulso-de-mana' ? 'Fortitude' : 'Vontade';
+      for (const i of alvos) {
+        if (fim) break;
+        const n = base + extraD6() + (m.id === 'golpe-espiritual' && i.dados.espirito ? 1 : 0);
+        const dados = rolar(n, 6);
+        const passou = await resistir(i, res, cd, fragilizar);
+        await ferir(i, danoMagia(dados, passou, true), `${n}d6 [${dados.join(', ')}]${passou ? ' ÷ 2' : ''}`);
+        if (!passou && m.id === 'cone-de-chamas' && tem('chamas') && i.pv > 0) { i.cond.chamas = true; numeroSobre(i.sprite, 'Em chamas', 'efeito'); }
+        if (!passou && m.id === 'pulso-de-mana' && tem('caido') && i.pv > 0) { i.caido = true; numeroSobre(i.sprite, ehEla(i) ? T.efeitoCaida : T.efeitoCaido, 'efeito'); i.sprite.mudarPose(i.dados.poses.caido ?? i.dados.poses.atingido); }
+        await depoisDoDano(i);
+      }
+    } else if (m.id === 'armadura-arcana') {
+      armaduraArcana = 4;
+      atualizarFicha();
+      numeroSobre(heroi, '+4 Defesa', 'efeito');
+      registrar('Armadura Arcana: +4 na Defesa até o fim do combate');
+    } else if (m.id === 'sono' || m.id === 'raio-debilitante' || m.id === 'luz') {
+      const alvos = tem('alvo') ? [alvo, ...ativos().filter((x) => x !== alvo).slice(0, 1)] : [alvo];
+      for (const i of alvos) {
+        const passou = await resistir(i, m.id === 'raio-debilitante' ? 'Fortitude' : 'Vontade', cd, fragilizar);
+        if (passou) { numeroSobre(i.sprite, 'Resistiu', 'errou'); continue; }
+        if (m.id === 'sono') { i.cond.inconsciente = true; numeroSobre(i.sprite, 'Dormindo', 'efeito'); i.sprite.respirar(false); i.sprite.mudarPose(i.dados.poses.caido ?? i.dados.poses.atingido); }
+        else if (m.id === 'luz') { i.cond.ofuscado = 1; numeroSobre(i.sprite, 'Ofuscado', 'efeito'); }
+        else if (tem('debilitado')) { i.cond.debilitado = true; numeroSobre(i.sprite, 'Debilitado', 'efeito'); }
+        else { i.cond.fraco = true; numeroSobre(i.sprite, 'Fraco', 'efeito'); }
+      }
+    } else if (m.id === 'teia') {
+      for (const i of area) {
+        const passou = await resistir(i, 'Reflexos', cd, fragilizar);
+        if (passou) { numeroSobre(i.sprite, 'Resistiu', 'errou'); continue; }
+        i.cond.enredado = true;
+        numeroSobre(i.sprite, 'Enredado', 'efeito');
+      }
+    }
+    await esperar(600);
+    heroiEmGuarda();
+  }
+
+  /** Antes da ação do inimigo: condições que tomam o turno (Em Chamas, Pasmo, Inconsciente, Enredado). */
+  async function condicoesDoInimigo(i: Inimigo): Promise<boolean> {
+    const c = i.cond;
+    if (c.chamas) {
+      c.chamas = false;
+      const [d] = rolar(1, 6);
+      i.pv -= d;
+      numeroSobre(i.sprite, textoDoNumero('dano', d), 'dano');
+      msg(`${i.nome} queima e gasta o turno apagando as chamas.`);
+      registrar(`Em Chamas: ${i.nome} sofre 1d6 = ${d} e se apaga`);
+      await esperar(900);
+      await depoisDoDano(i);
+      return true;
+    }
+    if (c.pasmo) {
+      c.pasmo = false;
+      msg(`${i.nome} está pasmo e perde o turno.`);
+      registrar(`${i.nome}: Pasmo (perde o turno)`);
+      await esperar(900);
+      return true;
+    }
+    if (c.inconsciente) {
+      msg(`${i.nome} dorme.`);
+      registrar(`${i.nome}: Inconsciente (perde o turno)`);
+      await esperar(800);
+      return true;
+    }
+    if (c.enredado) {
+      const d = rolarD20();
+      const t = d + (i.dados.fortitude ?? 0);
+      const cd = cdDe(nivel, atributosFicha(p).INT);
+      if (t >= cd) c.enredado = false;
+      msg(c.enredado ? `${i.nome} se debate na teia.` : `${i.nome} se livra da teia.`);
+      registrar(`${i.nome}: Enredado · ${d} ${sinal(i.dados.fortitude ?? 0)} = ${t} · CD ${cd} · ${c.enredado ? 'continua preso' : 'livre'}`);
+      await esperar(900);
+      return true;
+    }
+    return false;
+  }
+
+  /** A reação do herói quando o ataque vai acertar: devolve o bônus de Defesa usado (0 = nenhum). */
+  async function reagir(total: number, d20: number): Promise<number> {
+    if (!e3 || reacaoUsada || d20 === 20) return 0;
+    const opcoes = reacoesDo(e3).filter((id) => pm >= REACOES[id].custo).map((id) => ({ id, rotulo: `Usar ${REACOES[id].nome} (${REACOES[id].custo} PM, +${REACOES[id].defesa})` }));
+    if (!opcoes.length) return 0;
+    reacoesMostradas++;
+    const r = await perguntarRapido(`O golpe vai acertar (${total} contra ${defesaAtual()}).`, opcoes, tempoReacao());
+    if (!r) return 0;
+    reacaoUsada = true;
+    gastarPm(REACOES[r].custo);
+    numeroSobre(heroi, `+${REACOES[r].defesa} Defesa`, 'efeito');
+    registrar(`${REACOES[r].nome}: ${REACOES[r].custo} PM · +${REACOES[r].defesa} na Defesa`);
+    return REACOES[r].defesa;
+  }
+  let reacoesMostradas = 0;
 
   /** Depois de levar dano: foge, fica assustado ou (no treino) encerra pela metade dos PV. */
   async function depoisDoDano(alvo: Inimigo) {
@@ -600,6 +1171,14 @@ export function telaBatalha(params?: unknown): Tela {
       i.turnos++;
       return;
     }
+    // Fase 6G: Em Chamas, Pasmo, Inconsciente e Enredado tomam o turno.
+    if (await condicoesDoInimigo(i)) {
+      i.cond.agiu = true;
+      i.turnos++;
+      if (i.ativo) inimigoEmGuarda(i);
+      return;
+    }
+    i.cond.agiu = true;
     const atq = escolherAcao(i);
     i.turnos++;
     if (atq.acao === 'provocar') {
@@ -621,15 +1200,25 @@ export function telaBatalha(params?: unknown): Tela {
     if (preparado) {
       preparado = false;
       el.classList.remove('heroi-preparado');
-      await bicuda(i, fmt(T.revida, p.genero, { nome: p.nome }));
+      if (b3) await atacar(i, { prefixo: fmt(T.revida, p.genero, { nome: p.nome }), semMods: true });
+      else await bicuda(i, fmt(T.revida, p.genero, { nome: p.nome }));
       if (fim || !i.ativo || i.assustado) return;
       await esperar(300);
     }
     msg(comNome(atq.mensagem, i));
     const d = rolarD20();
     await dadoNaArena(d, i.sprite, true);
-    const total = d + (atq.bonus ?? 0);
-    const acerto = d !== 1 && (d === 20 || total >= defesa);
+    // Fase 6G: Fraco/Debilitado/Ofuscado tiram do ataque; a Defesa soma a postura e a Armadura Arcana.
+    const penal = penalidadeAtaque({ fraco: i.cond.fraco, debilitado: i.cond.debilitado, ofuscado: !!i.cond.ofuscado });
+    const total = d + (atq.bonus ?? 0) + penal;
+    let defesaContra = defesaAtual();
+    let acerto = d !== 1 && (d === 20 || total >= defesaContra);
+    if (i.cond.ofuscado) i.cond.ofuscado--;
+    // A reação aparece quando o ataque vai acertar; a rolagem só se resolve depois da resposta.
+    if (acerto && b3) {
+      defesaContra += await reagir(total, d);
+      acerto = d !== 1 && (d === 20 || total >= defesaContra);
+    }
     const critico = d === 20;
     const dd = lerDado(atq.dano ?? '1d2');
     const base = rolar(dd.qtd, dd.lados).reduce((a, b) => a + b, 0) + dd.mod;
@@ -648,7 +1237,7 @@ export function telaBatalha(params?: unknown): Tela {
       atualizarFicha();
       await heroi.levarDano('atingido');
     });
-    registrar(`${atq.nome}${inimigos.length > 1 ? ` (${i.nome})` : ''}: ${d} ${sinal(atq.bonus ?? 0)} = ${total} ${T.contra} ${T.defesa} ${defesa} · ${acerto ? (critico ? T.critico : T.acerto) : T.erro}${acerto ? ` · ${atq.dano} = ${Math.max(1, base)}${critico ? ` × 2 = ${dano}` : ''}` : ''}`);
+    registrar(`${atq.nome}${inimigos.length > 1 ? ` (${i.nome})` : ''}: ${d} ${sinal(atq.bonus ?? 0)}${penal ? ` ${sinal(penal)}` : ''} = ${total} ${T.contra} ${T.defesa} ${defesaContra} · ${acerto ? (critico ? T.critico : T.acerto) : T.erro}${acerto ? ` · ${atq.dano} = ${Math.max(1, base)}${critico ? ` × 2 = ${dano}` : ''}` : ''}`);
     inimigoEmGuarda(i);
     if (treino && pvHeroi <= metade(pvMax)) { heroiEmGuarda(); fim = 'derrota'; return; }
     if (pvHeroi <= 0) { heroiEmGuarda(); fim = 'derrota'; return; }
@@ -688,12 +1277,39 @@ export function telaBatalha(params?: unknown): Tela {
     msg(fmt(T.vezDoHeroi, p.genero, { nome: p.nome }));
     await dicaDe('primeiroTurnoHeroi');
     if (pvHeroi <= metade(pvMax) && temItensDeCura()) await dicaTutorial('batalha-item');
-    habilitarComandos(true);
-    const escolha = await new Promise<{ cmd: Comando; alvo?: Inimigo; item?: string }>((ok) => { escolher = ok; });
-    escolher = null;
-    habilitarComandos(false);
+    // Fase 6G: o começo do turno renova a reação, a ação de movimento e o Ataque Furtivo; a Postura acaba.
+    movimentoUsado = false;
+    reacaoUsada = false;
+    furtivoNaRodada = false;
+    if (defesaPostura) { defesaPostura = 0; atualizarFicha(); }
+    if (b3) montarComandos();
+    let escolha: { cmd: Comando; alvo?: Inimigo; item?: string };
+    for (;;) {
+      habilitarComandos(true);
+      escolha = await new Promise<{ cmd: Comando; alvo?: Inimigo; item?: string }>((ok) => { escolher = ok; });
+      escolher = null;
+      habilitarComandos(false);
+      // Poderes de movimento e livres não gastam a ação padrão: o menu volta.
+      if (escolha.cmd === 'poderes' && poderEscolhido) {
+        const x: PoderCombate = poderEscolhido;
+        poderEscolhido = null;
+        if (x.custo) gastarPm(x.custo);
+        if (['recobrar-o-folego', 'folego-da-fe', 'toque-restaurador', 'surto-arcano'].includes(x.id)) usados.add(x.id);
+        if (x.tipo === 'movimento') movimentoUsado = true;
+        registrar(`${x.nome}${x.custo ? ` (${x.custo} PM)` : ''}`);
+        await x.usar();
+        montarComandos();
+        if (fim || x.tipo === 'padrao') break;
+        msg(fmt(T.vezDoHeroi, p.genero, { nome: p.nome }));
+        continue;
+      }
+      break;
+    }
     const alvo = escolha.alvo ?? ativos()[0];
-    if (escolha.cmd === 'bicuda') await bicuda(alvo);
+    if (escolha.cmd === 'poderes') { /* já resolvido acima */ }
+    else if (escolha.cmd === 'atacar') await atacar(alvo);
+    else if (escolha.cmd === 'magia') await lancarMagia(alvo);
+    else if (escolha.cmd === 'bicuda') await bicuda(alvo);
     else if (escolha.cmd === 'rasteira') await rasteira(alvo);
     else if (escolha.cmd === 'item' && escolha.item) await usarItem(escolha.item);
     else if (escolha.cmd === 'intimidar' || escolha.cmd === 'acalmar') await conversar(escolha.cmd, alvo);
@@ -728,7 +1344,7 @@ export function telaBatalha(params?: unknown): Tela {
     el.classList.add('vitoria');
     aplicarFim(fim === 'rasteira' ? 'rasteira' : 'vitoria');
     if (def.flagDano && causouDano) marcarFlag(def.flagDano);
-    atualizarCampanha({ pvAtual: treino ? pvAntes : pvHeroi });
+    atualizarCampanha({ pvAtual: treino ? pvAntes : pvHeroi, ...(b3 ? { pmAtual: treino ? pmAntes : pm } : {}) });
     if (!treino) marcarFlag('venceu_' + def.id.split('-')[0]);
     segredos.fim({ vitoria: true, pv: pvHeroi });
     await esperar(600);
@@ -746,7 +1362,8 @@ export function telaBatalha(params?: unknown): Tela {
       audio.pararMusica(1800);
       msg(fmt(T.treinoDerrota, p.genero, { inimigo: n.nome }));
       aplicarFim('derrota');
-      atualizarCampanha({ pvAtual: pvAntes });
+      // O treino devolve os PV e os PM de antes.
+      atualizarCampanha({ pvAtual: pvAntes, ...(b3 ? { pmAtual: pmAntes } : {}) });
       await esperar(600);
       return mostrarContinuar(prm.derrota);
     }
@@ -812,6 +1429,10 @@ export function telaBatalha(params?: unknown): Tela {
     setPvInimigo: (n: number, k = 0) => { if (inimigos[k]) inimigos[k].pv = n; },
     /** A próxima ação do inimigo (ex.: "espada"), em vez do sorteio da IA. */
     forcarAcaoInimigo: (id: string) => { acaoForcada = id; },
+    setPm: (n: number) => { pm = n; atualizarFicha(); },
+    /** Quanto tempo a reação fica na tela (para conferir e fotografar). */
+    tempoReacao: (ms: number) => { tempoReacaoTeste = ms; },
+    condicao: (k: number, c: Partial<Cond>) => { if (inimigos[k]) Object.assign(inimigos[k].cond, c); },
     comando: (c: Comando) => void aoComando(c),
     alvo: (k: number) => (listaComandos.querySelectorAll<HTMLButtonElement>('.batalha-alvo')[k])?.click(),
     desfazerInimigo: () => inimigos[0]?.sprite.desfazer(),
@@ -829,6 +1450,9 @@ export function telaBatalha(params?: unknown): Tela {
       poseHeroi: heroi?.pose ?? null,
       poseInimigo: inimigos[0]?.sprite.pose ?? null,
       heroiCaido, preparado, fim, tempestade,
+      nivel, pm, pmMax, defesaAtual: defesaAtual(), defesaPostura, armaduraArcana, sentenciada, reacaoUsada, movimentoUsado, reacoesMostradas,
+      condicoes: inimigos.map((i) => ({ ...i.cond })),
+      reacaoVisivel: !!arena.querySelector('.batalha-reacao'),
       comandos: [...listaComandos.querySelectorAll<HTMLButtonElement>('.batalha-cmd[data-comando]')].map((b) => ({ id: b.dataset.comando, habilitado: b.dataset.liberado === '1' })),
       log: [...log],
     }),
@@ -863,7 +1487,7 @@ export function telaBatalha(params?: unknown): Tela {
           sprite.el.dataset.uid = k === 0 ? 'inimigo' : `inimigo-${k + 1}`;
           ladoInimigo.append(sprite.el);
           const pv = treino ? dados.pv : dados.pv;
-          return { uid: sprite.el.dataset.uid, dados, nome, pv, pvMax: dados.pv, ativo: true, assustado: false, caido: false, defesaExtra: 0, turnos: 0, sprite };
+          return { uid: sprite.el.dataset.uid, dados, nome, pv, pvMax: dados.pv, ativo: true, assustado: false, caido: false, defesaExtra: 0, turnos: 0, sprite, cond: {} };
         });
         ladoInimigo.classList.toggle('varios', inimigos.length > 1);
         montarComandos();
