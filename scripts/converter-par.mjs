@@ -173,8 +173,6 @@ for (const f of arquivos(RAIZ).filter((x) => !FORA.has(path.normalize(x)))) {
     L.push(`- \`${caminho}\`${marca}${nota ? ` — ${nota}` : misto ? ' — herói e par na mesma frase' : ''}`);
     L.push(`  - herói + Nyme: ${render(texto, 'm', 'nyme')}`);
     L.push(`  - heroína + Lino: ${render(texto, 'f', 'lino')}`);
-    L.push(`  - (conferência) heroína + Nyme: ${render(texto, 'f', 'nyme')}`);
-    L.push(`  - (conferência) herói + Lino: ${render(texto, 'm', 'lino')}`);
   }
   L.push('');
 }
