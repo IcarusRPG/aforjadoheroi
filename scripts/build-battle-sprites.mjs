@@ -31,6 +31,8 @@ const POSES = {
   'mirtilo-enfurecido': ['parado', 'mordida', 'investida', 'atingido', 'exausto', 'fugindo'],
   ratazana: ['parado', 'ataque', 'atingido', 'assustada', 'fugindo', 'tonta'],
   nyme: ['parado', 'ataque', 'atingido', 'defendendo', 'caida', 'rindo'],
+  // Fase 6G: o Lino (par da heroína), as mesmas poses da Nyme, no masculino.
+  lino: ['parado', 'ataque', 'atingido', 'defendendo', 'caido', 'rindo'],
 };
 
 /**
@@ -40,6 +42,8 @@ const POSES = {
 const TAMANHOS = {
   ratazana: { alvo: 62, medida: 'maior' },
   nyme: { alvo: 76, medida: 'altura' },
+  // Mesmo tamanho da Nyme: os dois ocupam o mesmo lugar no treino.
+  lino: { alvo: 76, medida: 'altura' },
 };
 /** Poses que vêm viradas para o lado errado e são espelhadas (a ratazana foge pela esquerda). */
 const ESPELHAR = { ratazana: ['fugindo'] };

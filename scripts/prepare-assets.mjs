@@ -201,6 +201,8 @@ async function capitulo01() {
   const RETRATOS = {
     'artho-portrait': 'artho', aylin: 'aylin', gerulf: 'gerulf', kobanu: 'kobanu', 'nyme-portrait': 'nyme', 'osric balanca': 'osric', 'vo hulda': 'vo-hulda',
     tobias: 'tobias', selene: 'selene', dagna: 'dagna',
+    // Fase 6G: o Lino, par da heroína (no lugar da Nyme).
+    'lino-portrait': 'lino',
     // Expressões: npc-<id>-<expressao>.webp
     'aylin-chorando': 'aylin-chorando',
   };
