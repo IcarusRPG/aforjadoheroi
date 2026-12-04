@@ -2,7 +2,10 @@ import { dadosDeus } from '../narrativa/capitulo';
 import { abrirCaderno } from './caderno';
 import { ASSETS, src } from '../core/assets';
 import { audio } from '../core/audio';
-import { getEstado } from '../core/estado';
+import { getEstado, temFlag } from '../core/estado';
+import { ITENS_FORJA, SELO_VINCULADA, TEXTO_RELIQUIA, classe3 } from '../regras/nivel3';
+import { ICONE_ITEM } from './inventario';
+import { tocarVideoForja } from './videoForja';
 import {
   COMPENDIO_DADOS, marcarCompendioVisto, nivelRelacao, nomeNivel, paragrafosLiberados, relacao, type FichaBestiario, type FichaPersonagem, type IdNivel,
 } from '../core/progresso';
@@ -40,7 +43,7 @@ function seloRelacao(id: string): HTMLElement {
   return h('span', { class: 'selo-relacao' }, coracoes(nivel), h('span', { class: 'nivel-nome' }, nomeNivel(nivel)));
 }
 
-export function abrirCompendio(aba: 'personagens' | 'bestiario' | 'vozes' | 'bencaos' = 'personagens'): void {
+export function abrirCompendio(aba: 'personagens' | 'bestiario' | 'vozes' | 'bencaos' | 'reliquias' | 'memorias' = 'personagens'): void {
   audio.sfx('compendio');
   marcarCompendioVisto();
   const lista = h('div', { class: 'compendio-lista', role: 'list' });
@@ -172,9 +175,39 @@ export function abrirCompendio(aba: 'personagens' | 'bestiario' | 'vozes' | 'ben
     lista.replaceChildren(topo, ...itens);
   }
 
+  /** Fase 6G: a relíquia da classe (depois da Forja). */
+  function reliquias() {
+    const eq = classe3(getEstado().personagem?.classe ?? null)?.equipado;
+    const ids = eq ? Object.values(eq).filter((id): id is string => !!id && ITENS_FORJA[id]?.categoria === 'reliquia') : [];
+    lista.replaceChildren(...ids.map((id) => {
+      const it = ITENS_FORJA[id];
+      const img = h('img', { class: 'ci-img', src: src(ICONE_ITEM(it.icone)), alt: '', draggable: 'false' });
+      return item(it.nome, it.tipo, img, false, () => abrirFicha([
+        h('img', { class: 'item-detalhe-icone', src: src(ICONE_ITEM(it.icone, 256)), alt: '', draggable: 'false' }),
+        h('h3', { class: 'compendio-reliquia-nome', 'data-reliquia': id }, it.nome),
+        h('p', {}, it.tipo),
+        h('ul', { class: 'item-detalhe-numeros' }, ...it.numeros.map((n) => h('li', {}, n))),
+        h('p', {}, TEXTO_RELIQUIA),
+        h('p', { class: 'item-detalhe-selo' }, SELO_VINCULADA),
+      ]));
+    }));
+  }
+  /** Fase 6G: "O renascimento" (rever o vídeo da Forja). */
+  function memorias() {
+    const p = getEstado().personagem!;
+    const img = h('img', { class: 'ci-img', src: src(`video/forja-${p.raca}-${p.genero}.webp`), alt: '', draggable: 'false' });
+    const b = item('O renascimento', 'A Forja', img, false);
+    b.dataset.memoria = 'renascimento';
+    // Síncrono dentro do toque (o som no celular).
+    b.addEventListener('click', () => { void tocarVideoForja(); });
+    lista.replaceChildren(b);
+  }
+
+  const forjado = temFlag('forjado') && !!classe3(getEstado().personagem?.classe ?? null);
   const ABAS = {
     personagens: [T().personagens, personagens], bestiario: [T().bestiario, bestiario], vozes: [T().vozes, vozes],
     ...(bencaosDaJornada().length ? { bencaos: [textos.bencaos.pagina, bencaos] } : {}),
+    ...(forjado ? { reliquias: ['Relíquias', reliquias], memorias: ['Memórias', memorias] } : {}),
   } as Record<string, readonly [string, () => void]>;
   const mostrar = (id: string) => {
     voltarDaFicha();

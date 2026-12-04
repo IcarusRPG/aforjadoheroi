@@ -1,8 +1,7 @@
 import MAPA_JSON from '../data/mapas/salao-forja.json';
 import { consumirPedidoForja } from '../dev/modo';
-import PODERES from '../data/poderes-concedidos.json';
 import { ASSETS, SFX_ATO1, src, urlAsset } from '../core/assets';
-import { aparenciaDoHeroi, caminhoChibi, caminhoRetrato, ligarBusto, cadeiaBusto, roupaDaClasse, roupaDe } from '../core/aparencia';
+import { aparenciaDoHeroi, caminhoChibi, ligarBusto, cadeiaBusto, roupaDaClasse, roupaDe } from '../core/aparencia';
 import { audio } from '../core/audio';
 import { verificarCaderno } from '../core/caderno';
 import { importar } from '../core/carregar';
@@ -11,7 +10,11 @@ import { pmDaClasse, pvDaClasse } from '../core/progresso';
 import { animacoesReduzidas, atualizarCampanha, getEstado, marcarFlag, vestirRoupa } from '../core/estado';
 import { garantirEtapa } from '../core/etapas';
 import { estadoProgresso, modoTeste, registrarGanchos } from '../core/ganchos';
-import { pvAntesDaForjaDe } from '../core/pericias';
+import { nivelDe } from '../core/pericias';
+import { fluxoNivel3 } from './nivel3';
+import { NIVEL_DA_FORJA } from '../regras/nivel3';
+import { vestir } from './inventario';
+import { estadoVideoForja, preCarregarVideoForja, tocarVideoForja, type FimVideo } from './videoForja';
 import { irPara, type Tela } from '../core/telas';
 import { ehToque, textos } from '../core/textos';
 import { abrirModal, botao, esperar, h } from '../core/ui';
@@ -25,16 +28,13 @@ import { abrirMenuPausa } from './pausa';
 /**
  * Ato I, Parte 6 · O Salão e a Forja: o mapa do Salão (motor de mapas, visto de cima) com a coluna de luz
  * do pedestal, as sete vozes ao mesmo tempo, a escolha do coração (pela estátua ou pela lista do menu),
- * a divindade que se apresenta e as telas da Forja: juramento, poderes concedidos, relíquia, cura e
- * classe, e o "Erga-se". Termina no "Fim do Ato I".
+ * a divindade que se apresenta e as telas da Forja: juramento, relíquia, vídeo do renascimento,
+ * transformação, nível 3 (com os poderes concedidos), o inventário vestido e o "Erga-se". Termina no "Fim do Ato I".
  */
 
 interface Estatua { id: string; cor: string; base: { x: number; y: number }; foco: { x: number; y: number } }
 const MAPA = MAPA_JSON as unknown as DadosMapa & { estatuas: Estatua[]; musica: string };
 const DEUSES = MAPA.estatuas.map((e) => e.id);
-const PODERES_DE = (PODERES as unknown as { deuses: Record<string, PoderConcedido[]> }).deuses;
-interface PoderConcedido { id: string; nome: string; custoPM: number | null; acao: string; frequencia: string; descricao: string }
-const ACOES: Record<string, string> = { movimento: 'Ação de movimento', padrao: 'Ação padrão', completa: 'Ação completa', livre: 'Ação livre', reacao: 'Reação', passivo: 'Passivo' };
 
 /** As frases do sonho (Fase 2), pelo deus. */
 const VOZES_SONHO = textos.sonho.vozes as Record<string, { titulo: string; mensagem: string }>;
@@ -241,91 +241,60 @@ export function telaSalao(): Tela {
       seguir1);
     await clique(seguir1);
 
-    // 2. Poderes concedidos: 1 para o devoto, 2 para o Paladino (Núcleo).
-    etapaForja = 'poderes';
-    const quantos = p.classe === 'paladino' ? 2 : 1;
-    const escolhidos = new Set<string>();
-    const confirmar = botao(T.confirmarPoderes, () => {}, { classe: 'btn-principal', desabilitado: true });
-    const cartoes = (PODERES_DE[d.id] ?? []).map((pd) => {
-      const b = h('button', { type: 'button', class: 'forja-poder', 'data-poder': pd.id, 'aria-pressed': 'false' },
-        h('span', { class: 'forja-poder-nome' }, pd.nome),
-        h('span', { class: 'forja-poder-meta' }, [ACOES[pd.acao] ?? pd.acao, pd.custoPM ? `${pd.custoPM} PM` : null, pd.frequencia || null].filter(Boolean).join(' · ')),
-        h('span', { class: 'forja-poder-desc' }, pd.descricao));
-      b.addEventListener('click', () => {
-        if (escolhidos.has(pd.id)) escolhidos.delete(pd.id);
-        else { if (escolhidos.size >= quantos) escolhidos.delete([...escolhidos][0]); escolhidos.add(pd.id); }
-        for (const x of cartoes) x.setAttribute('aria-pressed', String(escolhidos.has(x.dataset.poder!)));
-        confirmar.disabled = escolhidos.size !== quantos;
-        audio.sfx('ui-click');
-      });
-      return b;
-    });
-    tela('forja-poderes',
-      h('p', { class: 'forja-rotulo' }, T.poderes),
-      h('h2', { class: 'forja-titulo' }, interpolar(quantos === 2 ? T.escolhaDois : T.escolhaUm)),
-      h('div', { class: 'forja-poderes-lista' }, ...cartoes),
-      confirmar);
-    await clique(confirmar);
-    atualizarCampanha({ poderes: [...escolhidos] });
-    audio.sfx('hero-confirm');
-
-    // 3. A relíquia da classe, com um zoom lento; as quatro pedras dormem (a da Tolerância brilha fraco).
+    // 2. A relíquia da classe, com um zoom lento; as quatro pedras dormem (a da Tolerância brilha fraco).
+    // Fase 6G: tocar na relíquia leva ao vídeo do renascimento (o toque libera o som no celular).
     etapaForja = 'reliquia';
     const tolerancia = getEstado().campanha.flags.includes('caminho_tolerancia');
-    const seguir3 = botao(textos.cenas.continuar, () => {}, { classe: 'btn-principal' });
     const pedras = h('div', { class: 'forja-pedras', 'aria-label': T.pedras },
       ...(['tolerancia', 'egide', 'verdade', 'preco'] as const).map((id) =>
         h('span', { class: `forja-pedra pedra-${id === 'preco' ? 'vermelha' : 'azul'}${id === 'tolerancia' && tolerancia ? ' brilha' : ''}`, 'data-pedra': id, title: T.nomesPedras[id] })));
+    const tocarReliquia = h('button', { type: 'button', class: 'forja-reliquia-quadro forja-reliquia-tocar', 'aria-label': `Tocar na relíquia (${classe?.reliquia ?? ''})` },
+      h('img', { class: 'forja-reliquia-img', src: src(ASSETS.cena(`cena-reliquia-${p.classe}`)), alt: classe?.reliquia ?? '', 'data-classe': p.classe ?? '' })) as HTMLButtonElement;
+    const seguir3 = botao('Tocar na relíquia', () => {}, { classe: 'btn-principal forja-tocar-reliquia' });
     tela('forja-reliquia',
-      h('div', { class: 'forja-reliquia-quadro' },
-        h('img', { class: 'forja-reliquia-img', src: src(ASSETS.cena(`cena-reliquia-${p.classe}`)), alt: classe?.reliquia ?? '', 'data-classe': p.classe ?? '' })),
+      tocarReliquia,
       h('p', { class: 'forja-texto' }, T.reliquiaTexto),
       pedras,
       tolerancia ? h('p', { class: 'forja-eco' }, T.toleranciaBrilha) : null,
       seguir3);
     audio.sfx('statue-glow');
-    await clique(seguir3);
+    // O vídeo começa DENTRO do toque (síncrono), para o som tocar no celular.
+    const video = await new Promise<Promise<FimVideo>>((ok) => {
+      const ir = () => { tocarReliquia.disabled = seguir3.disabled = true; ok(tocarVideoForja()); };
+      tocarReliquia.addEventListener('click', ir, { once: true });
+      seguir3.addEventListener('click', ir, { once: true });
+    });
+    etapaForja = 'video';
+    forjaEl.hidden = true;
+    forjaEl.replaceChildren();
+    await video;
 
     await forjaDepoisDaReliquia(d);
   }
 
   async function forjaDepoisDaReliquia(d: NonNullable<ReturnType<typeof deus>>) {
-    // 3b. Fase 6E: a transformação no mapa (o sprite comum vira o da classe). Quando o vídeo da Forja
-    // (forja-renascimento.mp4) existir, ele vem antes daqui. Retomar depois de transformado: pula.
+    // 3. Fase 6E: a transformação no mapa (o sprite comum vira o da classe). Retomar depois de transformado: pula.
     await transformacao();
 
-    // 4. Cura e classe: as flechas se desfazem em faíscas; os PV voltam ao máximo e viram os da classe.
-    etapaForja = 'cura';
-    const pvAntes = getEstado().campanha.pvAtual ?? pvAntesDaForjaDe(p);
-    const pvMaxAntes = pvAntesDaForjaDe(p);
-    // Fase 6D: os bônus das bênçãos de Alétris entram depois dos valores da classe (pvDaClasse/pmDaClasse).
-    const pvNovo = pvDaClasse(p) ?? pvMaxAntes;
-    const pmNovo = pmDaClasse(p) ?? 0;
-    const numPv = h('span', { class: 'forja-num', 'data-num': 'pv' }, `${pvAntes}/${pvMaxAntes}`);
-    const numPm = h('span', { class: 'forja-num', 'data-num': 'pm' }, '0');
-    const seguir4 = botao(textos.cenas.continuar, () => {}, { classe: 'btn-principal', desabilitado: true });
-    tela('forja-cura',
-      h('div', { class: 'forja-cura-luz' },
-        h('img', { class: 'forja-cura-heroi', src: src(caminhoRetrato(p, roupaDaClasse(p.classe))), alt: p.nome }),
-        h('div', { class: 'forja-faiscas', 'aria-hidden': 'true' }, ...Array.from({ length: 14 }, (_, i) => h('span', { style: `--i: ${i}` })))),
-      h('p', { class: 'forja-texto' }, T.curaTexto),
-      h('p', { class: 'forja-numeros' }, h('span', {}, 'PV '), numPv, h('span', { class: 'forja-sep' }, ' · '), h('span', {}, 'PM '), numPm),
-      seguir4);
-    audio.sfx('coracao-mais');
-    const passos = animacoesReduzidas() ? 1 : 24;
-    for (let i = 1; i <= passos; i++) {
-      await esperar(passos === 1 ? 0 : 55);
-      const k = i / passos;
-      numPv.textContent = `${Math.round(pvAntes + (pvNovo - pvAntes) * k)}/${Math.round(pvMaxAntes + (pvNovo - pvMaxAntes) * k)}`;
-      numPm.textContent = `${Math.round(pmNovo * k)}`;
+    // 4. Fase 6G: a ficha nova do nível 3 (a cura acontece aqui: PV e PM ao máximo, já com os valores novos).
+    if (nivelDe(getEstado().personagem) < NIVEL_DA_FORJA) {
+      etapaForja = 'nivel3';
+      forjaEl.hidden = false;
+      await fluxoNivel3({ raiz: forjaEl, aoEtapa: (e) => { etapaForja = `nivel3:${e}`; } });
     }
     marcarFlag('forjado');
-    atualizarCampanha({ pvAtual: pvNovo });
-    seguir4.disabled = false;
-    seguir4.focus({ preventScroll: true });
-    await clique(seguir4);
 
-    // 5. Revelação: "Erga-se, {Classe} de {Divindade}", com o busto do herói determinado.
+    // 5. Vestindo: a peça abençoada e a relíquia voam para o inventário vestido.
+    etapaForja = 'vestindo';
+    const seguir5 = botao(textos.cenas.continuar, () => {}, { classe: 'btn-principal', desabilitado: true });
+    const areaVestir = h('div', { class: 'forja-vestir' });
+    tela('forja-vestindo', h('p', { class: 'forja-rotulo' }, 'A Forja'), h('h2', { class: 'forja-titulo' }, 'Os deuses vestem você'), areaVestir, seguir5);
+    await vestir(areaVestir);
+    seguir5.disabled = false;
+    seguir5.focus({ preventScroll: true });
+    await clique(seguir5);
+
+    // 6. Revelação: "Erga-se, {Classe} de {Divindade}", com o busto do herói determinado.
     etapaForja = 'revelacao';
     const nomeClasse = classe ? nomeDaClasse(classe, p.genero) : '';
     const fim = botao(textos.cenas.continuar, () => {}, { classe: 'btn-principal' });
@@ -432,8 +401,9 @@ export function telaSalao(): Tela {
       transformacao: transf,
       roupa: roupaDe(getEstado().personagem),
       bustoRevelacao: (forjaEl.querySelector<HTMLElement>('.forja-busto-quadro')?.dataset.fase) ?? null,
-      pvMaxForja: pvDaClasse(p),
-      pmMaxForja: pmDaClasse(p),
+      pvMaxForja: pvDaClasse(getEstado().personagem ?? p),
+      pmMaxForja: pmDaClasse(getEstado().personagem ?? p),
+      video: estadoVideoForja(),
     }),
   });
 
@@ -441,6 +411,7 @@ export function telaSalao(): Tela {
     el,
     aoEntrar() {
       void (async () => {
+        preCarregarVideoForja();
         const sons = audio.carregarEfeitos([...SFX_ATO1]);
         await garantirEtapa('a1salao', el);
         await sons;

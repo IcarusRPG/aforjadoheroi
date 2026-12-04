@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import MAPA from '../src/data/mapas/salao-forja.json' with { type: 'json' };
 import TEXTOS from '../src/data/textos.json' with { type: 'json' };
-import { ateEscolhas, cenaLateral, continuar, f, fecharFala, foto, salvoAuto, semear, st } from './fase6-ajuda';
+import { ateEscolhas, cenaLateral, continuar, f, fecharFala, foto, passarNivel3, salvoAuto, semear, st, tocarReliquia } from './fase6-ajuda';
 
 /* Fase 6: Ato I, Parte 6 · O Salão e a Forja. */
 
@@ -117,26 +117,16 @@ test('Parte 6: a escolha pela estátua ("Ouvir as outras" volta), a divindade se
   await forja.getByRole('button', { name: 'Eu juro' }).click();
   await expect(forja).toContainText('Então vá. E leve a minha luz.');
   await forja.getByRole('button', { name: 'Continuar' }).click();
-  // Poderes concedidos: 1 (devoto, não Paladino).
-  await expect(forja.locator('.forja-titulo')).toHaveText('Escolha 1 poder');
-  await expect(forja.locator('.forja-poder')).toHaveCount(3);
-  const receber = forja.getByRole('button', { name: 'Receber' });
-  await expect(receber).toBeDisabled();
-  await forja.locator('.forja-poder').first().click();
-  await expect(receber).toBeEnabled();
-  await receber.click();
-  expect(((await st(page)).poderes as string[]).length).toBe(1);
-  // A relíquia da classe, com a pedra da Tolerância acesa.
+  // A relíquia da classe, com a pedra da Tolerância acesa (Fase 6G: os poderes concedidos vão para o nível 3).
   await expect(forja.locator('.forja-reliquia-img')).toHaveAttribute('data-classe', 'arcanista');
   await expect(forja.locator('.forja-pedra')).toHaveCount(4);
   await expect(forja.locator('.forja-pedra.brilha')).toHaveAttribute('data-pedra', 'tolerancia');
-  await forja.getByRole('button', { name: 'Continuar' }).click();
-  // Cura e classe: os números chegam aos da classe.
+  await tocarReliquia(page);
+  // Nível 3 (com 1 poder concedido, devoto não Paladino); PV cheios com os valores novos.
+  await passarNivel3(page);
   const s0 = await st(page);
-  await expect(forja.locator('[data-num="pv"]')).toHaveText(`${s0.pvMaxForja}/${s0.pvMaxForja}`, { timeout: 10_000 });
-  await expect(forja.locator('[data-num="pm"]')).toHaveText(String(s0.pmMaxForja));
-  await forja.getByRole('button', { name: 'Continuar' }).click();
-  expect((await st(page)).pv).toBe(s0.pvMaxForja);
+  expect((s0.poderes as string[]).length).toBe(1);
+  expect(s0.pv).toBe(s0.pvMaxForja);
   // Revelação.
   await expect(forja.locator('.forja-erga')).toHaveText('Erga-se, Arcanista (Mago) de Irae');
   if (fotoGrande(info.project.name)) await foto(page, info, 'erga-se');
@@ -162,7 +152,7 @@ test('Parte 6: a escolha pela estátua ("Ouvir as outras" volta), a divindade se
   await expect(page.locator('.tela-embreve .embreve-breve')).toHaveText('Em breve');
 });
 
-test('Parte 6: a escolha pela lista do menu; o Paladino recebe 2 poderes; sem a tolerância, o eco muda e a pedra não brilha; o Compêndio ganha os nomes', { tag: ['@ato1-p6'] }, async ({ page }) => {
+test('Parte 6: a escolha pela lista do menu; o Paladino recebe 2 poderes (no nível 3); sem a tolerância, o eco muda e a pedra não brilha; o Compêndio ganha os nomes', { tag: ['@ato1-p6'] }, async ({ page }) => {
   test.setTimeout(300_000);
   await noSalao(page, {}, { classe: 'paladino' });
   await ouvirAsVozes(page);
@@ -182,18 +172,11 @@ test('Parte 6: a escolha pela lista do menu; o Paladino recebe 2 poderes; sem a 
   await expect(forja.locator('.forja-eco')).toHaveText('Você aprendeu, mesmo ferido.', { timeout: 20_000 });
   for (let i = 0; i < 3; i++) await forja.getByRole('button', { name: 'Eu juro' }).click();
   await forja.getByRole('button', { name: 'Continuar' }).click();
-  await expect(forja.locator('.forja-titulo')).toHaveText('Escolha 2 poderes');
-  const receber = forja.getByRole('button', { name: 'Receber' });
-  await forja.locator('.forja-poder').nth(0).click();
-  await expect(receber).toBeDisabled();
-  await forja.locator('.forja-poder').nth(1).click();
-  await expect(receber).toBeEnabled();
-  await receber.click();
-  expect(((await st(page)).poderes as string[]).length).toBe(2);
   await expect(forja.locator('.forja-reliquia-img')).toHaveAttribute('data-classe', 'paladino');
   await expect(forja.locator('.forja-pedra.brilha')).toHaveCount(0);
-  await forja.getByRole('button', { name: 'Continuar' }).click();
-  await forja.getByRole('button', { name: 'Continuar' }).click({ timeout: 15_000 });
+  await tocarReliquia(page);
+  await passarNivel3(page);
+  expect(((await st(page)).poderes as string[]).length).toBe(2);
   await expect(forja.locator('.forja-erga')).toHaveText('Erga-se, Paladino de Sólem');
   // O Compêndio → Vozes: cada frase com o nome do seu deus.
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.forja .btn-principal')?.blur());
@@ -209,8 +192,6 @@ for (const classe of ['guerreiro', 'ladino', 'monge']) {
     await noSalao(page, { divindade: 'mentis', flags: ['fim_capitulo_02', 'nyme_caiu', 'escolheu_voz'], coletados: ['salao:entrada', 'salao:vozes'], cena: null }, { classe });
     await juramento(page);
     const forja = page.locator('.forja');
-    await forja.locator('.forja-poder').first().click();
-    await forja.getByRole('button', { name: 'Receber' }).click();
     await expect(forja.locator('.forja-reliquia-img')).toHaveAttribute('data-classe', classe);
   });
 }

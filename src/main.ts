@@ -26,6 +26,7 @@ import './styles/conta.css';
 import './styles/fase6c.css';
 import './styles/fase6d.css';
 import './styles/fase6e.css';
+import './styles/fase6g.css';
 
 import { instalarProtecoes } from './core/carregar';
 import { definirConstrutorLocal, iniciarEstado, marcarAnimacoes } from './core/estado';

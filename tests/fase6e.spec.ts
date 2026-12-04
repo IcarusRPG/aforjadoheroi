@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import RETRATOS from '../src/data/retratos.json' with { type: 'json' };
 import PONTOS from '../src/data/dev/pontos.json' with { type: 'json' };
 import { irAteMenu } from './ajudantes';
-import { f, falaCompleta, fecharFala, livre, proximo, salvoAuto, semear, st } from './fase6-ajuda';
+import { f, falaCompleta, fecharFala, livre, passarNivel3, proximo, salvoAuto, semear, st, tocarReliquia } from './fase6-ajuda';
 
 /* Fase 6E: heróis de classe (bustos, sprites, a transformação na Forja) e o MODO DEV. */
 
@@ -115,11 +115,8 @@ test('Forja: a paladina se transforma (início, meio e fim), o save grava a roup
     await page.waitForTimeout(250);
   }
   await forja.getByRole('button', { name: 'Continuar' }).click();
-  await forja.locator('.forja-poder').nth(0).click();
-  await forja.locator('.forja-poder').nth(1).click();
-  await forja.getByRole('button', { name: 'Receber' }).click();
   await expect(forja.locator('.forja-reliquia-img')).toHaveAttribute('data-classe', 'paladino');
-  await forja.getByRole('button', { name: 'Continuar' }).click();
+  await tocarReliquia(page);
 
   // A transformação, parando em cada etapa (?transfPassos=1).
   const etapa = async (e: string, progresso: number) => {
@@ -151,8 +148,8 @@ test('Forja: a paladina se transforma (início, meio e fim), o save grava a roup
   if (fotoGrande(info.project.name)) await foto(page, info, 'transformacao-fim');
   await seguir();
 
-  // A cura e o "Erga-se": o busto comum (determinado) → clarão → o da classe (determinado).
-  await forja.getByRole('button', { name: 'Continuar' }).click({ timeout: 20_000 });
+  // Fase 6G: o nível 3 e o inventário vestido; depois o "Erga-se": o busto comum (determinado) → clarão → o da classe.
+  await passarNivel3(page);
   await expect(forja.locator('.forja-erga')).toHaveText('Erga-se, Paladina de Sólem');
   await expect(forja.locator('.forja-busto-antes')).toHaveAttribute('data-retrato', 'img/retratos/herois/ayoran-f-comum-determinado.webp');
   const novo = forja.locator('.forja-busto-novo');

@@ -1,0 +1,194 @@
+/* Fase 6G · o fim da Forja: vídeo do renascimento, nível 3 (subida e escolhas), inventário vestido e a ficha. */
+
+/* ------------------------------------------------------------ vídeo do renascimento */
+.video-forja {
+  position: fixed; inset: 0; z-index: 90; background: #000;
+  display: flex; align-items: center; justify-content: center;
+  height: 100dvh;
+}
+.video-forja video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.video-forja-branco { position: absolute; inset: 0; background: #fff; opacity: 1; transition: opacity 0.6s ease; pointer-events: none; }
+.video-forja-branco.sumir { opacity: 0; }
+.video-forja-branco.entrar { opacity: 1; }
+.animacoes-reduzidas .video-forja-branco { transition: none; }
+.video-forja-pular {
+  position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom));
+  min-height: 44px; min-width: 88px; padding: 0 1rem; border-radius: 22px;
+  background: rgba(0, 0, 0, 0.45); color: #f5ead2; border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.95rem; opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+}
+.video-forja-pular.visivel { opacity: 0.8; pointer-events: auto; }
+.video-forja-falha {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+  background: center / cover no-repeat; padding: 16px; text-align: center;
+}
+.video-forja-falha p { margin: 0; padding: 0.6rem 1rem; border-radius: 8px; background: rgba(0, 0, 0, 0.7); color: #f5ead2; font-size: 1rem; }
+.video-forja-falha .btn { min-height: 44px; min-width: 160px; }
+
+/* ------------------------------------------------------------ nível 3: subida */
+.nivel3 { gap: 0.8rem; }
+.nivel3-titulo {
+  margin: 0; font-family: var(--fonte-titulo); font-size: clamp(2rem, 9vw, 3.2rem); color: #fff3cf; letter-spacing: 0.08em;
+  text-shadow: 0 0 18px rgba(242, 212, 138, 0.85), 0 0 42px rgba(214, 169, 74, 0.55);
+  animation: nivel3-brilho 2.4s ease-in-out infinite alternate;
+}
+@keyframes nivel3-brilho { from { text-shadow: 0 0 10px rgba(242, 212, 138, 0.6), 0 0 26px rgba(214, 169, 74, 0.35); } to { text-shadow: 0 0 22px rgba(242, 212, 138, 1), 0 0 54px rgba(214, 169, 74, 0.7); } }
+.animacoes-reduzidas .nivel3-titulo { animation: none; }
+.nivel3-ficha { display: grid; gap: 0.35rem; width: min(320px, 100%); }
+.nivel3-linha { display: grid; grid-template-columns: 1fr auto 3.2rem; align-items: baseline; gap: 0.6rem; padding: 0.3rem 0.6rem; border-bottom: 1px solid rgba(214, 169, 74, 0.2); }
+.nivel3-rotulo { color: var(--marmore-suave); }
+.nivel3-valor { font-family: var(--fonte-titulo); font-size: 1.35rem; color: #fff3cf; text-align: right; font-variant-numeric: tabular-nums; }
+.nivel3-dif { color: #8fdc7e; font-weight: 700; text-align: left; }
+.nivel3-linha.subiu .nivel3-valor { color: var(--ouro-claro); }
+.nivel3-habilidades { display: grid; gap: 0.5rem; width: 100%; }
+.nivel3-habilidade {
+  padding: 0.55rem 0.8rem; border: 1px solid var(--borda); border-radius: 10px; background: rgba(30, 24, 14, 0.85);
+  opacity: 0; transform: translateY(10px) scale(0.98); transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.nivel3-habilidade.visivel { opacity: 1; transform: none; }
+.nivel3-habilidade-nome { margin: 0; font-family: var(--fonte-titulo); color: var(--ouro-claro); }
+.nivel3-habilidade-resumo { margin: 0.15rem 0 0; font-size: 0.88rem; color: var(--marmore-suave); }
+
+/* ------------------------------------------------------------ nível 3: escolhas */
+.nivel3-cabecalho { display: grid; gap: 0.25rem; text-align: center; width: 100%; }
+.nivel3-sub { margin: 0; font-size: 0.9rem; color: var(--marmore-suave); }
+.nivel3-contador { margin: 0; font-family: var(--fonte-titulo); color: var(--ouro); }
+.nivel3-cartas { display: grid; gap: 0.6rem; width: 100%; }
+@media (min-width: 900px) and (min-height: 560px) {
+  .forja-tela.nivel3 { width: min(1040px, calc(100vw - 32px)); }
+  .nivel3-cartas { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+}
+.nivel3-cartao {
+  display: grid; gap: 0.3rem; text-align: left; min-height: 44px; padding: 0.7rem 0.9rem; width: 100%;
+  border: 1px solid var(--borda); border-radius: 10px; background: rgba(22, 18, 12, 0.88); color: inherit; font: inherit; cursor: pointer;
+}
+.nivel3-cartao[aria-pressed="true"] { border-color: var(--ouro); box-shadow: 0 0 0 2px rgba(242, 212, 138, 0.55), 0 0 18px rgba(242, 212, 138, 0.25); background: rgba(50, 38, 18, 0.92); }
+.nivel3-cartao:disabled { opacity: 0.55; cursor: not-allowed; }
+.nivel3-cartao[data-bloqueado] { opacity: 0.5; }
+.nivel3-cartao-topo { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.nivel3-cartao-nome { font-family: var(--fonte-titulo); color: var(--ouro-claro); font-size: 1.05rem; }
+.nivel3-selo { font-size: 0.72rem; letter-spacing: 0.06em; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.2); white-space: nowrap; }
+.selo-combate { color: #ffb4a0; border-color: rgba(255, 140, 110, 0.5); }
+.selo-defesa { color: #a9d3ff; border-color: rgba(120, 180, 255, 0.5); }
+.selo-exploracao { color: #b6e59e; border-color: rgba(140, 210, 110, 0.5); }
+.selo-magia { color: #d7b6ff; border-color: rgba(190, 140, 255, 0.5); }
+.nivel3-custo { font-size: 0.78rem; color: var(--ouro); }
+.nivel3-cartao-texto {
+  font-size: 0.88rem; line-height: 1.38; color: var(--marmore-suave);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.nivel3-cartao.aberto .nivel3-cartao-texto { display: block; -webkit-line-clamp: unset; }
+.nivel3-adaptacao { font-size: 0.8rem; color: #e8d9a8; font-style: italic; }
+.nivel3-requisito { font-size: 0.78rem; color: var(--marmore-suave); }
+.nivel3-bloqueio { font-size: 0.82rem; color: #ffb4a0; font-weight: 600; }
+.nivel3-ler { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; color: var(--ouro-claro); text-decoration: underline; font-size: 0.85rem; padding-right: 1rem; }
+.nivel3-pericias { display: grid; gap: 0.45rem; width: 100%; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.nivel3-pericia {
+  display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.4rem; align-items: center; min-height: 44px; padding: 0.4rem 0.7rem; text-align: left;
+  border: 1px solid var(--borda); border-radius: 8px; background: rgba(22, 18, 12, 0.88); color: inherit; font: inherit; cursor: pointer;
+}
+.nivel3-pericia[aria-pressed="true"] { border-color: var(--ouro); background: rgba(50, 38, 18, 0.92); box-shadow: 0 0 0 1px rgba(242, 212, 138, 0.6); }
+.nivel3-pericia:disabled:not([data-travada]) { opacity: 0.5; }
+.nivel3-pericia[data-travada] { opacity: 0.9; cursor: default; border-style: dashed; }
+.nivel3-pericia-nome { color: #f5ead2; }
+.nivel3-pericia-atr { font-size: 0.72rem; color: var(--ouro); }
+.nivel3-selo-treino { grid-column: 1 / -1; font-size: 0.72rem; color: var(--ouro-claro); }
+.nivel3-extras { display: grid; gap: 0.6rem; width: 100%; }
+.nivel3-escolha-extra { border: 1px solid var(--borda); border-radius: 10px; padding: 0.6rem; }
+.nivel3-extra-titulo { margin: 0 0 0.4rem; color: var(--ouro-claro); }
+.nivel3-opcoes { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.nivel3-opcao { min-height: 44px; min-width: 44px; }
+.nivel3-opcao[aria-pressed="true"] { border-color: var(--ouro); box-shadow: 0 0 0 2px rgba(242, 212, 138, 0.55); }
+.nivel3-rodape { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; width: 100%; position: sticky; bottom: 0; padding: 0.5rem 0 0.2rem; background: linear-gradient(transparent, rgba(10, 8, 5, 0.92) 30%); }
+.nivel3-rodape .btn { min-height: 44px; }
+.nivel3-resumo { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 0.8rem; width: 100%; margin: 0; text-align: left; }
+.nivel3-resumo dt { color: var(--ouro); font-family: var(--fonte-titulo); font-size: 0.85rem; }
+.nivel3-resumo dd { margin: 0; color: #f5ead2; font-size: 0.92rem; }
+.nivel3-problema { margin: 0; color: #ffb4a0; }
+@media (max-width: 420px) {
+  .nivel3-resumo { grid-template-columns: 1fr; }
+  .nivel3-resumo dd { margin-bottom: 0.3rem; }
+}
+
+/* ------------------------------------------------------------ inventário vestido */
+.inventario { display: grid; gap: 0.9rem; }
+.equipado {
+  display: grid; gap: 0.5rem; justify-items: center; align-items: center;
+  grid-template-columns: 72px minmax(96px, 1fr) 72px;
+  grid-template-areas: ". busto ." "principal corpo secundaria";
+}
+.equipado-busto { grid-area: busto; width: min(150px, 38vw); aspect-ratio: 1; object-fit: cover; object-position: 50% 15%; border-radius: 50%; border: 2px solid var(--borda); background: rgba(0, 0, 0, 0.35); }
+.espaco { display: grid; justify-items: center; gap: 0.2rem; }
+.espaco[data-espaco="corpo"] { grid-area: corpo; }
+.espaco[data-espaco="maoPrincipal"] { grid-area: principal; }
+.espaco[data-espaco="maoSecundaria"] { grid-area: secundaria; }
+.espaco-quadro {
+  width: 72px; height: 72px; display: grid; place-items: center; border-radius: 10px; padding: 0;
+  border: 1px solid var(--borda); background: rgba(22, 18, 12, 0.85); color: inherit; cursor: pointer;
+}
+.espaco-quadro.vazio { border: 2px dashed rgba(214, 169, 74, 0.45); background: transparent; cursor: default; }
+.espaco-quadro.ocupada { filter: grayscale(1); opacity: 0.45; cursor: default; }
+.espaco-quadro img { width: 60px; height: 60px; }
+.espaco-rotulo { font-size: 0.72rem; color: var(--marmore-suave); text-align: center; max-width: 90px; line-height: 1.2; }
+@media (min-width: 640px) {
+  .equipado { grid-template-columns: 96px minmax(140px, 200px) 96px; grid-template-areas: "principal busto secundaria" ". corpo ."; }
+}
+.inventario-mochila-titulo { margin: 0.2rem 0 0; font-family: var(--fonte-titulo); color: var(--ouro); font-size: 0.95rem; }
+.item-detalhe { display: grid; gap: 0.5rem; justify-items: center; text-align: center; }
+.item-detalhe-icone { width: min(192px, 50vw); height: auto; }
+.item-detalhe-nome { margin: 0; font-family: var(--fonte-titulo); color: var(--ouro-claro); font-size: 1.2rem; }
+.item-detalhe-tipo { margin: 0; color: var(--ouro); }
+.item-detalhe-numeros { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.15rem; color: #f5ead2; }
+.item-detalhe-texto { margin: 0; font-style: italic; color: var(--marmore-suave); }
+.item-detalhe-selo { margin: 0; padding: 0.2rem 0.7rem; border-radius: 999px; border: 1px solid var(--ouro); color: var(--ouro-claro); font-size: 0.82rem; }
+.item-pedras { display: flex; gap: 0.6rem; justify-content: center; }
+.item-pedras .forja-pedra { opacity: 0.35; }
+.item-pedras .forja-pedra.brilha { opacity: 1; }
+
+/* Os ícones voando para os espaços (etapa 5 da Forja). */
+.vestindo { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
+.vestindo-icone { position: fixed; width: 96px; height: 96px; filter: drop-shadow(0 0 12px rgba(255, 230, 160, 0.9)); transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.3s ease; }
+.espaco-quadro.chegou { animation: espaco-brilho 0.8s ease-out; }
+@keyframes espaco-brilho { 0% { box-shadow: 0 0 0 0 rgba(255, 230, 160, 0.9); } 100% { box-shadow: 0 0 0 18px rgba(255, 230, 160, 0); } }
+.animacoes-reduzidas .vestindo-icone { transition: none; }
+.animacoes-reduzidas .espaco-quadro.chegou { animation: none; }
+.forja-vestindo .inventario { width: 100%; }
+
+/* ------------------------------------------------------------ a ficha no MENU */
+.ficha-abas { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.6rem; }
+.ficha-aba { min-height: 44px; padding: 0 0.8rem; }
+.ficha-aba[aria-selected="true"] { border-color: var(--ouro); box-shadow: 0 0 0 2px rgba(242, 212, 138, 0.45); }
+.ficha-painel { display: grid; gap: 0.5rem; }
+.ficha-resumo-topo { display: flex; gap: 0.8rem; align-items: center; }
+.ficha-busto { width: 96px; height: 96px; object-fit: cover; object-position: 50% 15%; border-radius: 50%; border: 2px solid var(--borda); }
+.ficha-tabela { width: 100%; border-collapse: collapse; }
+.ficha-tabela th, .ficha-tabela td { text-align: left; padding: 0.35rem 0.4rem; border-bottom: 1px solid rgba(214, 169, 74, 0.18); font-size: 0.92rem; }
+.ficha-tabela td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ficha-tabela tr.treinada td:first-child { color: var(--ouro-claro); font-weight: 600; }
+.ficha-marca { color: #8fdc7e; font-size: 0.8rem; }
+.ficha-grupo { margin: 0.4rem 0 0; font-family: var(--fonte-titulo); color: var(--ouro); font-size: 0.95rem; }
+.ficha-poder { margin: 0; padding: 0.4rem 0; border-bottom: 1px solid rgba(214, 169, 74, 0.15); }
+.ficha-poder strong { color: var(--ouro-claro); }
+.ficha-poder p { margin: 0.15rem 0 0; font-size: 0.88rem; color: var(--marmore-suave); }
+
+/* ------------------------------------------------------------ batalha: poderes, magias e reações */
+.batalha-reacao {
+  position: absolute; left: 50%; bottom: 10%; transform: translateX(-50%); z-index: 40;
+  display: grid; gap: 0.5rem; justify-items: stretch;
+  width: min(92%, 420px); padding: 0.8rem 0.9rem 0.7rem;
+  background: rgba(12, 16, 44, 0.94); border: 2px solid var(--ouro); border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+.batalha-reacao-texto { margin: 0; text-align: center; font-size: 1rem; line-height: 1.3; color: #fff; }
+.batalha-reacao-botoes { display: grid; gap: 0.4rem; }
+.batalha-reacao .btn { min-height: 44px; width: 100%; font-size: 1rem; padding: 0.5rem 0.7rem; text-transform: none; letter-spacing: 0; }
+.batalha-reacao-tempo { height: 4px; width: 100%; background: rgba(255, 255, 255, 0.25); border-radius: 2px; overflow: hidden; }
+.batalha-reacao-tempo span { display: block; height: 100%; background: var(--ouro); animation: reacao-tempo linear forwards; }
+@keyframes reacao-tempo { from { width: 100%; } to { width: 0; } }
+.batalha-cmd[aria-pressed="true"] { border-color: var(--ouro); box-shadow: 0 0 0 2px rgba(242, 212, 138, 0.55); }
+.ficha-pm { display: flex; align-items: center; gap: 0.4rem; }
+.pm-barra { flex: 1; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.15); overflow: hidden; }
+.pm-preenchido { height: 100%; background: #6fa8ff; }
+.batalha-status-cond { font-size: 0.72rem; color: #ffd48a; }
+.forja-oferta { position: fixed; z-index: 60; }
+.forja-oferta-tela { text-align: center; }

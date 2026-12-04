@@ -113,3 +113,48 @@ export async function irA(page: Page, x: number, y?: number) {
 export async function livre(page: Page, timeout = 20_000) {
   await expect.poll(async () => { const s = await st(page); return !!s.pronto && !s.cena && !s.ocupado && !(await page.locator('.rolagem-fundo').count()); }, { timeout }).toBe(true);
 }
+
+/**
+ * Fase 6G: atravessa a subida ao nível 3 com as primeiras opções possíveis (o vídeo falso dos testes
+ * já passou). Para na tela do inventário vestido se `ateVestir`, senão continua até o "Erga-se".
+ */
+export async function passarNivel3(page: Page, o: { ateVestir?: boolean } = {}) {
+  const raiz = page.locator('.forja');
+  await expect(raiz.locator('.nivel3-subida')).toBeVisible({ timeout: 60_000 });
+  for (let i = 0; i < 60; i++) {
+    await fecharBencao(page);
+    const confirmar = raiz.locator('.nivel3-confirmar');
+    if (await confirmar.isVisible() && await confirmar.isEnabled()) { await confirmar.click(); break; }
+    const seguir = raiz.locator('.nivel3-continuar');
+    if (await seguir.isVisible() && await seguir.isEnabled()) { await seguir.click(); await page.waitForTimeout(150); continue; }
+    if (await raiz.locator('.nivel3-subida').isVisible()) { await page.waitForTimeout(300); continue; }
+    const extra = raiz.locator('.nivel3-escolha-extra');
+    if (await extra.count() && !(await extra.locator('.nivel3-opcao[aria-pressed="true"]').count())) { await extra.locator('.nivel3-opcao').first().click(); continue; }
+    const livre = raiz.locator('.nivel3-cartao[aria-pressed="false"]:not([disabled])').first();
+    if (await livre.count()) { await livre.click(); continue; }
+    await page.waitForTimeout(300);
+  }
+  await expect(raiz.locator('.forja-vestindo')).toBeVisible({ timeout: 30_000 });
+  if (o.ateVestir) return;
+  await fecharBencao(page);
+  await raiz.getByRole('button', { name: 'Continuar' }).click({ timeout: 20_000 });
+  await expect(raiz.locator('.forja-erga')).toBeVisible({ timeout: 20_000 });
+}
+
+/** Fase 6G: toca na relíquia e deixa o vídeo falso (6 s) terminar ou pula quando aparecer. */
+export async function tocarReliquia(page: Page) {
+  await page.locator('.forja .forja-tocar-reliquia').click();
+  await expect(page.locator('.video-forja')).toBeAttached({ timeout: 15_000 });
+  await expect(page.locator('.video-forja')).toHaveCount(0, { timeout: 30_000 });
+}
+
+/** Uma bênção de Alétris (segredo da Fase 6D) pode aparecer no meio de um teste longo: recebe e segue. */
+export async function fecharBencao(page: Page) {
+  const b = page.locator('.bencao-fundo');
+  if (!(await b.count())) return;
+  const atr = b.locator('[data-atributo]').first();
+  if (await atr.isVisible().catch(() => false)) await atr.click();
+  const receber = b.getByRole('button', { name: /Receber/ });
+  if (await receber.isVisible().catch(() => false)) await receber.click();
+  await expect(b).toHaveCount(0, { timeout: 10_000 });
+}

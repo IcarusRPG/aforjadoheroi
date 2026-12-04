@@ -7,6 +7,7 @@ import type { IdPericia } from '../core/pericias';
 import { textos } from '../core/textos';
 import { atrasoFinal, cestoIntacto, contador, estadoMissao, qtdItem, relacao } from '../core/progresso';
 import { flexionar } from '../core/genero';
+import { classePorId, nomeDaClasse } from '../core/classes';
 
 /**
  * Formato dos capítulos (src/data/capitulos/capNN.json): uma lista de cenas com fundo, música, falas,
@@ -312,6 +313,7 @@ export function interpolar(texto: string, p: Personagem | null = getEstado().per
   return texto
     .replace(/\{nome\}/g, p?.nome ?? 'Herói')
     .replace(/\{[Dd]ivindade\}/g, () => dadosDeus(getEstado().campanha.divindade)?.nome ?? 'Sólem')
+    .replace(/\{Classe\}/g, () => { const c = classePorId(p?.classe ?? null); return c ? nomeDaClasse(c, p?.genero ?? null) : 'Herói'; })
     .replace(/\{[^{}|]*\|[^{}|]*\}/g, (m) => flexionar(m, p?.genero));
 }
 
