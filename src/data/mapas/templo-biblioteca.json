@@ -277,10 +277,10 @@
  ],
  "seguidores": [
   {
-   "id": "nyme",
+   "id": "par",
    "requer": {
-    "flag": "nyme_seguindo",
-    "semFlag": "nyme_saiu"
+    "flag": "par_seguindo",
+    "semFlag": "par_saiu"
    }
   }
  ],

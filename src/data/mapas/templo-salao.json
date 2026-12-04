@@ -444,10 +444,10 @@
  ],
  "seguidores": [
   {
-   "id": "nyme",
+   "id": "par",
    "requer": {
-    "flag": "nyme_seguindo",
-    "semFlag": "nyme_saiu"
+    "flag": "par_seguindo",
+    "semFlag": "par_saiu"
    }
   }
  ],
@@ -462,8 +462,8 @@
  ],
  "baloes": [
   {
-   "quem": "nyme",
-   "umaVez": "nyme-metade",
+   "quem": "par",
+   "umaVez": "par-metade",
    "texto": "Você esfrega igual luta: com muita vontade e pouca técnica.",
    "contador": {
     "id": "manchas",
@@ -474,8 +474,8 @@
    }
   },
   {
-   "quem": "nyme",
-   "umaVez": "nyme-metade",
+   "quem": "par",
+   "umaVez": "par-metade",
    "texto": "Você esfrega igual luta: com muita vontade e pouca técnica.",
    "contador": {
     "id": "manchas",

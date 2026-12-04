@@ -16,6 +16,7 @@ import {
   pmPrimeiroNivel, pvAntesDaForja, pvPrimeiroNivel, type ClasseDados,
 } from '../core/classes';
 import { irPara, type Tela } from '../core/telas';
+import { parDoGenero } from '../core/par';
 import { ehToque, fmt, textos } from '../core/textos';
 import { botao, h, somHover } from '../core/ui';
 import ORIGENS_JSON from '../data/origens.json';
@@ -174,6 +175,8 @@ export function telaCriacao(params?: unknown): Tela {
       pmMax: pmPrimeiroNivel(classe, finais, r.raca),
       pedras: pedrasIniciais(),
       criadoEm: new Date().toISOString(),
+      // Fase 6G: o par da jornada, pelo gênero (herói → Nyme, heroína → Lino).
+      par: parDoGenero(r.genero),
     };
     salvarPersonagem(personagem);
     audio.sfx('hero-confirm');

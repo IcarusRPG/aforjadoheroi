@@ -116,7 +116,7 @@ export function itensDaEtapa(e: Etapa): ItemPreload[] {
     itens = [
       { caminho: ASSETS.cena('intro-fullmun'), estimativa: 450 * KB },
       { caminho: ASSETS.retratoNpc('artho'), estimativa: 110 * KB },
-      { caminho: ASSETS.retratoNpc('nyme'), estimativa: 105 * KB },
+      { caminho: ASSETS.retratoNpc('par'), estimativa: 105 * KB },
     ];
   } else if (e === 'sonho') {
     itens = itensDoMapa('sonho');

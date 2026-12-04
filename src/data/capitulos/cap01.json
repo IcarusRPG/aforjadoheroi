@@ -153,18 +153,18 @@
     {
       "flag": "venceu_treino_rasteira",
       "prioridade": 3,
-      "texto": "Você derrubou a Nyme com uma rasteira."
+      "texto": "Você derrubou {par:a|o} {par} com uma rasteira."
     },
     {
       "flag": "venceu_treino",
       "semFlag": "venceu_treino_rasteira",
       "prioridade": 2,
-      "texto": "Você venceu a Nyme no treino."
+      "texto": "Você venceu {par:a|o} {par} no treino."
     },
     {
       "flag": "perdeu_treino",
       "prioridade": 1,
-      "texto": "A Nyme venceu o treino."
+      "texto": "{par:A|O} {par} venceu o treino."
     },
     {
       "flag": "comeu_pao",
@@ -187,9 +187,9 @@
       "texto": "Você perguntou sobre o alçapão."
     },
     {
-      "flag": "nyme_caiu",
+      "flag": "par_caiu",
       "final": true,
-      "texto": "A Nyme deu a vida pela vila."
+      "texto": "{par:A|O} {par} deu a vida pela vila."
     }
   ],
   "cenas": [
@@ -568,14 +568,14 @@
             "flag": "machucado"
           },
           "quem": "aylin",
-          "texto": "Você tá {todo sujo|toda suja} de lama… e sangrando! A Nyme vai brigar com você."
+          "texto": "Você tá {todo sujo|toda suja} de lama… e sangrando! {par:A|O} {par} vai brigar com você."
         },
         {
           "texto": "Aylin cruza os braços, com cara de teimosa."
         },
         {
           "quem": "aylin",
-          "texto": "Mas mesmo assim, não vou deixar a Nyme ficar muito perto de você!"
+          "texto": "Mas mesmo assim, não vou deixar {par:a|o} {par} ficar muito perto de você!"
         }
       ],
       "escolhas": [
@@ -1853,7 +1853,7 @@
       "id": "c01-aylin-casa",
       "falas": [
         {
-          "texto": "Obrigada de novo, {nome}. E não esquece: a Nyme fica longe de você!",
+          "texto": "Obrigada de novo, {nome}. E não esquece: {par:a|o} {par} fica longe de você!",
           "quem": "aylin"
         },
         {

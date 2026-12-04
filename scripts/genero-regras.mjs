@@ -13,13 +13,16 @@ export function carregarProibidos(arquivo = 'scripts/genero-proibidos.json') {
   return {
     pares: p.pares.map((x) => new RegExp(`${ANTES}${esc(x)}${DEPOIS}`, 'iu')),
     combinacoes: [comb(p.determinantesMasc, p.substantivosFem), comb(p.determinantesFem, p.substantivosMasc)],
+    // Fase 6G: o par errado para o gênero do herói (com a fronteira de palavra: "flecha-nyme" não conta).
+    parErrado: Object.fromEntries(Object.entries(p.parErrado ?? {}).map(([g, nomes]) => [g, new RegExp(`${ANTES}(${alt(nomes)})${DEPOIS}`, 'u')])),
   };
 }
 
-/** Os pares proibidos encontrados no texto já renderizado. */
-export function paresProibidos(texto, regras) {
+/** Os pares proibidos encontrados no texto já renderizado (com `g`, também o nome do par errado). */
+export function paresProibidos(texto, regras, g) {
   const achados = [];
   for (const r of regras.pares) { const m = texto.match(r); if (m) achados.push(m[0]); }
+  if (g && regras.parErrado?.[g]) { const m = texto.match(regras.parErrado[g]); if (m) achados.push(m[0]); }
   for (const r of regras.combinacoes) for (const m of texto.matchAll(new RegExp(r.source, r.flags))) achados.push(m[0]);
   return [...new Set(achados)];
 }

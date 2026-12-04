@@ -1,3 +1,4 @@
+import { inimigoReal } from '../core/par';
 /**
  * Inimigos de batalha: um JSON por inimigo em src/data/inimigos/. Um combate novo precisa só de um
  * arquivo aqui, da folha de sprites (npm run sprites) e de uma região (src/data/regioes.json).
@@ -26,6 +27,8 @@ export type AtaqueInimigo = AtaqueDados & { id: string };
 export interface DadosInimigo {
   id: string;
   nome: string;
+  /** Fase 6G: inimiga ("f") concorda no feminino nas mensagens da batalha. Padrão: masculino. */
+  genero?: 'm' | 'f';
   regiao: string;
   /** Nome da folha em public/assets/img/batalha/inimigos/. */
   sprite: string;
@@ -96,7 +99,9 @@ export const BATALHAS: Record<string, DadosBatalha> = Object.fromEntries(Object.
 
 /** Uma batalha pelo id; um id de inimigo sozinho vira uma batalha de um inimigo na região dele. */
 export function batalhaPorId(id: string): DadosBatalha {
-  if (BATALHAS[id]) return BATALHAS[id];
+  // Fase 6G: o inimigo "par" é o par do save (nyme ou lino).
+  if (BATALHAS[id]) return { ...BATALHAS[id], inimigos: BATALHAS[id].inimigos.map(inimigoReal) };
+  id = inimigoReal(id);
   const i = INIMIGOS[id];
   if (!i) throw new Error(`Batalha desconhecida: ${id}`);
   return { id, inimigos: [id], regiao: i.regiao };

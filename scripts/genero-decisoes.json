@@ -6,6 +6,8 @@
     { "arquivo": "src/data/capitulos/cap01.json", "antes": "“Meus pés bastam, obrigado.”", "depois": "“Meus pés bastam, {obrigado|obrigada}.”", "motivo": "escolha falada pelo herói" },
     { "arquivo": "src/data/capitulos/cap02.json", "antes": "Ficar parado e levantar as mãos", "depois": "Ficar {parado|parada} e levantar as mãos", "motivo": "escolha do herói" },
     { "arquivo": "src/data/capitulos/cap02.json", "antes": "Vocês dois trabalham bem juntos.", "depois": "{Vocês dois trabalham bem juntos|Vocês duas trabalham bem juntas}.", "motivo": "o Artho fala do herói e da Nyme: com heroína, são duas" },
+    { "arquivo": "src/data/capitulos/cap02.json", "antes": "{Vocês dois trabalham bem juntos|Vocês duas trabalham bem juntas}.", "depois": "Vocês dois trabalham bem juntos.", "motivo": "Fase 6G: o par é sempre do gênero oposto ao herói (Nyme ou Lino), então são sempre dois" },
+    { "arquivo": "src/data/capitulos/cap02.json", "antes": "E agora, quem está com cara de bobo?", "depois": "E agora, quem está com cara de {bobo|boba}?", "motivo": "Fase 6G: o par fala do herói" },
     { "arquivo": "src/data/textos.json (sonho)", "antes": "O escolhido…", "depois": "{O escolhido|A escolhida}…", "motivo": "a voz do sonho fala do herói; o texto era fixo" },
     { "arquivo": "src/data/textos.json (prólogo)", "antes": "\"O escolhido…\"", "depois": "\"{O escolhido|A escolhida}…\"", "motivo": "a mesma voz, no prólogo" },
     { "arquivo": "src/data/classes.json", "antes": "Arcanista (Mago) (feminino)", "depois": "Arcanista (Maga)", "motivo": "nome da classe da heroína na revelação e nos cards" },
@@ -24,7 +26,8 @@
     { "arquivo": "src/data/capitulos/cap01.json", "trecho": "Ele olha em volta, desconfiado", "motivo": "um NPC (ele)" },
     { "arquivo": "src/data/capitulos/cap01.json", "trecho": "Você sobe pelo barril", "motivo": "\"pelo\" é preposição" },
     { "arquivo": "src/data/capitulos/cap01.json", "trecho": "Kobanu fica em silêncio", "motivo": "o Kobanu" },
-    { "arquivo": "src/data/capitulos/cap02.json", "trecho": "não vou deixar a Nyme ficar muito perto", "motivo": "\"perto\" é advérbio" },
+    { "arquivo": "src/data/capitulos/cap02.json", "trecho": "ficar muito perto de você", "motivo": "\"perto\" é advérbio" },
+    { "arquivo": "src/data/capitulos/cap02.json", "trecho": "Vocês dois trabalham bem juntos.", "motivo": "Fase 6G: o herói e o par (sempre do gênero oposto): masculino plural correto" },
     { "arquivo": "src/data/capitulos/cap02.json", "trecho": "O velho Artho está ali", "motivo": "o Artho" },
     { "arquivo": "src/data/capitulos/cap02.json", "trecho": "E eu sou o Artho.", "motivo": "piada: o herói finge ser o Artho" },
     { "arquivo": "src/data/capitulos/cap02.json", "trecho": "como imaginar algo tão sangrento", "motivo": "\"algo\"" },
@@ -40,7 +43,7 @@
     { "arquivo": "src/data/textos.json", "trecho": "o velho clérigo do Templo", "motivo": "o Artho" },
     { "arquivo": "src/data/textos.json", "trecho": "Tarefa pronta para entregar", "motivo": "a tarefa" },
     { "arquivo": "src/data/tutorial.json", "trecho": "O jogo salva sozinho", "motivo": "o jogo" },
-    { "arquivo": "src/data/tutorial.json", "trecho": "Ela está se defendendo", "motivo": "a Nyme; gerúndio" },
+    { "arquivo": "src/data/tutorial.json", "trecho": "está se defendendo", "motivo": "o par; gerúndio" },
     { "arquivo": "src/screens/lateral.ts", "trecho": "Você toma impulso para pular", "motivo": "\"impulso\" é substantivo" }
   ]
 }

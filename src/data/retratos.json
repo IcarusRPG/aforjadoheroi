@@ -989,6 +989,10 @@
       "arquivo": "img/retratos/npc-kobanu.webp",
       "olhaPara": "direita"
     },
+    "npc-lino": {
+      "arquivo": "img/retratos/npc-lino.webp",
+      "olhaPara": "direita"
+    },
     "npc-nyme": {
       "arquivo": "img/retratos/npc-nyme.webp",
       "olhaPara": "direita"

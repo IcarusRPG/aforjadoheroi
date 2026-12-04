@@ -1,4 +1,4 @@
-import { dadosDeus } from '../narrativa/capitulo';
+import { dadosDeus, interpolar } from '../narrativa/capitulo';
 import { abrirCaderno } from './caderno';
 import { ASSETS, src } from '../core/assets';
 import { audio } from '../core/audio';
@@ -88,8 +88,10 @@ export function abrirCompendio(aba: 'personagens' | 'bestiario' | 'vozes' | 'ben
   const silhueta = () => h('span', { class: 'ci-img silhueta', 'aria-hidden': 'true' }, '?');
 
   function personagens() {
-    lista.replaceChildren(...COMPENDIO_DADOS.personagens.map((f: FichaPersonagem) => {
-      const lib = paragrafosLiberados(f);
+    lista.replaceChildren(...COMPENDIO_DADOS.personagens.map((ficha: FichaPersonagem) => {
+      // Fase 6G: a ficha do par (e quem o cita) com {par} e {par:x|y}; também as flexões do herói.
+      const f = { ...ficha, nome: interpolar(ficha.nome), raca: interpolar(ficha.raca), papel: interpolar(ficha.papel) };
+      const lib = paragrafosLiberados(ficha)?.map((t) => (t ? interpolar(t) : t)) ?? null;
       if (!lib) return item(T().desconhecido, '', silhueta(), true);
       const img = h('img', { class: 'ci-img', src: src(ASSETS.retratoNpc(f.id)), alt: '', draggable: 'false' });
       const b = item(f.nome, f.papel, img, false, () => abrirFicha([

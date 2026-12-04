@@ -1,7 +1,7 @@
 import DICAS from '../data/tutorial.json';
 import { audio } from './audio';
 import { atualizarConfig, getEstado } from './estado';
-import { textos } from './textos';
+import { fmt, textos } from './textos';
 import { h } from './ui';
 
 /**
@@ -104,7 +104,7 @@ function mostrar(d: Dica, ok: () => void) {
   const pular = h('button', { type: 'button', class: 'dica-pular-todas' }, T().pularTodas);
   const seta = h('span', { class: 'dica-seta', 'aria-hidden': 'true', hidden: true });
   const balao = h('div', { class: 'dica-balao', role: 'dialog', 'aria-label': T().rotulo, 'aria-live': 'polite' },
-    seta, h('div', { class: 'dica-corpo' }, icone, h('p', { class: 'dica-texto' }, ...comDestaques(d.texto))),
+    seta, h('div', { class: 'dica-corpo' }, icone, h('p', { class: 'dica-texto' }, ...comDestaques(fmt(d.texto, getEstado().personagem?.genero ?? 'm')))),
     h('div', { class: 'dica-botoes' }, entendi, pular));
   const el = h('div', { class: 'dica-tutorial', 'data-dica': d.id }, balao);
   document.body.append(el);

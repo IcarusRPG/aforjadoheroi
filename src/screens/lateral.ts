@@ -602,7 +602,7 @@ export function telaLateral(): Tela {
       });
       if (r.sucesso) { marcarFlag('coragem_escuro'); await falar('e-vontade-ok'); }
       else await falar('e-vontade-falha');
-      if (nivelRelacao(relacao('nyme')) === 'leal') await falar('e-nyme');
+      if (nivelRelacao(relacao('par')) === 'leal') await falar('e-par');
       emAcao = false;
       return;
     }

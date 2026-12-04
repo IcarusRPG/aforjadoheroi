@@ -2,11 +2,11 @@
   "_comentario": "Fase 6E · MODO DEV: os pontos de início. REGRA: todo ponto de save novo criado nas próximas fases (cena, mapa, parte, batalha) PRECISA entrar nesta lista, no grupo certo, com o estado mínimo para começar ali (ato, parte, cena, modo, local, flags, relações, itens, PV, PM e roupa). Ver também CLAUDE.md. Campos: `campanha` é mesclado sobre uma campanha nova; `nivel` 1 = antes da Forja (roupa comum), 3 = depois (forjado, roupa da classe, divindade e poderes); `tela` força a tela (senão, a do save); `batalha` abre a luta direto; `forja` começa a Forja numa etapa.",
   "flagsAjustaveis": [
     "salvou_aylin", "intimidou", "acalmou", "machucado", "missao_hulda", "missao_osric", "missao_kobanu",
-    "nyme_seguindo", "venceu_treino", "leu_livro_guerra", "leu_tres_livros",
+    "par_seguindo", "venceu_treino", "leu_livro_guerra", "leu_tres_livros",
     "implorou_artho", "quis_lutar", "obedeceu_artho",
     "caminho_tolerancia", "seguiu_a_luz", "levantou", "coragem_escuro", "visao_vista", "atravessou_solem"
   ],
-  "relacoesAjustaveis": ["nyme", "aylin", "artho"],
+  "relacoesAjustaveis": ["par", "aylin", "artho"],
   "grupos": [
     { "id": "prologo", "nome": "Prólogo" },
     { "id": "ato1", "nome": "Ato I" },
@@ -50,48 +50,48 @@
       "campanha": { "ato": 0, "parte": "templo", "cena": "c02-lamina", "modo": "falas", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "chegou_templo"], "local": { "tela": "capitulo" } }
     },
     {
-      "id": "treino-nyme", "grupo": "prologo", "nome": "O templo · O treino com a Nyme", "nivel": 1,
-      "campanha": { "ato": 0, "parte": "templo", "cena": "c02-nyme", "modo": "escolhas", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "chegou_templo"], "local": { "tela": "capitulo" } }
+      "id": "treino-par", "grupo": "prologo", "nome": "O templo · O treino com o par", "nivel": 1,
+      "campanha": { "ato": 0, "parte": "templo", "cena": "c02-par", "modo": "escolhas", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "chegou_templo"], "local": { "tela": "capitulo" } }
     },
     {
       "id": "templo-biblioteca", "grupo": "prologo", "nome": "O templo · A biblioteca (mapa)", "nivel": 1,
-      "campanha": { "ato": 0, "parte": "templo", "cena": "c02-artho", "modo": "escolhas", "atraso": 1, "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "chegou_templo", "nyme_seguindo", "treino_feito", "venceu_treino"], "local": { "tela": "mapa", "mapa": "templo-biblioteca" } }
+      "campanha": { "ato": 0, "parte": "templo", "cena": "c02-artho", "modo": "escolhas", "atraso": 1, "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "chegou_templo", "par_seguindo", "treino_feito", "venceu_treino"], "local": { "tela": "mapa", "mapa": "templo-biblioteca" } }
     },
     {
       "id": "tragedia", "grupo": "prologo", "nome": "O templo · A tragédia", "nivel": 1,
-      "campanha": { "ato": 0, "parte": "templo", "cena": "c02-tragedia", "modo": "falas", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "chegou_templo", "nyme_seguindo", "treino_feito", "venceu_treino", "leu_tres_livros", "artho_alcapao"], "local": { "tela": "capitulo" } }
+      "campanha": { "ato": 0, "parte": "templo", "cena": "c02-tragedia", "modo": "falas", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "chegou_templo", "par_seguindo", "treino_feito", "venceu_treino", "leu_tres_livros", "artho_alcapao"], "local": { "tela": "capitulo" } }
     },
     {
       "id": "alcapao", "grupo": "ato1", "nome": "Parte 1 · O alçapão", "nivel": 1,
-      "campanha": { "ato": 1, "parte": 1, "cena": "c1-01", "modo": "falas", "flags": ["fim_capitulo_02", "nyme_caiu"], "local": { "tela": "capitulo" } }
+      "campanha": { "ato": 1, "parte": 1, "cena": "c1-01", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu"], "local": { "tela": "capitulo" } }
     },
     {
       "id": "tunel", "grupo": "ato1", "nome": "Parte 2 · O túnel e a memória", "nivel": 1,
-      "campanha": { "ato": 1, "parte": 2, "cena": "inicio", "modo": "falas", "flags": ["fim_capitulo_02", "nyme_caiu", "desceu_alcapao", "obedeceu_artho"], "local": { "tela": "lateral" } }
+      "campanha": { "ato": 1, "parte": 2, "cena": "inicio", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho"], "local": { "tela": "lateral" } }
     },
     {
       "id": "tabuleiro-1", "grupo": "ato1", "nome": "Parte 3 · Os símbolos (tabuleiro 1)", "nivel": 1,
-      "campanha": { "ato": 1, "parte": 3, "cena": "inicio", "modo": "falas", "flags": ["fim_capitulo_02", "nyme_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa"], "local": { "tela": "lateral" } }
+      "campanha": { "ato": 1, "parte": 3, "cena": "inicio", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa"], "local": { "tela": "lateral" } }
     },
     {
       "id": "tabuleiro-2", "grupo": "ato1", "nome": "Parte 4 · O corredor de Sólem (tabuleiro 2)", "nivel": 1,
-      "campanha": { "ato": 1, "parte": 4, "cena": "inicio", "modo": "falas", "flags": ["fim_capitulo_02", "nyme_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia"], "local": { "tela": "lateral" } }
+      "campanha": { "ato": 1, "parte": 4, "cena": "inicio", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia"], "local": { "tela": "lateral" } }
     },
     {
       "id": "escuridao", "grupo": "ato1", "nome": "Parte 5 · A escuridão", "nivel": 1,
-      "campanha": { "ato": 1, "parte": 5, "cena": "inicio", "modo": "falas", "flags": ["fim_capitulo_02", "nyme_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem"], "local": { "tela": "lateral" } }
+      "campanha": { "ato": 1, "parte": 5, "cena": "inicio", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem"], "local": { "tela": "lateral" } }
     },
     {
       "id": "salao", "grupo": "ato1", "nome": "Parte 6 · O Salão da Forja", "nivel": 1,
-      "campanha": { "ato": 1, "parte": 6, "cena": "inicio", "modo": "falas", "flags": ["fim_capitulo_02", "nyme_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam"], "local": { "tela": "mapa", "mapa": "salao-forja" } }
+      "campanha": { "ato": 1, "parte": 6, "cena": "inicio", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam"], "local": { "tela": "mapa", "mapa": "salao-forja" } }
     },
     {
       "id": "transformacao", "grupo": "ato1", "nome": "Parte 6 · A transformação (depois da relíquia)", "nivel": 1, "forja": "transformacao",
-      "campanha": { "ato": 1, "parte": 6, "cena": null, "modo": "falas", "flags": ["fim_capitulo_02", "nyme_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao"], "coletados": ["salao:entrada", "salao:vozes"], "local": { "tela": "mapa", "mapa": "salao-forja" } }
+      "campanha": { "ato": 1, "parte": 6, "cena": null, "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao"], "coletados": ["salao:entrada", "salao:vozes"], "local": { "tela": "mapa", "mapa": "salao-forja" } }
     },
     {
       "id": "fim-ato1", "grupo": "ato1", "nome": "Fim do Ato I", "nivel": 3, "tela": "fimCapitulo",
-      "campanha": { "ato": 1, "parte": 6, "cena": null, "modo": "falas", "flags": ["fim_capitulo_02", "nyme_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao"], "coletados": ["salao:entrada", "salao:vozes"], "contadores": { "flechas": 2 }, "local": { "tela": "mapa", "mapa": "salao-forja" } }
+      "campanha": { "ato": 1, "parte": 6, "cena": null, "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao"], "coletados": ["salao:entrada", "salao:vozes"], "contadores": { "flechas": 2 }, "local": { "tela": "mapa", "mapa": "salao-forja" } }
     },
     {
       "id": "batalha-mirtilo", "grupo": "batalhas", "nome": "O Mirtilo", "nivel": 1,
@@ -109,9 +109,9 @@
       "batalha": { "batalha": "ratazanas", "vitoria": "f-kobanu-vitoria", "derrota": "f-kobanu-derrota", "retorno": "mapa" }
     },
     {
-      "id": "batalha-treino", "grupo": "batalhas", "nome": "O treino com a Nyme", "nivel": 1,
-      "campanha": { "ato": 0, "parte": "templo", "cena": "c02-nyme", "modo": "escolhas", "cenaAntesDaBatalha": "c02-nyme", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "chegou_templo"], "local": { "tela": "capitulo" } },
-      "batalha": { "batalha": "treino-nyme", "vitoria": "c02-depois-treino", "derrota": "c02-depois-treino", "retorno": "capitulo" }
+      "id": "batalha-treino", "grupo": "batalhas", "nome": "O treino com o par", "nivel": 1,
+      "campanha": { "ato": 0, "parte": "templo", "cena": "c02-par", "modo": "escolhas", "cenaAntesDaBatalha": "c02-par", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "chegou_templo"], "local": { "tela": "capitulo" } },
+      "batalha": { "batalha": "treino-par", "vitoria": "c02-depois-treino", "derrota": "c02-depois-treino", "retorno": "capitulo" }
     }
   ]
 }

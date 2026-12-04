@@ -15,6 +15,16 @@ const SFX_MP3 = new Set([
   'passos-afastando', 'gotejar', 'tocha', 'armadilha-estalo', 'tochas-acendendo', 'porta-antiga',
 ]);
 
+/**
+ * Fase 6G: o id genérico "par" (retrato, chibi, folha de batalha) e as cenas "cena-par-<chave>" viram os
+ * do par do save (Nyme ou Lino). Quem resolve é src/core/par.ts, que se registra aqui ao carregar.
+ */
+type ResolverPar = { id: () => string; cena: (chave: string) => string };
+let resolverPar: ResolverPar = { id: () => 'nyme', cena: (chave) => `cena-nyme-${chave}` };
+export function definirResolverPar(r: ResolverPar): void { resolverPar = r; }
+const idReal = (id: string): string => (id === 'par' ? resolverPar.id() : id);
+const cenaReal = (id: string): string => (id.startsWith('cena-par-') ? resolverPar.cena(id.slice('cena-par-'.length)) : id);
+
 /** Fase 6E: os caminhos de imagem do herói (busto, chibi, lateral, batalha, retrato) ficam em core/aparencia.ts. */
 export const ASSETS = {
   videoIntro: 'video/intro-icarus.mp4',
@@ -28,15 +38,15 @@ export const ASSETS = {
   /** Efeitos: WAV gerados por código; os reais (gravações, Fase 5C) em MP3. */
   sfx: (nome: string) => `sfx/${nome}.${SFX_MP3.has(nome) ? 'mp3' : 'wav'}`,
   musica: (id: string) => `music/${id}.mp3`,
-  cena: (id: string) => `img/cenas/${id}.webp`,
-  retratoNpc: (id: string, expressao?: string) => `img/retratos/npc-${id}${expressao ? `-${expressao}` : ''}.webp`,
+  cena: (id: string) => `img/cenas/${cenaReal(id)}.webp`,
+  retratoNpc: (id: string, expressao?: string) => `img/retratos/npc-${idReal(id)}${expressao ? `-${expressao}` : ''}.webp`,
   ameaca: (id: string) => `img/ameacas/${id}.webp`,
   /** Fundos de batalha em WebP (originais em assets-fonte/batalha-fundos; scripts/comprimir-imagens.mjs). */
   fundoBatalha: (id: string) => `img/batalha/fundos/${id}.webp`,
-  spriteBatalhaInimigo: (id: string) => `img/batalha/inimigos/${id}`,
+  spriteBatalhaInimigo: (id: string) => `img/batalha/inimigos/${idReal(id)}`,
   gameOver: 'img/telas/game-over.webp',
   item: (id: string) => `img/itens/${id}.png`,
-  chibi: (id: string) => `sprites/chibi-${id}.png`,
+  chibi: (id: string) => `sprites/chibi-${idReal(id)}.png`,
 } as const;
 
 export const SFX = [

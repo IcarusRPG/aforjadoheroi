@@ -72,7 +72,7 @@ test('intro (Fast 3G): a moldura do busto nunca aparece vazia e o busto nunca ap
   await page.locator('.loading-comecar').click();
   await expect.poll(async () => (await st(page)).tela, { timeout: 30_000 }).toBe('introFullmun');
   // Até a etapa chegar: a tela de carregamento (com a barra), nunca a intro pela metade.
-  const BUSTOS: Record<number, string> = { 6: 'artho', 9: 'nyme' };
+  const BUSTOS: Record<number, string> = { 6: 'artho', 9: 'par' };
   const erros: string[] = [];
   const conferir = async () => {
     const s = await st(page);

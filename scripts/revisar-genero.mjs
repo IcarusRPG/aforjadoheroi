@@ -91,8 +91,12 @@ const CHAVES = new RegExp(`\\{(${Object.keys(FLEXAO).join('|')})\\}`, 'g');
 const temChave = (s) => new RegExp(CHAVES.source).test(s);
 const temAB = (s) => /\{[^{}|"]*\|[^{}|"]*\}/.test(s);
 
+/** Fase 6G: cada gênero do herói com o seu par (herói + Nyme, heroína + Lino). */
+const PAR_JSON = JSON.parse(fs.readFileSync('src/data/personagens/par.json', 'utf8'));
+const PAR = Object.fromEntries(['m', 'f'].map((g) => { const d = PAR_JSON.personagens[PAR_JSON.porGenero[g]]; return [g, { nome: d.nome, genero: d.genero }]; }));
+
 export function render(texto, g) {
-  return flexionar(texto, g)
+  return flexionar(texto, g, PAR[g])
     .replace(CHAVES, (_m, k) => FLEXAO[k][g])
     .replace(/\{nome\}/g, g === 'f' ? 'Liraen' : 'Thaelion')
     .replace(/\{[Dd]ivindade\}/g, 'Sólem');
@@ -103,7 +107,7 @@ export function render(texto, g) {
 const rel = (f) => path.relative(RAIZ, f).replace(/\\/g, '/');
 const flexoes = TODOS.filter((e) => temAB(e.texto) || temChave(e.texto)).map((e) => {
   const m = render(e.texto, 'm'), f = render(e.texto, 'f');
-  const erros = [...paresProibidos(m, PROIBIDOS), ...paresProibidos(f, PROIBIDOS)];
+  const erros = [...paresProibidos(m, PROIBIDOS, 'm'), ...paresProibidos(f, PROIBIDOS, 'f')];
   return { ...e, m, f, erros };
 });
 

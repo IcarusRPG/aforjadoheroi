@@ -1,12 +1,14 @@
 {
-  "_sobre": "Fase 6C: pares que nunca podem aparecer num texto renderizado (herói ou heroína). 'pares' são trechos exatos; as quatro listas geram as combinações 'determinante + substantivo' do gênero errado (ex.: 'o filha', 'um guerreira', 'a filho'). Para aumentar, é só acrescentar palavras.",
+  "_sobre": "Fase 6C: pares que nunca podem aparecer num texto renderizado (herói ou heroína). 'pares' são trechos exatos; as quatro listas geram as combinações 'determinante + substantivo' do gênero errado (ex.: 'o filha', 'um guerreira', 'a filho'). Para aumentar, é só acrescentar palavras. Fase 6G: o par (Nyme com herói, Lino com heroína) também entra nos pares, e 'parErrado' é o nome que nunca aparece com cada gênero do herói.",
   "pares": [
     "Bom menina", "Boa menino", "Bem-vindo, heroína", "Bem-vinda, herói",
     "cansado e sozinha", "cansada e sozinho", "menina corajoso", "menino corajosa",
-    "guerreira corajoso", "guerreiro corajosa", "filha querido", "filho querida"
+    "guerreira corajoso", "guerreiro corajosa", "filha querido", "filho querida",
+    "o Nyme", "a Lino", "meia-elfo", "meio-elfa"
   ],
   "determinantesMasc": ["o", "um", "bom", "meu", "seu", "teu", "este", "esse", "aquele", "pequeno", "querido", "caro", "pobre do", "nosso"],
   "substantivosFem": ["menina", "filha", "heroína", "guerreira", "garota", "moça", "paladina", "ladina", "monja", "escolhida", "pistoleira", "patrulheira", "mística", "neta", "aprendiz-mulher"],
   "determinantesFem": ["a", "uma", "boa", "minha", "sua", "tua", "esta", "essa", "aquela", "pequena", "querida", "cara", "nossa"],
-  "substantivosMasc": ["menino", "filho", "herói", "guerreiro", "garoto", "moço", "paladino", "ladino", "monge", "escolhido", "pistoleiro", "patrulheiro", "místico", "neto"]
+  "substantivosMasc": ["menino", "filho", "herói", "guerreiro", "garoto", "moço", "paladino", "ladino", "monge", "escolhido", "pistoleiro", "patrulheiro", "místico", "neto"],
+  "parErrado": { "m": ["Lino"], "f": ["Nyme"] }
 }

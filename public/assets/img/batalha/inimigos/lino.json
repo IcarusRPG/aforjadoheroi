@@ -1,0 +1,23 @@
+{
+  "quadro": {
+    "largura": 92,
+    "altura": 80
+  },
+  "base": 78,
+  "poses": {
+    "parado": 0,
+    "ataque": 1,
+    "atingido": 2,
+    "defendendo": 3,
+    "caido": 4,
+    "rindo": 5
+  },
+  "altura": {
+    "parado": 76,
+    "ataque": 74,
+    "atingido": 76,
+    "defendendo": 72,
+    "caido": 57,
+    "rindo": 75
+  }
+}

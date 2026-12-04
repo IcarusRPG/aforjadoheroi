@@ -544,7 +544,7 @@ test('treino com Nyme: a Rasteira vence o teste oposto e encerra o treino; os PV
   expect(s.inimigos[0].pose).toBe('caida');
   expect(s.flags).toEqual(expect.arrayContaining(['venceu_treino_rasteira']));
   expect(s.flags).not.toContain('venceu_treino');
-  expect(s.relacoes.nyme).toBe(3);
+  expect(s.relacoes.par).toBe(3);
   expect(s.musica.faixa).not.toBe('music/vitoria.mp3');
   await page.locator('.batalha-continuar').click();
   await expect.poll(async () => (await st(page)).cena, { timeout: 20_000 }).toBe('c02-depois-treino');
@@ -569,7 +569,7 @@ test('treino com Nyme: vencer pelos PV e perder pelos PV', { tag: ['@cap01'] }, 
   await expect.poll(async () => (await st(page)).cena, { timeout: 20_000 }).toBe('c02-depois-treino');
   expect((await st(page)).pv).toBe(9);
   // Perder pelos PV: de novo, com o herói em 7 (metade de 12 = 6)
-  await f(page, 'goto', 'c02-nyme');
+  await f(page, 'goto', 'c02-par');
   await escolher(page, 'Vamos lá');
   await expect.poll(async () => (await st(page)).tela, { timeout: 30_000 }).toBe('batalha');
   await vezDoHeroi(page, 'rasteira');
@@ -592,7 +592,7 @@ test('biblioteca: falas da Nyme na ordem, os 3 livros (Artho +1), pista do sonho
   test.setTimeout(420_000);
   await semear(page, MAPA('templo-biblioteca', { capitulo: 2, cena: 'c02-artho', atraso: 1, flags: ['nyme_seguindo', 'pista_sonho', 'sem_reclamar', 'venceu_treino'] }));
   await noMapa(page, 'templo-biblioteca');
-  expect((await st(page)).seguidores.map((x: { id: string }) => x.id)).toEqual(['nyme']);
+  expect((await st(page)).seguidores.map((x: { id: string }) => x.id)).toEqual(['par']);
   // Alçapão trancado antes da hora
   await falarCom(page, 'obj:alcapao');
   await ateTexto(page, 'Trancado, como sempre. Só o Artho tem a chave.');
@@ -629,9 +629,9 @@ test('biblioteca: falas da Nyme na ordem, os 3 livros (Artho +1), pista do sonho
   }
   expect(cenas).toEqual(['t-estante-1', 't-estante-2', 't-estante-3', 't-estantes-fim']);
   const s = await st(page);
-  expect(s.flags).toEqual(expect.arrayContaining(['carinho_nyme', 'alcapao_liberado', 'leu_tres_livros']));
+  expect(s.flags).toEqual(expect.arrayContaining(['carinho_par', 'alcapao_liberado', 'leu_tres_livros']));
   expect(s.relacoes.artho).toBe(3);
-  expect(s.relacoes.nyme).toBe(5);
+  expect(s.relacoes.par).toBe(5);
   expect(s.toasts).toContain('Artho ♥ +1');
   // O alçapão agora tem o "!" e abre o frame em tela cheia
   await falarCom(page, 'obj:alcapao');
@@ -674,11 +674,11 @@ test('save antigo da Fase 3 (parado em "Capítulo 02 · Em breve") migra para o 
   const s = await st(page);
   expect(s.atraso).toBe(2);
   expect(s.inventario).toEqual({});
-  expect(s.relacoes).toMatchObject({ artho: 2, nyme: 2, aylin: 1, kobanu: 0 });
+  expect(s.relacoes).toMatchObject({ artho: 2, par: 2, aylin: 1, kobanu: 0 });
   expect(s.capitulo).toBe(1);
   expect(s.parte).toBe('templo');
   const salvo = await page.evaluate(() => ((a) => ({ ...(a?.jogo ?? {}), versaoSave: a?.versaoSave, config: JSON.parse(localStorage.getItem('fdg.opcoes') ?? '{}') }))(JSON.parse(localStorage.getItem('fdg.save.teste1.auto') ?? 'null')));
-  expect(salvo.versaoSave).toBe(7);
+  expect(salvo.versaoSave).toBe(8);
 });
 
 test('modo de ajuste (F2) nos três mapas novos', { tag: ['@cap01'] }, async ({ page }, info) => {

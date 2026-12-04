@@ -231,7 +231,7 @@ export function criarPalco(o: OpcoesPalco): Palco {
     if (!f.quem) return { nome: null, classe: 'narracao' };
     if (f.quem === 'pensamento') return { nome: null, classe: 'pensamento' };
     if (f.quem === 'heroi') return { nome: p?.nome ?? '', classe: 'heroi' };
-    return { nome: NOMES_NPC[f.quem]?.nome ?? f.quem, classe: 'npc' };
+    return { nome: interpolar(NOMES_NPC[f.quem]?.nome ?? f.quem), classe: 'npc' };
   }
 
   /** NPC em cena na conversa e se o herói já falou nela (os dois bustos aparecem conversando). */
@@ -283,7 +283,7 @@ export function criarPalco(o: OpcoesPalco): Palco {
     // Fase 6: de frente um para o outro. O NPC (à esquerda) olha para a direita; se o busto olha para o
     // outro lado, a imagem é espelhada (scaleX(-1)).
     busto.classList.toggle('espelhado', precisaEspelhar(retrato, 'npc'));
-    busto.alt = NOMES_NPC[id]?.nome ?? id;
+    busto.alt = interpolar(NOMES_NPC[id]?.nome ?? id);
     busto.hidden = false;
     return 'ok';
   }

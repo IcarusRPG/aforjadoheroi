@@ -30,7 +30,7 @@ const ROUPAS = {
 };
 const ROUPAS_JOGO = ['comum', 'guerreiro', 'paladino', 'ladino', 'monge', 'arcanista'];
 const EXPRESSOES = ['normal', 'choque', 'determinado', 'dor', 'raiva'];
-const NPCS = { artho: 'artho', aylin: 'aylin', dagna: 'dagna', gerulf: 'gerulf', kobanu: 'kobanu', nyme: 'nyme', osric: 'osric', selene: 'selene', tobias: 'tobias', vohulda: 'vo-hulda' };
+const NPCS = { artho: 'artho', aylin: 'aylin', dagna: 'dagna', gerulf: 'gerulf', kobanu: 'kobanu', lino: 'lino', nyme: 'nyme', osric: 'osric', selene: 'selene', tobias: 'tobias', vohulda: 'vo-hulda' };
 const chave = (s) => s.normalize('NFC').toLowerCase();
 
 const foraDoPadrao = [];

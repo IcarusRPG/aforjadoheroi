@@ -10,7 +10,7 @@ import { classePorId, nomeDaClasse } from '../core/classes';
 
 /**
  * "Fim do Prólogo — Amanhecer Tardio" (ou "Fim do Ato I — …"), com um resumo único das partes (até 8
- * linhas, pelas flags; a Nyme por último). O Continuar salva o avanço para o ato seguinte (ato: 1,
+ * linhas, pelas flags; o par por último). O Continuar salva o avanço para o ato seguinte (ato: 1,
  * parte: 1, cena: "inicio") com o estado do herói (PV atual e flags).
  */
 /**

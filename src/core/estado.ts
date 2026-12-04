@@ -7,6 +7,7 @@ import { levarAntigosNosTestes } from '../nuvem/conta';
 import { roupaInicial, type Roupa } from './aparencia';
 import { atributosComBonus, bonusVazio, normalizarBencaos, type BonusPermanentes, type RegistroBencao } from '../segredos/bonus';
 import type { Equipado, EscolhasNivel3 } from '../regras/nivel3';
+import { migrarPar, prepararPar, type IdPar } from './par';
 
 /**
  * Estado do jogo em memória. As opções ficam em `fdg.opcoes`; o resto (herói, sonho, campanha e tempo
@@ -51,6 +52,8 @@ export interface Personagem {
   equipado?: Equipado;
   /** Fase 6G: já viu o vídeo do renascimento nesta jornada (o "Pular" sai em 3 s, não em 8 s). */
   viuVideoForja?: boolean;
+  /** Fase 6G: o par (Nyme com herói, Lino com heroína), decidido na criação; nunca muda (core/par.ts). */
+  par?: IdPar;
 }
 
 /** Atributos da ficha: os da criação (`atributosFinais`, que nunca mudam) + os das bênçãos de Alétris. */
@@ -184,7 +187,7 @@ export interface ProgressoCompendio {
 
 /** Relações iniciais (Fase 4). Também usadas na migração de saves antigos. */
 export const RELACOES_INICIAIS: Readonly<Record<string, number>> = {
-  artho: 2, nyme: 2, aylin: 1, 'vo-hulda': 0, osric: 0, kobanu: 0, gerulf: 0, tobias: 0, selene: 0, dagna: 0,
+  artho: 2, par: 2, aylin: 1, 'vo-hulda': 0, osric: 0, kobanu: 0, gerulf: 0, tobias: 0, selene: 0, dagna: 0,
 };
 
 export interface EstadoJogo {
@@ -263,6 +266,8 @@ function migrar(c: Campanha, versao: number | undefined): Campanha {
     else Object.assign(v, { ato: 1, parte: 1, cena: 'inicio', modo: 'falas', local: { tela: 'capitulo' } });
     delete v.capitulo;
   }
+  // Fase 6G (versaoSave 8): o que era da Nyme (flags, cenas, relação, Compêndio) passa a ser do "par".
+  if ((versao ?? 1) < 8) migrarPar(m);
   if (m.ato === 0 && typeof m.parte !== 'string') m.parte = 'fullmun';
   if (m.ato >= 1 && typeof m.parte !== 'number') m.parte = 1;
   return m;
@@ -288,7 +293,8 @@ export function atualizarPersonagem(parcial: Partial<Personagem>): void {
 /** Normaliza o jogo de um save (de qualquer versão) para o formato atual. */
 function lerJogo(dados: Partial<EstadoJogo> & { versaoSave?: number }): Pick<EstadoJogo, 'personagem' | 'sonho' | 'campanha' | 'tempoDeJogo'> {
   const base = padrao();
-  return {
+  // Fase 6G: o par do personagem (saves sem o campo: pelo gênero; heroína antiga → Lino, com aviso).
+  return prepararPar({
     personagem: dados.personagem ? vestir(normalizarBencaos(dados.personagem as Personagem), dados.campanha ? migrar(dados.campanha as Campanha, dados.versaoSave) : null) : null,
     sonho: {
       concluido: dados.sonho?.concluido === true,
@@ -296,7 +302,7 @@ function lerJogo(dados: Partial<EstadoJogo> & { versaoSave?: number }): Pick<Est
     },
     campanha: dados.campanha ? migrar(dados.campanha as Campanha, dados.versaoSave) : base.campanha,
     tempoDeJogo: typeof dados.tempoDeJogo === 'number' && dados.tempoDeJogo >= 0 ? Math.floor(dados.tempoDeJogo) : 0,
-  };
+  });
 }
 
 /** O jogo de um slot, com a versão do save (sem ela, a migração da Fase 4 trataria a campanha como antiga). */

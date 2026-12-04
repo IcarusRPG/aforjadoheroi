@@ -26,7 +26,7 @@
     },
     {
       "flag": "quis_lutar",
-      "texto": "Você quis voltar e lutar pela Nyme. Artho não deixou."
+      "texto": "Você quis voltar e lutar {par:pela|pelo} {par}. Artho não deixou."
     },
     {
       "flag": "obedeceu_artho",
@@ -132,7 +132,7 @@
           "vai_para": "c1-02-implorou"
         },
         {
-          "texto": "“Eu vou lutar! A Nyme…”",
+          "texto": "“Eu vou lutar! {par:A|O} {par}…”",
           "efeitos": {
             "flag": "quis_lutar"
           },
@@ -172,7 +172,7 @@
         {
           "quem": "heroi",
           "expressao": "raiva",
-          "texto": "Eu vou lutar! A Nyme…"
+          "texto": "Eu vou lutar! {par:A|O} {par}…"
         },
         {
           "texto": "Ele segura o seu rosto com as duas mãos.",
@@ -180,7 +180,7 @@
         },
         {
           "quem": "artho",
-          "texto": "A Nyme escolheu proteger você. Não torne a escolha dela em vão."
+          "texto": "{par:A|O} {par} escolheu proteger você. Não torne a escolha {par:dela|dele} em vão."
         }
       ],
       "musica": "tragedia@34*0.35",
@@ -695,7 +695,7 @@
       }
     },
     {
-      "id": "e-nyme",
+      "id": "e-par",
       "falas": [
         {
           "quem": "pensamento",

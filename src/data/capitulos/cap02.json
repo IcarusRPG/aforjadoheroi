@@ -13,20 +13,20 @@
     "numero": 1,
     "titulo": "Provação Sob a Luz"
   },
-  "fundoFim": "cena-nyme-porta",
+  "fundoFim": "cena-par-porta",
   "musicaFim": null,
   "resumo": [
     {
       "flag": "venceu_treino_rasteira",
-      "texto": "Você derrubou a Nyme com uma rasteira."
+      "texto": "Você derrubou {par:a|o} {par} com uma rasteira."
     },
     {
       "flag": "venceu_treino",
-      "texto": "Você venceu a Nyme no treino."
+      "texto": "Você venceu {par:a|o} {par} no treino."
     },
     {
       "flag": "perdeu_treino",
-      "texto": "A Nyme venceu o treino."
+      "texto": "{par:A|O} {par} venceu o treino."
     },
     {
       "flag": "cesto_entregue",
@@ -50,8 +50,8 @@
       "texto": "Você perguntou sobre o alçapão."
     },
     {
-      "flag": "nyme_caiu",
-      "texto": "A Nyme deu a vida pela vila."
+      "flag": "par_caiu",
+      "texto": "{par:A|O} {par} deu a vida pela vila."
     }
   ],
   "cenas": [
@@ -98,7 +98,7 @@
       "fundo": "cena-templo-porta",
       "musica": "fullmun",
       "seguir": {
-        "vai_para": "c02-nyme"
+        "vai_para": "c02-par"
       }
     },
     {
@@ -114,7 +114,7 @@
         "flag": "girou"
       },
       "seguir": {
-        "vai_para": "c02-nyme"
+        "vai_para": "c02-par"
       }
     },
     {
@@ -127,43 +127,43 @@
       "fundo": "cena-templo-porta",
       "musica": "fullmun",
       "seguir": {
-        "vai_para": "c02-nyme"
+        "vai_para": "c02-par"
       }
     },
     {
-      "id": "c02-nyme",
+      "id": "c02-par",
       "falas": [
         {
           "texto": "Você está {atrasado|atrasada} mais uma vez, {nome}. {Atrasado|Atrasada} e {desligado|desligada}. Se eu não te conhecesse, diria que você está {perdido|perdida}.",
-          "quem": "nyme"
+          "quem": "par"
         },
         {
-          "texto": "Nyme. Sua amiga de longa data, um pouco mais alta que você, os cabelos entre o loiro e o castanho balançando ao vento. Ela aprendeu a lutar ao seu lado, com Bran e Liessa. Hoje é guarda de Füllmun; você escolheu os livros."
+          "texto": "{par}. {par:Sua amiga|Seu amigo} de longa data, um pouco {par:mais alta|mais alto} que você, os cabelos entre o loiro e o castanho balançando ao vento. {par:Ela|Ele} aprendeu a lutar ao seu lado, com Bran e Liessa. Hoje é {par:guarda de Füllmun|guarda do templo}; você escolheu os livros."
         },
         {
           "texto": "Hm. Pelo menos esse giro foi rápido.",
-          "quem": "nyme",
+          "quem": "par",
           "requer": {
             "flag": "girou"
           }
         },
         {
-          "texto": "Nyme embainha a espada com um sorriso."
+          "texto": "{par} embainha a espada com um sorriso."
         },
         {
           "texto": "Treino rápido? Como nos velhos tempos.",
-          "quem": "nyme"
+          "quem": "par"
         }
       ],
       "fundo": "cena-templo-porta",
       "musica": "fullmun",
       "aoEntrar": {
-        "conhecer": "nyme"
+        "conhecer": "par"
       },
       "escolhas": [
         {
           "texto": "“Eu sempre {atrasado|atrasada} e você sempre confiante. Vamos lá.”",
-          "batalha": "treino-nyme",
+          "batalha": "treino-par",
           "vitoria": "c02-depois-treino",
           "derrota": "c02-depois-treino"
         },
@@ -178,13 +178,13 @@
       "falas": [
         {
           "texto": "Então morra lutando.",
-          "quem": "nyme"
+          "quem": "par"
         }
       ],
       "fundo": "cena-templo-porta",
       "musica": "fullmun",
       "seguir": {
-        "batalha": "treino-nyme",
+        "batalha": "treino-par",
         "vitoria": "c02-depois-treino",
         "derrota": "c02-depois-treino",
         "texto": "Lutar"
@@ -194,7 +194,7 @@
       "id": "c02-depois-treino",
       "falas": [
         {
-          "texto": "Num gesto rápido, você prende a Nyme no chão.",
+          "texto": "Num gesto rápido, você prende {par:a|o} {par} no chão.",
           "requer": {
             "algumaFlag": [
               "venceu_treino_rasteira",
@@ -213,7 +213,7 @@
           }
         },
         {
-          "texto": "Por um instante, você fica olhando para ela. Os olhos claros arregalados de surpresa, cada traço como se tivesse sido desenhado com cuidado. O tempo parece parar.",
+          "texto": "Por um instante, você fica olhando para {par:ela|ele}. Os olhos claros arregalados de surpresa, cada traço como se tivesse sido desenhado com cuidado. O tempo parece parar.",
           "requer": {
             "algumaFlag": [
               "venceu_treino_rasteira",
@@ -222,7 +222,7 @@
           }
         },
         {
-          "texto": "Então a voz da Aylin ecoa na sua cabeça: “Mas mesmo assim, não vou deixar a Nyme ficar muito perto de você!”",
+          "texto": "Então a voz da Aylin ecoa na sua cabeça: “Mas mesmo assim, não vou deixar {par:a|o} {par} ficar muito perto de você!”",
           "requer": {
             "algumaFlag": [
               "venceu_treino_rasteira",
@@ -231,7 +231,7 @@
           }
         },
         {
-          "texto": "Seu rosto esquenta. É o que basta: a Nyme gira o corpo e inverte as posições.",
+          "texto": "Seu rosto esquenta. É o que basta: {par:a|o} {par} gira o corpo e inverte as posições.",
           "requer": {
             "algumaFlag": [
               "venceu_treino_rasteira",
@@ -240,14 +240,14 @@
           }
         },
         {
-          "texto": "A Nyme passa a perna por trás da sua e você vai ao chão, com ela por cima, sorrindo.",
+          "texto": "{par:A|O} {par} passa a perna por trás da sua e você vai ao chão, com {par:ela|ele} por cima, sorrindo.",
           "requer": {
             "flag": "perdeu_treino"
           }
         },
         {
-          "texto": "E agora, quem está com cara de bobo?",
-          "quem": "nyme"
+          "texto": "E agora, quem está com cara de {bobo|boba}?",
+          "quem": "par"
         }
       ],
       "fundo": "cena-templo-porta",
@@ -347,7 +347,7 @@
           "limite": 3
         },
         {
-          "texto": "Nyme arregala os olhos: “A Aylin? O que aconteceu com a Aylin?” A explicação fica para a biblioteca."
+          "texto": "{par} arregala os olhos: “A Aylin? O que aconteceu com a Aylin?” A explicação fica para a biblioteca."
         },
         {
           "texto": "Pouco atraso, para os seus padrões. Quase um milagre de Sólem.",
@@ -419,7 +419,7 @@
           "quem": "heroi"
         },
         {
-          "texto": "Hoje você vai limpar a biblioteca. Mas não estará {sozinho|sozinha}. Nyme vai com você.",
+          "texto": "Hoje você vai limpar a biblioteca. Mas não estará {sozinho|sozinha}. {par} vai com você.",
           "quem": "artho",
           "requer": {
             "atrasoFinal": [
@@ -429,7 +429,7 @@
           }
         },
         {
-          "texto": "Hoje você vai esfregar o piso do salão principal. Depois, a biblioteca. Mas não estará {sozinho|sozinha}. Nyme vai com você.",
+          "texto": "Hoje você vai esfregar o piso do salão principal. Depois, a biblioteca. Mas não estará {sozinho|sozinha}. {par} vai com você.",
           "quem": "artho",
           "requer": {
             "atrasoFinal": [
@@ -439,7 +439,7 @@
           }
         },
         {
-          "texto": "Hoje você vai esfregar o salão principal, polir o altar de Sólem e, depois, limpar a biblioteca. Mas não estará {sozinho|sozinha}. Nyme vai com você.",
+          "texto": "Hoje você vai esfregar o salão principal, polir o altar de Sólem e, depois, limpar a biblioteca. Mas não estará {sozinho|sozinha}. {par} vai com você.",
           "quem": "artho",
           "requer": {
             "atrasoFinal": [
@@ -450,7 +450,7 @@
         },
         {
           "texto": "Eu? O que eu fiz?",
-          "quem": "nyme"
+          "quem": "par"
         },
         {
           "texto": "Bagunça na frente do templo.",
@@ -469,7 +469,7 @@
           "efeitos": {
             "flag": [
               "sem_reclamar",
-              "nyme_seguindo"
+              "par_seguindo"
             ]
           },
           "mapa": "templo-salao"
@@ -477,7 +477,7 @@
         {
           "texto": "“Justo hoje, Artho?”",
           "efeitos": {
-            "flag": "nyme_seguindo"
+            "flag": "par_seguindo"
           },
           "mapa": "templo-salao"
         },
@@ -486,10 +486,10 @@
           "efeitos": {
             "flag": [
               "reclamou",
-              "nyme_seguindo"
+              "par_seguindo"
             ],
             "relacao": {
-              "nyme": -1
+              "par": -1
             }
           },
           "vai_para": "c02-reclamou"
@@ -501,7 +501,7 @@
       "falas": [
         {
           "texto": "Lá vem…",
-          "quem": "nyme"
+          "quem": "par"
         }
       ],
       "fundo": "cena-templo-porta",
@@ -516,7 +516,7 @@
       "falas": [
         {
           "texto": "E essa lama? Isso é sangue, {nome}? O que você aprontou?",
-          "quem": "nyme"
+          "quem": "par"
         }
       ],
       "seguir": {
@@ -601,11 +601,11 @@
       }
     },
     {
-      "id": "t-nyme-retorno",
+      "id": "t-par-retorno",
       "falas": [
         {
           "texto": "Anda, {nome}. Esse chão não se limpa sozinho.",
-          "quem": "nyme"
+          "quem": "par"
         }
       ],
       "seguir": {
@@ -646,14 +646,14 @@
       "falas": [
         {
           "texto": "Viu? Eu disse que você ainda não estava {pronto|pronta} pra mim.",
-          "quem": "nyme",
+          "quem": "par",
           "requer": {
             "flag": "perdeu_treino"
           }
         },
         {
           "texto": "Você ainda acha que venceu a luta de hoje? Eu só caí porque deixei!",
-          "quem": "nyme",
+          "quem": "par",
           "requer": {
             "semFlag": "perdeu_treino"
           }
@@ -679,7 +679,7 @@
         },
         {
           "texto": "O quê? O que aconteceu com ela?",
-          "quem": "nyme"
+          "quem": "par"
         },
         {
           "texto": "Um porco azul fugiu do chiqueiro do Gerulf. Ela estava encurralada.",
@@ -687,15 +687,15 @@
         },
         {
           "texto": "E o que ela disse depois que você a salvou?",
-          "quem": "nyme"
+          "quem": "par"
         }
       ],
       "escolhas": [
         {
-          "texto": "Imitar a Aylin, mãos na cintura: “Mesmo sendo salva por você, não vou deixar a Nyme ficar muito perto de você!”",
+          "texto": "Imitar a Aylin, mãos na cintura: “Mesmo sendo salva por você, não vou deixar {par:a|o} {par} ficar muito perto de você!”",
           "efeitos": {
             "relacao": {
-              "nyme": 1
+              "par": 1
             }
           },
           "vai_para": "t-estante-2-riso"
@@ -722,11 +722,11 @@
       "falas": [
         {
           "texto": "Mal ela sabe que foi por causa dela que a gente ganhou mais um tempinho junto…",
-          "quem": "nyme"
+          "quem": "par"
         },
         {
-          "texto": "Sabe, {nome}… eu gosto da sua presença perto de mim. Eu me sinto… querida e segura.",
-          "quem": "nyme"
+          "texto": "Sabe, {nome}… eu gosto da sua presença perto de mim. Eu me sinto… {par:querida e segura|querido e seguro}.",
+          "quem": "par"
         }
       ],
       "escolhas": [
@@ -734,9 +734,9 @@
           "texto": "“Eu… eu também gosto de você… quer dizer, de estar com você. É sempre bom, sabe?”",
           "efeitos": {
             "relacao": {
-              "nyme": 1
+              "par": 1
             },
-            "flag": "carinho_nyme"
+            "flag": "carinho_par"
           },
           "vai_para": "t-estante-2c"
         },
@@ -762,11 +762,11 @@
       "id": "t-estante-3",
       "falas": [
         {
-          "texto": "A Nyme puxa um livro grosso da prateleira, ainda envergonhada."
+          "texto": "{par:A|O} {par} puxa um livro grosso da prateleira, ainda {par:envergonhada|envergonhado}."
         },
         {
           "texto": "Olha isso. Fala da primeira guerra divina em Icarus. Os devotos de Béllica, Odíncia e Nocturna marchavam para aniquilar qualquer seguidor dos Baldurs. Será que isso realmente aconteceu?",
-          "quem": "nyme"
+          "quem": "par"
         }
       ],
       "aoEntrar": {
@@ -805,11 +805,11 @@
       "id": "t-estante-3-sonho",
       "falas": [
         {
-          "texto": "A Nyme te olha de um jeito estranho."
+          "texto": "{par:A|O} {par} te olha de um jeito estranho."
         },
         {
           "texto": "Você anda lendo demais, {nome}.",
-          "quem": "nyme"
+          "quem": "par"
         }
       ],
       "seguir": {
@@ -838,22 +838,22 @@
           "texto": "Você não percebe quando Artho entrou. Ele observa vocês dois, com um meio sorriso."
         },
         {
-          "texto": "{Vocês dois trabalham bem juntos|Vocês duas trabalham bem juntas}.",
+          "texto": "Vocês dois trabalham bem juntos.",
           "quem": "artho"
         },
         {
           "texto": "Os dois ficam vermelhos e fingem espanar o mesmo livro."
         },
         {
-          "texto": "E nem reclamou. Tô impressionada.",
-          "quem": "nyme",
+          "texto": "E nem reclamou. Tô {par:impressionada|impressionado}.",
+          "quem": "par",
           "requer": {
             "flag": "sem_reclamar"
           },
           "efeitos": {
-            "uma_vez": "nyme-sem-reclamar",
+            "uma_vez": "par-sem-reclamar",
             "relacao": {
-              "nyme": 1
+              "par": 1
             }
           }
         },
@@ -913,7 +913,7 @@
               "artho": 1
             }
           },
-          "vai_para": "t-alcapao-nyme"
+          "vai_para": "t-alcapao-par"
         },
         {
           "texto": "Exigir saber",
@@ -923,31 +923,31 @@
               "artho": -1
             }
           },
-          "vai_para": "t-alcapao-nyme"
+          "vai_para": "t-alcapao-par"
         }
       ]
     },
     {
-      "id": "t-alcapao-nyme",
+      "id": "t-alcapao-par",
       "falas": [
         {
-          "texto": "A Nyme sorri, orgulhosa da sua coragem. Mas algo no ar fica mais denso. Ela decide deixar vocês dois a sós."
+          "texto": "{par:A|O} {par} sorri, {par:orgulhosa|orgulhoso} da sua coragem. Mas algo no ar fica mais denso. {par:Ela|Ele} decide deixar vocês dois a sós."
         },
         {
-          "texto": "Ela te abraça e te dá um beijo no rosto."
+          "texto": "{par:Ela|Ele} te abraça e te dá um beijo no rosto."
         },
         {
           "texto": "Nos vemos mais tarde, {nome}.",
-          "quem": "nyme"
+          "quem": "par"
         },
         {
-          "texto": "Ela sai pela porta."
+          "texto": "{par:Ela|Ele} sai pela porta."
         }
       ],
       "fundo": "cena-alcapao",
       "visual": "alcapao",
       "aoEntrar": {
-        "flag": "nyme_saiu"
+        "flag": "par_saiu"
       },
       "seguir": {
         "vai_para": "t-alcapao-artho"
@@ -960,7 +960,7 @@
       },
       "falas": [
         {
-          "texto": "Artho observa a Nyme sair, em silêncio, como se esperasse exatamente por isso. Quando volta a olhar para você, o olhar é sério, quase pesaroso."
+          "texto": "Artho observa {par:a|o} {par} sair, em silêncio, como se esperasse exatamente por isso. Quando volta a olhar para você, o olhar é sério, quase pesaroso."
         },
         {
           "texto": "Então…? Eu estou {pronto|pronta}.",
@@ -1025,11 +1025,11 @@
           "abafar": true
         },
         {
-          "texto": "No fim do salão, a Nyme já está na porta do templo, a espada firme na mão.",
+          "texto": "No fim do salão, {par:a|o} {par} já está na porta do templo, a espada firme na mão.",
           "velocidade": 48
         },
         {
-          "texto": "Ela se vira para trás e olha para vocês, como quem diz: eu cuido disso.",
+          "texto": "{par:Ela|Ele} se vira para trás e olha para vocês, como quem diz: eu cuido disso.",
           "velocidade": 48
         },
         {
@@ -1039,7 +1039,7 @@
         },
         {
           "texto": "O mundo volta de repente.",
-          "fundo": "cena-nyme-flecha1",
+          "fundo": "cena-par-flecha1",
           "corte": true,
           "visual": "normal",
           "loop": null,
@@ -1053,7 +1053,7 @@
         },
         {
           "texto": "Depois outra.",
-          "fundo": "cena-nyme-flecha2",
+          "fundo": "cena-par-flecha2",
           "corte": true,
           "visual": "normal",
           "som": "flecha-nyme",
@@ -1062,8 +1062,8 @@
           "tremor": true
         },
         {
-          "texto": "A espada da Nyme escorrega dos dedos dela…",
-          "fundo": "cena-nyme-espada",
+          "texto": "A espada {par:da|do} {par} escorrega dos dedos {par:dela|dele}…",
+          "fundo": "cena-par-espada",
           "corte": true,
           "visual": "zoom-espada",
           "abafar": true
@@ -1074,39 +1074,39 @@
           "tremor": "leve"
         },
         {
-          "texto": "Ela se vira uma última vez para vocês, os lábios entreabertos, como se quisesse dizer alguma coisa. As palavras nunca saem.",
-          "fundo": "cena-nyme-flecha2",
+          "texto": "{par:Ela|Ele} se vira uma última vez para vocês, os lábios entreabertos, como se quisesse dizer alguma coisa. As palavras nunca saem.",
+          "fundo": "cena-par-flecha2",
           "corte": true,
           "visual": "dessaturado-leve"
         },
         {
-          "texto": "E então ela tomba.",
+          "texto": "E então {par:ela|ele} tomba.",
           "visual": "para-preto",
           "musica": null,
           "musicaFade": 4000
         },
         {
-          "texto": "Eu me sinto querida e segura.",
+          "texto": "Eu me sinto {par:querida e segura|querido e seguro}.",
           "quem": "pensamento",
           "requer": {
-            "flag": "carinho_nyme"
+            "flag": "carinho_par"
           },
           "visual": "preto",
           "efeitos": {
-            "flag": "nyme_caiu"
+            "flag": "par_caiu"
           }
         },
         {
           "texto": "O silêncio que vem depois é pior do que os gritos.",
           "visual": "preto",
           "efeitos": {
-            "flag": "nyme_caiu"
+            "flag": "par_caiu"
           },
           "minimo": 2000,
           "auto": 1
         }
       ],
-      "fundo": "cena-nyme-porta",
+      "fundo": "cena-par-porta",
       "visual": "camera-lenta",
       "seguir": {
         "fim": true,

@@ -10,6 +10,7 @@ import { textos } from './textos';
 import { avisar } from './toasts';
 import { dica } from './tutorial';
 import { avisarPv } from './numeros';
+import { flexionar } from './genero';
 
 /**
  * Progresso da Fase 4: relações, relógio do atraso, inventário e Reais, missões e Compêndio.
@@ -18,7 +19,8 @@ import { avisarPv } from './numeros';
 
 const T = () => textos.progresso;
 const NOMES = NPCS as Record<string, { nome: string }>;
-export const nomeDe = (id: string): string => NOMES[id]?.nome ?? id;
+/** Fase 6G: o nome do par vem do save (Nyme ou Lino). */
+export const nomeDe = (id: string): string => flexionar(NOMES[id]?.nome ?? id, getEstado().personagem?.genero);
 
 // ---------------------------------------------------------------- relações
 
@@ -54,7 +56,7 @@ export const MAX_ATRASO = 4;
 export function nomeAtraso(marcas: number, genero: 'm' | 'f' = getEstado().personagem?.genero ?? 'm'): string {
   const e = T().atraso as Record<string, string>;
   const chave = marcas <= 0 ? '0' : marcas <= 2 ? '1' : marcas === 3 ? '3' : '4';
-  return e[chave].replace(/\{([^{}|]*)\|([^{}|]*)\}/g, (_m, a: string, b: string) => (genero === 'f' ? b : a));
+  return flexionar(e[chave], genero);
 }
 type OuvinteAtraso = (marcas: number) => void;
 const ouvintesAtraso = new Set<OuvinteAtraso>();
@@ -241,7 +243,7 @@ export function verificarCompendio(): void {
     if (n > (vistos[f.id] ?? 0)) {
       vistos[f.id] = n;
       mudou = true;
-      avisar(T().compendioAtualizado.replace('{nome}', f.nome), 'toast-compendio', 'compendio');
+      avisar(T().compendioAtualizado.replace('{nome}', flexionar(f.nome, getEstado().personagem?.genero)), 'toast-compendio', 'compendio');
       void dica('compendio');
     }
   }

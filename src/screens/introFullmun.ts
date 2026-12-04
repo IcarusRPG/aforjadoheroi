@@ -15,14 +15,15 @@ import { tocarMusicaDaCena } from '../narrativa/palco';
  * Intro de Füllmun (entre o prólogo dos deuses e o sonho), em dois blocos na mesma tela:
  *  1. a vila (frases 1 a 4), sobre a ilustração com zoom lento e a playlist de Füllmun a 50%;
  *  2. o herói (frases 5 a 11): a mesma imagem escurece com vinheta, a música baixa para 35% e some na
- *     frase 11; Artho (frase 6) e Nyme (frase 9) aparecem em busto; a frase 7 ganha a linha da origem.
+ *     frase 11; Artho (frase 6) e o par (frase 9, Nyme ou Lino) aparecem em busto; a frase 7 ganha a linha da origem.
  * Texto centralizado, palavra por palavra; ◆ quando a frase termina; avança sozinho depois de 8 s.
  * Os nomes próprios vêm marcados com **…** nos dados e aparecem em dourado.
  */
 
 const BLOCO_2 = 4; // índice da frase 5
 const FRASE_ORIGEM = 6; // frase 7
-const BUSTOS: Record<number, string> = { 5: 'artho', 8: 'nyme' };
+// Fase 6G: "par" é a Nyme (herói) ou o Lino (heroína).
+const BUSTOS: Record<number, string> = { 5: 'artho', 8: 'par' };
 const AUTO_MS = 8000;
 const MS_POR_PALAVRA = 30;
 const ENTRADA_MS = 700;

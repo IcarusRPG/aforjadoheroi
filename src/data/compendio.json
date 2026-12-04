@@ -9,18 +9,18 @@
       ]
     },
     {
-      "id": "nyme", "nome": "Nyme", "raca": "Meia-elfa", "papel": "Guarda de Füllmun, amiga de infância",
+      "id": "par", "nome": "{par}", "raca": "{par:Meia-elfa|Meio-elfo}", "papel": "{par:Guarda de Füllmun|Guarda do templo}, {par:amiga|amigo} de infância",
       "paragrafos": [
-        { "texto": "Guarda de Füllmun e sua amiga de infância. Aprendeu a lutar ao seu lado, com Bran e Liessa." },
-        { "gatilho": { "flag": "treino_feito" }, "texto": "Irmã mais velha da Aylin. Nunca admite uma derrota, nem caída de costas no chão." },
-        { "gatilho": { "flag": "carinho_nyme" }, "texto": "Disse que se sente querida e segura perto de você. Disse isso uma vez só." }
+        { "texto": "{par:Guarda de Füllmun|Guarda do templo de Sólem} e {par:sua amiga|seu amigo} de infância. Aprendeu a lutar ao seu lado, com Bran e Liessa.{par:| Ninguém na vila maneja uma espada curta como ele.}" },
+        { "gatilho": { "flag": "treino_feito" }, "texto": "{par:Irmã mais velha|Irmão mais velho} da Aylin. Nunca admite uma derrota, nem {par:caída|caído} de costas no chão." },
+        { "gatilho": { "flag": "carinho_par" }, "texto": "Disse que se sente {par:querida e segura|querido e seguro} perto de você. Disse isso uma vez só." }
       ]
     },
     {
-      "id": "aylin", "nome": "Aylin", "raca": "Meia-elfa", "papel": "Irmãzinha da Nyme",
+      "id": "aylin", "nome": "Aylin", "raca": "Meia-elfa", "papel": "Irmãzinha {par:da|do} {par}",
       "paragrafos": [
-        { "texto": "A meia-elfa mais teimosa de Füllmun. Irmãzinha da Nyme." },
-        { "gatilho": { "flag": "salvou_aylin" }, "texto": "Jura que não vai deixar a Nyme chegar perto de você. Ninguém sabe bem por quê." },
+        { "texto": "A meia-elfa mais teimosa de Füllmun. Irmãzinha {par:da|do} {par}." },
+        { "gatilho": { "flag": "salvou_aylin" }, "texto": "Jura que não vai deixar {par:a|o} {par} chegar perto de você. Ninguém sabe bem por quê." },
         { "gatilho": { "nivel": "leal" }, "texto": "Conhece todos os atalhos entre as casas da vila. Todos." }
       ]
     },

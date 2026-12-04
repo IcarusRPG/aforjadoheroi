@@ -384,8 +384,8 @@ test('intro: 11 passos, nome e gênero, nomes em dourado, bustos, Compêndio sem
   expect((await st(page)).destaques).toEqual(['alçapão', 'Artho']);
   await irParaFrase(page, 9);
   s = await st(page);
-  expect(s.busto).toBe('nyme');
-  expect(s.compendio).toContain('nyme');
+  expect(s.busto).toBe('par');
+  expect(s.compendio).toContain('par');
   await irParaFrase(page, 11);
   s = await st(page);
   expect(s.texto).toBe('Naquela noite, você foi dormir tarde, entre livros sobre deuses antigos. E sonhou.');

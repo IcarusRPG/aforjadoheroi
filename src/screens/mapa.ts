@@ -697,7 +697,7 @@ export function telaMapa(params?: unknown): Tela {
       painel.remove();
       ocupado = false;
       motor?.bloquear(false);
-      // Cada livro conta uma vez (o da guerra também conta quando a Nyme o mostra).
+      // Cada livro conta uma vez (o da guerra também conta quando o par o mostra).
       aplicarEfeitos({ uma_vez: `livro-${o.livro}`, contador: { livros_lidos: 1 } });
       if (l.flag) aplicarEfeitos({ flag: l.flag });
       aplicarEfeitos(o.coletar);
