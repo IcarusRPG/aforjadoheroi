@@ -4,7 +4,8 @@ import ITENS from '../data/itens.json';
 import NPCS from '../data/npcs.json';
 import { lerDado, rolar } from './dados';
 import { atributosDe, atualizarCampanha, bonusDe, getEstado, marcarFlag, temFlag, type EstadoMissao, type Personagem } from './estado';
-import { pvAntesDaForjaDe } from './pericias';
+import { baseFicha, pvAntesDaForjaDe } from './pericias';
+import { pmNivel, pvNivel } from '../regras/nivel3';
 import { textos } from './textos';
 import { avisar } from './toasts';
 import { dica } from './tutorial';
@@ -96,10 +97,14 @@ export const cestoIntacto = (): boolean => qtdItem('cesto-paes') > 0 && !temFlag
  */
 export const pvDaClasse = (p: Personagem): number | null => {
   const c = classePorId(p.classe);
+  const b = baseFicha(p);
+  if (b) return pvNivel(b);
   return c ? pvPrimeiroNivel(c, atributosDe(p)) + bonusDe(p).pv : null;
 };
 export const pmDaClasse = (p: Personagem): number | null => {
   const c = classePorId(p.classe);
+  const b = baseFicha(p);
+  if (b) return pmNivel(b);
   return c ? pmPrimeiroNivel(c, atributosDe(p), p.raca) + bonusDe(p).pm : null;
 };
 /** PV máximos: antes da Forja, 10 + CON; depois (Ato I, Parte 6), os da classe. */
@@ -115,6 +120,8 @@ export const pmMaxAtual = (): number => {
   return (temFlag('forjado') ? pmDaClasse(p) : null) ?? bonusDe(p).pm;
 };
 export const pvAtual = (): number => getEstado().campanha.pvAtual ?? pvMaxAtual();
+/** Fase 6G: PM atuais (null = cheios). */
+export const pmAtual = (): number => Math.min(pmMaxAtual(), getEstado().campanha.pmAtual ?? pmMaxAtual());
 
 /** Rola a cura do item (sem passar do máximo) e devolve quantos PV voltaram. */
 export function curarCom(dado: string, pvDe = pvAtual()): { novo: number; recuperou: number; rolagem: number } {

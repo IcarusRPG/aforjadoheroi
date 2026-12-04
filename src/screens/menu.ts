@@ -15,6 +15,7 @@ import { ATOS } from '../narrativa/capitulo';
 import { abrirCarregar, abrirCopia, nomeCapitulo, resumoContinuar } from './saves';
 import { tutorialRespondido } from '../core/tutorial';
 import { perguntarTutorial } from './tutorial';
+import { oferecerNivel3, precisaSubirNivel3 } from './nivel3';
 import { modoConta, usuarioAtual } from '../nuvem/conta';
 import { T as TC, abrirPainelConta, mostrarPendenciasDoInicio } from './conta';
 
@@ -33,6 +34,8 @@ function dicaIphoneUmaVez(): HTMLElement | null {
 
 export function retomarJogo(): void {
   const p = getEstado().personagem;
+  // Fase 6G: save antigo com o Ato I concluído e abaixo do nível 3 sobe antes de seguir.
+  if (p?.classe && getEstado().sonho.concluido && precisaSubirNivel3()) { void oferecerNivel3().then(retomarJogo); return; }
   // Heróis salvos antes da escolha de classe retomam a criação no passo Classe.
   if (p && !p.classe) void irPara('criacao', { retomar: p });
   // Herói pronto que ainda não terminou o sonho dos deuses: retoma no sonho.

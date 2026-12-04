@@ -1,6 +1,8 @@
 import ORIGENS_JSON from '../data/origens.json';
 import { racaPorId } from './regras';
 import { atributosDe, bonusDe, type Atributo, type Personagem } from './estado';
+import { pmExtraDaRaca } from './regras';
+import { NIVEL_DA_FORJA, PERICIAS_NOVAS, atributosNivel, classe3, defesaNivel, periciaNivel, type BaseFicha, type IdClasse } from '../regras/nivel3';
 
 /**
  * Perícias do sistema Icarus (as usadas até aqui) e o bônus do herói em cada uma.
@@ -32,6 +34,8 @@ export const PERICIAS = {
   vontade: { nome: 'Vontade', atributo: 'SAB' },
   // Fase 6D: a bênção dos círculos (Alétris).
   acrobacia: { nome: 'Acrobacia', atributo: 'DES' },
+  // Fase 6G: as perícias das classes no nível 3.
+  ...PERICIAS_NOVAS,
 } as const satisfies Record<string, { nome: string; atributo: Atributo }>;
 
 export type IdPericia = keyof typeof PERICIAS;
@@ -53,10 +57,47 @@ export function bonusPericia(p: Personagem, pericia: IdPericia, extra = 0): { to
   // Fase 6D: bênção de Alétris na perícia (Acrobacia, Vontade).
   const bencao = bonusDe(p).pericias[pericia];
   if (bencao) partes.push({ rotulo: 'bênção', valor: bencao });
+  // Fase 6G: no nível 3, metade do nível, o treino (+2) e os poderes; o atributo já conta o Aumento de Atributo.
+  const b = baseFicha(p);
+  if (b) {
+    const n = periciaNivel(b, pericia, def.atributo);
+    partes[0].valor = n.atributo;
+    if (n.metade) partes.splice(1, 0, { rotulo: 'nível', valor: n.metade });
+    if (n.treino) partes.splice(n.metade ? 2 : 1, 0, { rotulo: 'treino', valor: n.treino });
+    if (n.poderes) partes.push({ rotulo: 'poderes', valor: n.poderes });
+  }
   if (extra) partes.push({ rotulo: 'bônus', valor: extra });
   return { total: partes.reduce((s, x) => s + x.valor, 0), partes };
 }
 
+/* ---------- Fase 6G: o nível 3 ---------- */
+
+/** Nível do herói (saves antigos e antes da Forja: 1). */
+export const nivelDe = (p: Personagem | null | undefined): number => p?.nivel ?? 1;
+
+/** A perícia da origem (id), treinada a partir do nível 3. */
+export function periciaOrigemDe(p: Pick<Personagem, 'origem'>): IdPericia | null {
+  const nome = ORIGENS.find((o) => o.id === p.origem)?.pericia;
+  return (Object.entries(PERICIAS).find(([, d]) => d.nome === nome)?.[0] as IdPericia | undefined) ?? null;
+}
+
+/** Os dados da ficha para as regras do nível 3 (null: abaixo do nível da Forja ou sem classe jogável). */
+export function baseFicha(p: Personagem, nivel = nivelDe(p), escolhas = p.nivel3 ?? null): BaseFicha | null {
+  if (nivel < NIVEL_DA_FORJA || !classe3(p.classe)) return null;
+  const bonus = bonusDe(p);
+  return {
+    classe: p.classe as IdClasse, nivel, atributos: atributosDe(p), pmRaca: pmExtraDaRaca(p.raca),
+    periciaOrigem: periciaOrigemDe(p), bonus: { pv: bonus.pv, pm: bonus.pm, defesa: bonus.defesa }, escolhas,
+  };
+}
+
+/** Atributos da ficha com o Aumento de Atributo do nível 3. */
+export const atributosFicha = (p: Personagem) => atributosNivel(atributosDe(p), nivelDe(p) >= NIVEL_DA_FORJA ? p.nivel3 : null);
+
 /** PV e Defesa antes da Forja (sem classe), com os bônus das bênçãos de Alétris somados por último. */
 export const pvAntesDaForjaDe = (p: Personagem): number => 10 + atributosDe(p).CON + bonusDe(p).pv;
-export const defesaDe = (p: Personagem): number => 10 + atributosDe(p).DES + bonusDe(p).defesa;
+/** Defesa: antes do nível 3, 10 + DES; depois, a da peça abençoada (sem penalidade de armadura). */
+export const defesaDe = (p: Personagem): number => {
+  const b = baseFicha(p);
+  return b ? defesaNivel(b) : 10 + atributosDe(p).DES + bonusDe(p).defesa;
+};

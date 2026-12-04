@@ -8,6 +8,8 @@ import { atributosFinais, bonusAEscolher } from '../core/regras';
 import { irPara, type NomeTela } from '../core/telas';
 import { telaDaCampanha } from '../screens/fimCapitulo';
 import { pedirForja } from './modo';
+import { periciaOrigemDe } from '../core/pericias';
+import { classe3, escolhasPadrao, type IdClasse } from '../regras/nivel3';
 
 /**
  * Fase 6E · MODO DEV: os pontos de início (src/data/dev/pontos.json) e a montagem do jogo de teste.
@@ -129,6 +131,12 @@ export function montarJogo(heroi: HeroiDev, ponto: PontoInicio, aj: AjustesDev):
     criadoEm: new Date().toISOString(),
     roupa,
   };
+  // Nível 3 (Fase 6G): as escolhas sugeridas e o equipamento da classe já vestido.
+  if (depois && classe3(classe.id)) {
+    personagem.nivel = 3;
+    personagem.nivel3 = escolhasPadrao(classe.id as IdClasse, finais, periciaOrigemDe(personagem));
+    personagem.equipado = { ...classe3(classe.id)!.equipado };
+  }
   const base = campanhaNova();
   const pc = ponto.campanha;
   const flags = new Set([...aj.flags]);

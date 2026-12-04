@@ -6,6 +6,7 @@ import {
 import { levarAntigosNosTestes } from '../nuvem/conta';
 import { roupaInicial, type Roupa } from './aparencia';
 import { atributosComBonus, bonusVazio, normalizarBencaos, type BonusPermanentes, type RegistroBencao } from '../segredos/bonus';
+import type { Equipado, EscolhasNivel3 } from '../regras/nivel3';
 
 /**
  * Estado do jogo em memória. As opções ficam em `fdg.opcoes`; o resto (herói, sonho, campanha e tempo
@@ -42,6 +43,14 @@ export interface Personagem {
    * Saves antigos sem o campo: a da classe com o Ato I concluído (core/aparencia.ts › roupaInicial).
    */
   roupa?: Roupa;
+  /** Fase 6G: o nível (sem o campo: 1). Sobe a 3 na Forja, depois de confirmar as escolhas. */
+  nivel?: number;
+  /** Fase 6G: as escolhas do nível 3 (perícias, poderes de classe, atributo, Voto, magias). */
+  nivel3?: EscolhasNivel3;
+  /** Fase 6G: o inventário vestido (corpo e mãos); as relíquias nunca saem. */
+  equipado?: Equipado;
+  /** Fase 6G: já viu o vídeo do renascimento nesta jornada (o "Pular" sai em 3 s, não em 8 s). */
+  viuVideoForja?: boolean;
 }
 
 /** Atributos da ficha: os da criação (`atributosFinais`, que nunca mudam) + os das bênçãos de Alétris. */
@@ -141,6 +150,8 @@ export interface Campanha {
   /** Ato I (Fase 6): a voz escolhida na Forja (id do deus) e os poderes concedidos escolhidos. */
   divindade?: string | null;
   poderes?: string[];
+  /** Fase 6G: PM atuais (null = cheios). */
+  pmAtual?: number | null;
 }
 
 export type ParteCapitulo = 'fullmun' | 'templo';
@@ -264,6 +275,13 @@ const vestir = (p: Personagem, c: Campanha | null): Personagem => ({ ...p, roupa
 export function vestirRoupa(roupa: Roupa): void {
   if (!estado.personagem) return;
   estado.personagem = { ...estado.personagem, roupa };
+  salvar();
+}
+
+/** Fase 6G: grava o herói inteiro (nível 3, escolhas, equipamento). */
+export function atualizarPersonagem(parcial: Partial<Personagem>): void {
+  if (!estado.personagem) return;
+  estado.personagem = { ...estado.personagem, ...parcial };
   salvar();
 }
 
