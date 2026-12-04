@@ -1,7 +1,7 @@
 # O par do herói (Fase 6G)
 
 Gerado por `node scripts/converter-par.mjs`. Com herói, a **Nyme**; com heroína, o **Lino**. Cada frase que cita o par aparece nas
-4 combinações: as duas do jogo (herói + Nyme, heroína + Lino) e as duas que o jogo não monta (só para conferir as flexões
+duas combinações, as únicas do jogo: herói + Nyme e heroína + Lino (as flexões são
 separadas: `{a|b}` é do herói, `{par:x|y}` é do par). **REVISAR** = frase em que o herói e o par aparecem juntos, ou que teve
 uma decisão à mão (a nota diz qual).
 
