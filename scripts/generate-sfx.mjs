@@ -451,7 +451,127 @@ const efeitos = {
     ruido(b, { inicio: 0.25, dur: 1.2, amp: 0.35, ataque: 0.3, decai: 0.25, corte: 900, corteFim: 2600, passaAlta: 400 });
     return normalizar(b, 0.6);
   },
+
+  // ---------- Fase 8 (Ato II), provisórios até os sons definitivos chegarem ----------
+  // Loop de ruído "de bolha" (mesmo começo e fim), para chuva e multidão.
+  'chuva': () => {
+    const b = buffer(4);
+    ruido(b, { dur: 4, amp: 0.55, ataque: 0.001, decai: 9999, corte: 5200, passaAlta: 900 });
+    for (let k = 0; k < 160; k++) ruido(b, { inicio: Math.abs(rand()) * 3.9, dur: 0.03, amp: 0.25, ataque: 0.001, decai: 0.008, corte: 7000, passaAlta: 2500 });
+    return loopSuave(normalizar(b, 0.55));
+  },
+  'chuva-fina': () => {
+    const b = buffer(4);
+    ruido(b, { dur: 4, amp: 0.35, ataque: 0.001, decai: 9999, corte: 7000, passaAlta: 2600 });
+    for (let k = 0; k < 70; k++) ruido(b, { inicio: Math.abs(rand()) * 3.9, dur: 0.02, amp: 0.15, ataque: 0.001, decai: 0.006, corte: 8000, passaAlta: 3500 });
+    return loopSuave(normalizar(b, 0.35));
+  },
+  'multidao': () => {
+    const b = buffer(4);
+    for (let k = 0; k < 26; k++) {
+      const f0 = 180 + Math.abs(rand()) * 320;
+      tom(b, { inicio: Math.abs(rand()) * 3.4, freq: f0, freqFim: f0 * (0.8 + Math.abs(rand()) * 0.4), dur: 0.5 + Math.abs(rand()) * 0.6, amp: 0.18, ataque: 0.08, decai: 0.25, parciais: [[1, 1], [2, 0.6], [3, 0.3], [4, 0.15]] });
+    }
+    ruido(b, { dur: 4, amp: 0.3, ataque: 0.001, decai: 9999, corte: 900, passaAlta: 150 });
+    return loopSuave(normalizar(b, 0.5));
+  },
+  // Viga e telhado caindo: estalos, depois o baque grave e o entulho.
+  'madeira-desabando': () => {
+    const b = buffer(2.2);
+    for (const t of [0, 0.12, 0.2, 0.33]) ruido(b, { inicio: t, dur: 0.06, amp: 0.6, ataque: 0.001, decai: 0.02, corte: 3500, passaAlta: 600 });
+    tom(b, { inicio: 0.45, freq: 70, freqFim: 35, dur: 0.6, amp: 1, ataque: 0.003, decai: 0.18 });
+    ruido(b, { inicio: 0.45, dur: 1.6, amp: 0.7, ataque: 0.005, decai: 0.4, corte: 1600, corteFim: 400 });
+    return normalizar(b, 0.85);
+  },
+  // Rugido de draconato: grave, áspero, com o vibrato da garganta.
+  'rugido': () => {
+    const b = buffer(1.8);
+    tom(b, { freq: 95, freqFim: 70, dur: 1.7, amp: 0.8, ataque: 0.12, decai: 0.7, parciais: [[1, 1], [2, 0.8], [3, 0.6], [5, 0.35], [7, 0.2]], forma: 'tri' });
+    ruido(b, { dur: 1.7, amp: 0.7, ataque: 0.1, decai: 0.6, corte: 900, corteFim: 500, passaAlta: 80 });
+    return normalizar(b, 0.9);
+  },
+  // Passos com garras: batida surda + o arranhão na pedra (dois passos).
+  'passos-garras': () => {
+    const b = buffer(0.9);
+    for (const t of [0, 0.45]) {
+      tom(b, { inicio: t, freq: 90, freqFim: 60, dur: 0.09, amp: 0.8, ataque: 0.002, decai: 0.03 });
+      ruido(b, { inicio: t + 0.03, dur: 0.1, amp: 0.5, ataque: 0.002, decai: 0.03, corte: 6000, passaAlta: 2500 });
+    }
+    return normalizar(b, 0.7);
+  },
+  // Grito abafado (atrás de uma porta, sem nada na tela): voz curta, filtrada.
+  'grito-abafado': () => {
+    const b = buffer(1.3);
+    tom(b, { freq: 340, freqFim: 250, dur: 1.1, amp: 0.7, ataque: 0.05, decai: 0.45, parciais: [[1, 1], [2, 0.4], [3, 0.15]] });
+    ruido(b, { dur: 1.1, amp: 0.25, ataque: 0.05, decai: 0.4, corte: 500 });
+    return normalizar(b, 0.55);
+  },
+  // Corte de espada: o "vush" do ar e o impacto seco com um brilho metálico.
+  'espada-corte': () => {
+    const b = buffer(0.7);
+    ruido(b, { dur: 0.22, amp: 0.7, ataque: 0.03, decai: 0.07, corte: 1500, corteFim: 7000, passaAlta: 900 });
+    ruido(b, { inicio: 0.2, dur: 0.15, amp: 0.8, ataque: 0.001, decai: 0.03, corte: 3000 });
+    tom(b, { inicio: 0.2, freq: 1900, dur: 0.4, amp: 0.25, ataque: 0.001, decai: 0.12, parciais: [[1, 1], [2.7, 0.5]] });
+    return normalizar(b, 0.85);
+  },
+  // Centelha da Forja: acorde dourado que cresce, com um brilho por cima.
+  'cura-luz': () => {
+    const b = buffer(3);
+    for (const [f, ini] of [[392, 0], [494, 0.25], [587, 0.5], [784, 0.8]]) tom(b, { inicio: ini, freq: f, dur: 2.6 - ini, amp: 0.35, ataque: 0.6, decai: 1.1, parciais: [[1, 1], [2, 0.3], [3, 0.12]] });
+    for (let k = 0; k < 14; k++) tom(b, { inicio: 0.4 + k * 0.15, freq: 1600 + Math.abs(rand()) * 1600, dur: 0.3, amp: 0.08, ataque: 0.005, decai: 0.1 });
+    return normalizar(b, 0.7);
+  },
+  // Trovão do juramento: estalo, ribombo longo.
+  'trovao': () => {
+    const b = buffer(4);
+    ruido(b, { dur: 0.15, amp: 0.9, ataque: 0.001, decai: 0.04, corte: 6000 });
+    ruido(b, { inicio: 0.05, dur: 3.9, amp: 1, ataque: 0.08, decai: 1.2, corte: 260, corteFim: 90 });
+    tom(b, { inicio: 0.1, freq: 48, freqFim: 32, dur: 3, amp: 0.5, ataque: 0.1, decai: 0.9 });
+    return normalizar(b, 0.9);
+  },
+  // Porta arrombada: o chute, a madeira rachando e a porta batendo na parede.
+  'porta-arrombada': () => {
+    const b = buffer(1.2);
+    tom(b, { freq: 110, freqFim: 60, dur: 0.15, amp: 1, ataque: 0.001, decai: 0.04 });
+    for (const t of [0.02, 0.06, 0.11]) ruido(b, { inicio: t, dur: 0.05, amp: 0.7, ataque: 0.001, decai: 0.015, corte: 4000, passaAlta: 700 });
+    tom(b, { inicio: 0.35, freq: 140, freqFim: 90, dur: 0.25, amp: 0.8, ataque: 0.002, decai: 0.06 });
+    ruido(b, { inicio: 0.35, dur: 0.6, amp: 0.4, ataque: 0.002, decai: 0.15, corte: 1500 });
+    return normalizar(b, 0.85);
+  },
+  // Batidas abafadas numa porta (três).
+  'batidas-porta': () => {
+    const b = buffer(1.3);
+    for (const t of [0, 0.32, 0.64]) {
+      tom(b, { inicio: t, freq: 120, freqFim: 80, dur: 0.12, amp: 0.9, ataque: 0.002, decai: 0.04 });
+      ruido(b, { inicio: t, dur: 0.06, amp: 0.3, ataque: 0.001, decai: 0.02, corte: 900 });
+    }
+    return normalizar(b, 0.7);
+  },
+  // "Socorro!" abafado: duas sílabas de voz atrás da porta.
+  'socorro-abafado': () => {
+    const b = buffer(1.2);
+    tom(b, { freq: 420, freqFim: 380, dur: 0.28, amp: 0.7, ataque: 0.03, decai: 0.15, parciais: [[1, 1], [2, 0.35]] });
+    tom(b, { inicio: 0.3, freq: 470, freqFim: 330, dur: 0.6, amp: 0.7, ataque: 0.03, decai: 0.3, parciais: [[1, 1], [2, 0.35]] });
+    ruido(b, { dur: 1, amp: 0.15, ataque: 0.05, decai: 0.4, corte: 500 });
+    return normalizar(b, 0.5);
+  },
+  // Sopro de fogo: o fôlego que puxa e a labareda que ruge.
+  'sopro-fogo': () => {
+    const b = buffer(2);
+    ruido(b, { dur: 0.35, amp: 0.4, ataque: 0.25, decai: 0.05, corte: 600, corteFim: 1800, passaAlta: 300 });
+    ruido(b, { inicio: 0.35, dur: 1.6, amp: 1, ataque: 0.04, decai: 0.6, corte: 2500, corteFim: 700, passaAlta: 60 });
+    tom(b, { inicio: 0.35, freq: 80, freqFim: 55, dur: 1.4, amp: 0.4, ataque: 0.05, decai: 0.5 });
+    return normalizar(b, 0.9);
+  },
 };
+
+/** Loop sem estalo: os últimos 200 ms se misturam com os primeiros (crossfade circular). */
+function loopSuave(buf) {
+  const n = Math.floor(0.2 * SR);
+  const out = buf.slice(0, buf.length - n);
+  for (let i = 0; i < n; i++) { const t = i / n; out[i] = buf[i] * t + buf[buf.length - n + i] * (1 - t); }
+  return out;
+}
 
 await mkdir(OUT, { recursive: true });
 for (const [nome, gerar] of Object.entries(efeitos)) {

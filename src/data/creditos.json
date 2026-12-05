@@ -88,6 +88,48 @@
           "autor": "icarusrecords",
           "fonte": "<<ADAM: preencher>>",
           "licenca": "<<ADAM: preencher>>"
+        },
+        {
+          "id": "invasao",
+          "obra": "A invasão (Ato II)",
+          "autor": "<<ADAM: preencher>>",
+          "fonte": "<<ADAM: preencher>>",
+          "licenca": "<<ADAM: preencher>>"
+        },
+        {
+          "id": "batalha-karuun",
+          "obra": "Batalha contra os Ka'Ruun",
+          "autor": "<<ADAM: preencher>>",
+          "fonte": "<<ADAM: preencher>>",
+          "licenca": "<<ADAM: preencher>>"
+        },
+        {
+          "id": "chefe-bashmu",
+          "obra": "Bashmu (chefe)",
+          "autor": "<<ADAM: preencher>>",
+          "fonte": "<<ADAM: preencher>>",
+          "licenca": "<<ADAM: preencher>>"
+        },
+        {
+          "id": "lamento",
+          "obra": "Lamento (o templo e o enterro)",
+          "autor": "<<ADAM: preencher>>",
+          "fonte": "<<ADAM: preencher>>",
+          "licenca": "<<ADAM: preencher>>"
+        },
+        {
+          "id": "cancao-heroi-m",
+          "obra": "A canção (voz do herói)",
+          "autor": "<<ADAM: preencher>>",
+          "fonte": "<<ADAM: preencher>>",
+          "licenca": "<<ADAM: preencher>>"
+        },
+        {
+          "id": "cancao-heroi-f",
+          "obra": "A canção (voz da heroína)",
+          "autor": "<<ADAM: preencher>>",
+          "fonte": "<<ADAM: preencher>>",
+          "licenca": "<<ADAM: preencher>>"
         }
       ]
     },
@@ -199,7 +241,7 @@
         },
         {
           "id": "gerados",
-          "obra": "Demais efeitos (interface, dado, passos, golpes, clang da espada, sopro de vento): gerados por código para o jogo",
+          "obra": "Demais efeitos (interface, dado, passos, golpes, clang da espada, sopro de vento; no Ato II, provisórios: chuva, trovão, multidão, rugido, madeira desabando, cura, sopro de fogo e outros): gerados por código para o jogo",
           "autor": "",
           "fonte": "",
           "licenca": ""
