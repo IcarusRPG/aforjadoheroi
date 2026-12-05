@@ -159,7 +159,7 @@ test('estrela: desenhar uma estrela no mapa (mouse pressionado) dá +1 atributo;
   const s = await segredos(page);
   expect(s.descobertas).toEqual(['estrela']);
   expect(s.bonus!.atributos.DES).toBe(1);
-  expect(s.bencaos[0].local).toContain('Füllmun');
+  expect(s.bencaos[0].local).toContain('Fülmun');
   await noCompendio(page, 'estrela', 1);
 });
 
@@ -444,7 +444,7 @@ test('Compêndio: 3 de 12, com as descobertas (frase, o que fez, onde, recompens
   const estrela = pagina.locator('.compendio-bencao[data-bencao="estrela"]');
   await expect(estrela).toContainText('Desenhou uma estrela no ar.');
   await expect(estrela).toContainText('+1 FOR');
-  await expect(estrela).toContainText('Füllmun');
+  await expect(estrela).toContainText('Fülmun');
   // As que faltam: só "???", sem nenhuma pista.
   for (const t of await pagina.locator('.compendio-bencao.bloqueada').allInnerTexts()) expect(t.replace(/\s+/g, ' ').trim()).toBe('? ???');
   // A página cabe na largura da tela.

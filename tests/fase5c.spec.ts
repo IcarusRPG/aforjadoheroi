@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { irAteMenu } from './ajudantes';
 
-/* Fase 5C: um Capítulo 01 só (Füllmun + Templo), migração dos saves, a nova tragédia e os créditos. */
+/* Fase 5C: um Capítulo 01 só (Fülmun + Templo), migração dos saves, a nova tragédia e os créditos. */
 
 type Estado = Record<string, any>;
 const HEROI = {
@@ -60,10 +60,10 @@ async function falaCompleta(page: Page) {
 }
 
 /* ======================================================================
-   1. Um capítulo só: Füllmun → cartão de local → Templo
+   1. Um capítulo só: Fülmun → cartão de local → Templo
    ====================================================================== */
 
-test('capítulo único: o fim de Füllmun vira o cartão "Templo de Sólem", sem "Fim do Capítulo" nem cartão de capítulo; salva e anota no Caderno', { tag: ['@cap01'] }, async ({ page }, info) => {
+test('capítulo único: o fim de Fülmun vira o cartão "Templo de Sólem", sem "Fim do Capítulo" nem cartão de capítulo; salva e anota no Caderno', { tag: ['@cap01'] }, async ({ page }, info) => {
   test.setTimeout(240_000);
   await semear(page, { cena: 'c01-caminho', modo: 'falas', flags: ['evento_mirtilo', 'evento_mirtilo_fim', 'aylin_em_casa', 'salvou_aylin'] });
   await continuar(page);
@@ -86,7 +86,7 @@ test('capítulo único: o fim de Füllmun vira o cartão "Templo de Sólem", sem
   await expect(page.locator('.cartao-capitulo')).toHaveCount(0);
   await page.waitForTimeout(400);
   if (umAparelho(info) || info.project.name.startsWith('paisagem')) await foto(page, info, 'cartao-templo');
-  // O save automático já está na parte do templo; o Caderno anota o fim de Füllmun na chegada.
+  // O save automático já está na parte do templo; o Caderno anota o fim de Fülmun na chegada.
   const salvo = await salvoAuto(page);
   expect(salvo.jogo.campanha.ato).toBe(0);
   expect(salvo.jogo.campanha.parte).toBe('templo');
@@ -145,7 +145,7 @@ test('fim: "Fim do Capítulo 01 — Amanhecer Tardio" com um resumo único (até
   expect(linhas).toContain('Você acalmou o Mirtilo.');
   expect(linhas).toContain('Você derrubou a Nyme com uma rasteira.');
   expect(linhas).not.toContain('A Aylin está a salvo.');
-  // Partes na ordem: Füllmun antes do templo.
+  // Partes na ordem: Fülmun antes do templo.
   expect(linhas.indexOf('Você acalmou o Mirtilo.')).toBeLessThan(linhas.indexOf('Você derrubou a Nyme com uma rasteira.'));
   await page.waitForTimeout(1200);
   await foto(page, info, 'fim-capitulo');

@@ -227,15 +227,15 @@ test('save antigo sem classe: Continuar retoma no passo Classe', { tag: ['@criac
 const NOMES_SUGERIDOS = NOMES as Record<string, Record<string, string[]>>;
 
 /** Pula o prólogo em texto (o "pular" só vale depois de 5 s) e espera o sonho começar. */
-/** Pula o prólogo em texto; a intro de Füllmun aparece (frase a frase) e o "Pular" leva ao sonho. */
+/** Pula o prólogo em texto; a intro de Fülmun aparece (frase a frase) e o "Pular" leva ao sonho. */
 async function pularPrologoAteOSonho(page: Page, foto?: () => Promise<void>) {
   await expect(page.locator('.tela-prologo')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('.tela-prologo .dica-pular.visivel')).toBeVisible({ timeout: 15_000 });
   await page.keyboard.press('Escape');
-  // Intro de Füllmun, entre o prólogo e o sonho
+  // Intro de Fülmun, entre o prólogo e o sonho
   const intro = page.locator('.tela-intro-fullmun');
   await expect(intro).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator('.intro-fullmun-frase')).toHaveText(/Füllmun é um vilarejo pequeno/, { timeout: 5000 });
+  await expect(page.locator('.intro-fullmun-frase')).toHaveText(/Fülmun é um vilarejo pequeno/, { timeout: 5000 });
   // Toque no meio da animação mostra a frase inteira; com o ◆ pulsando, o toque seguinte avança.
   await expect(page.locator('.intro-fullmun-toque.visivel')).toBeVisible({ timeout: 5000 });
   await intro.click({ position: { x: 40, y: 200 } });

@@ -238,7 +238,7 @@ class GerenciadorAudio {
 
   /** Música abafada (câmera lenta): o elemento de áudio não passa por filtro, então só baixa o volume. */
   private fatorAbafar = 1;
-  /** Volume relativo pedido pela tela (ex.: intro de Füllmun a 50%). */
+  /** Volume relativo pedido pela tela (ex.: intro de Fülmun a 50%). */
   private fatorExtra = 1;
   volumeRelativo(f: number): void {
     this.fatorExtra = f;

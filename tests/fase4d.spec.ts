@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { irAteMenu, novoJogo } from './ajudantes';
 import DICAS from '../src/data/tutorial.json' with { type: 'json' };
-/** Füllmun passou a ter 2400 px de largura (Fase 5): coordenadas do mapa antigo → novas. */
+/** Fülmun passou a ter 2400 px de largura (Fase 5): coordenadas do mapa antigo → novas. */
 const M = (v: number) => Math.round((v * 2400) / 1672);
 
 /* Fase 4D: pedaço que não veio, registro de erros, herói no limbo, intro do herói e tutorial. */
@@ -307,7 +307,7 @@ test('vigia: herói jogado para fora do mapa volta sozinho; "Destravar personage
 });
 
 /* ======================================================================
-   4. Intro de Füllmun: vila + herói
+   4. Intro de Fülmun: vila + herói
    ====================================================================== */
 
 const ORIGENS: Record<string, string> = {
@@ -344,8 +344,8 @@ test('intro: 11 passos, nome e gênero, nomes em dourado, bustos, Compêndio sem
   expect(s.frase).toBeLessThanOrEqual(2);
   expect(s.total).toBe(11);
   expect(s.bloco).toBe(1);
-  expect(s.texto).toContain('Füllmun é um vilarejo pequeno');
-  expect(s.destaques).toEqual(['Füllmun']);
+  expect(s.texto).toContain('Fülmun é um vilarejo pequeno');
+  expect(s.destaques).toEqual(['Fülmun']);
   await expect(page.locator('.intro-fullmun-toque.visivel')).toBeVisible();
   // Texto centralizado (horizontal e vertical). Celular deitado (Fase 5): imagem à esquerda, então o texto
   // fica centrado na coluna da direita.
@@ -366,7 +366,7 @@ test('intro: 11 passos, nome e gênero, nomes em dourado, bustos, Compêndio sem
   s = await st(page);
   expect(s.bloco).toBe(2);
   expect(s.texto).toContain('foi acolhida por Bran e Liessa');
-  expect(s.destaques).toEqual(['Füllmun', 'Mirena']);
+  expect(s.destaques).toEqual(['Fülmun', 'Mirena']);
   await irParaFrase(page, 6);
   s = await st(page);
   expect(s.busto).toBe('artho');
@@ -581,17 +581,17 @@ test('batalha: segurar um comando mostra a ajuda de uma linha e não executa o c
 });
 
 /* ======================================================================
-   6. Ajuda de Füllmun
+   6. Ajuda de Fülmun
    ====================================================================== */
 
 for (const tutorial of [true, false]) {
-  test(`ajuda de Füllmun (dicas ${tutorial ? 'ligadas' : 'desligadas'}): aparece na primeira entrada, não na segunda e volta pelo menu`, { tag: ['@layout', '@cap01'] }, async ({ page }, info) => {
+  test(`ajuda de Fülmun (dicas ${tutorial ? 'ligadas' : 'desligadas'}): aparece na primeira entrada, não na segunda e volta pelo menu`, { tag: ['@layout', '@cap01'] }, async ({ page }, info) => {
     test.setTimeout(240_000);
     await semear(page, { campanha: MAPA({ flags: ['evento_mirtilo', 'evento_mirtilo_fim', 'aylin_em_casa'] }), config: { tutorial, ajudaFullmunVista: false, dicasVistas: [] } });
     await noMapa(page);
     const ajuda = page.locator('.ajuda-fullmun');
     await expect(ajuda).toBeVisible({ timeout: 10_000 });
-    await expect(ajuda).toContainText('Füllmun desperta');
+    await expect(ajuda).toContainText('Fülmun desperta');
     await expect(ajuda.locator('.ajuda-fullmun-item')).toHaveCount(6);
     await expect(page.locator('.dica-tutorial')).toHaveCount(0);
     // "Entendi" sempre visível, com pelo menos 44 px
@@ -625,7 +625,7 @@ for (const tutorial of [true, false]) {
     await expect(ajuda).toHaveCount(0);
     // Pelo menu de pausa
     await page.locator('.btn-pausa').click();
-    await page.getByRole('button', { name: 'Ajuda: tarefas de Füllmun' }).click();
+    await page.getByRole('button', { name: 'Ajuda: tarefas de Fülmun' }).click();
     await expect(ajuda).toBeVisible();
     await page.getByRole('button', { name: 'Ver de novo depois' }).click();
     await expect(ajuda).toHaveCount(0);

@@ -166,7 +166,7 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - herói: Você está atrasado mais uma vez, Thaelion. Atrasado e desligado. Se eu não te conhecesse, diria que você está perdido.
   - heroína: Você está atrasada mais uma vez, Liraen. Atrasada e desligada. Se eu não te conhecesse, diria que você está perdida.
 - **src/data/capitulos/cap02.json:141**
-  - herói: Nyme. Sua amiga de longa data, um pouco mais alta que você, os cabelos entre o loiro e o castanho balançando ao vento. Ela aprendeu a lutar ao seu lado, com Bran e Liessa. Hoje é guarda de Füllmun; você escolheu os livros.
+  - herói: Nyme. Sua amiga de longa data, um pouco mais alta que você, os cabelos entre o loiro e o castanho balançando ao vento. Ela aprendeu a lutar ao seu lado, com Bran e Liessa. Hoje é guarda de Fülmun; você escolheu os livros.
   - heroína: Lino. Seu amigo de longa data, um pouco mais alto que você, os cabelos entre o loiro e o castanho balançando ao vento. Ele aprendeu a lutar ao seu lado, com Bran e Liessa. Hoje é guarda do templo; você escolheu os livros.
 - **src/data/capitulos/cap02.json:165**
   - herói: “Eu sempre atrasado e você sempre confiante. Vamos lá.”
@@ -268,10 +268,10 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - herói: Meia-elfa
   - heroína: Meio-elfo
 - **src/data/compendio.json:12**
-  - herói: Guarda de Füllmun, amiga de infância
+  - herói: Guarda de Fülmun, amiga de infância
   - heroína: Guarda do templo, amigo de infância
 - **src/data/compendio.json:14**
-  - herói: Guarda de Füllmun e sua amiga de infância. Aprendeu a lutar ao seu lado, com Bran e Liessa.
+  - herói: Guarda de Fülmun e sua amiga de infância. Aprendeu a lutar ao seu lado, com Bran e Liessa.
   - heroína: Guarda do templo de Sólem e seu amigo de infância. Aprendeu a lutar ao seu lado, com Bran e Liessa. Ninguém na vila maneja uma espada curta como ele.
 - **src/data/compendio.json:15**
   - herói: Irmã mais velha da Aylin. Nunca admite uma derrota, nem caída de costas no chão.
@@ -283,8 +283,8 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - herói: Irmãzinha da Nyme
   - heroína: Irmãzinha do Lino
 - **src/data/compendio.json:22**
-  - herói: A meia-elfa mais teimosa de Füllmun. Irmãzinha da Nyme.
-  - heroína: A meia-elfa mais teimosa de Füllmun. Irmãzinha do Lino.
+  - herói: A meia-elfa mais teimosa de Fülmun. Irmãzinha da Nyme.
+  - heroína: A meia-elfa mais teimosa de Fülmun. Irmãzinha do Lino.
 - **src/data/compendio.json:23**
   - herói: Jura que não vai deixar a Nyme chegar perto de você. Ninguém sabe bem por quê.
   - heroína: Jura que não vai deixar o Lino chegar perto de você. Ninguém sabe bem por quê.
@@ -405,7 +405,7 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/capitulos/cap02.json:664** — OK: piada: o herói finge ser o Artho · _sou o Artho_
   - “Claro. E eu sou o Artho.” (rindo)
 - **src/data/capitulos/cap02.json:788** — OK: "algo" · _tão sangrento_
-  - “Às vezes acho que sim… mas olhando a paz de Füllmun, como imaginar algo tão sangrento?”
+  - “Às vezes acho que sim… mas olhando a paz de Fülmun, como imaginar algo tão sangrento?”
 - **src/data/capitulos/cap02.json:841** (artho) — OK: Fase 6G: o herói e o par (sempre do gênero oposto): masculino plural correto · _bem juntos_
   - Vocês dois trabalham bem juntos.
 - **src/data/capitulos/cap02.json:1006** — OK: o herói e o Artho: "nenhum dos dois" vale nos dois gêneros · _Você e Artho_

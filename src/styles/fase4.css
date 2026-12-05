@@ -1,4 +1,4 @@
-/* Fase 4: avisos, mapa da vila, Compêndio, Itens, livros, intro de Füllmun e extras da batalha. */
+/* Fase 4: avisos, mapa da vila, Compêndio, Itens, livros, intro de Fülmun e extras da batalha. */
 
 /* ---------- Avisos (fila no topo, sem capturar toques) ---------- */
 .toasts {
@@ -190,7 +190,7 @@
 .itens-confirmar { display: grid; gap: 0.5rem; padding: 0.7rem; border: 1px solid var(--borda-forte); border-radius: 8px; background: rgba(214, 169, 74, 0.08); }
 .itens-confirmar p { margin: 0; }
 
-/* ---------- Intro de Füllmun (Fase 4D: vila + herói, texto centralizado) ---------- */
+/* ---------- Intro de Fülmun (Fase 4D: vila + herói, texto centralizado) ---------- */
 .tela-intro-fullmun { background: #000; overflow: hidden; cursor: pointer; }
 .intro-fullmun-fundo { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; opacity: 0; transform: scale(1); transition: opacity 2s ease; }
 .tela-intro-fullmun.entrou .intro-fullmun-fundo { opacity: 1; animation: ken-burns 40s linear forwards; }

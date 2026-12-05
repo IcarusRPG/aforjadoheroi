@@ -12,8 +12,8 @@ import { interpolar } from '../narrativa/capitulo';
 import { tocarMusicaDaCena } from '../narrativa/palco';
 
 /**
- * Intro de Füllmun (entre o prólogo dos deuses e o sonho), em dois blocos na mesma tela:
- *  1. a vila (frases 1 a 4), sobre a ilustração com zoom lento e a playlist de Füllmun a 50%;
+ * Intro de Fülmun (entre o prólogo dos deuses e o sonho), em dois blocos na mesma tela:
+ *  1. a vila (frases 1 a 4), sobre a ilustração com zoom lento e a playlist de Fülmun a 50%;
  *  2. o herói (frases 5 a 11): a mesma imagem escurece com vinheta, a música baixa para 35% e some na
  *     frase 11; Artho (frase 6) e o par (frase 9, Nyme ou Lino) aparecem em busto; a frase 7 ganha a linha da origem.
  * Texto centralizado, palavra por palavra; ◆ quando a frase termina; avança sozinho depois de 8 s.

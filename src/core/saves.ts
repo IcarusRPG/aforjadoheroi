@@ -29,7 +29,7 @@ export interface MetaSave {
   ato: number;
   /** Parte do ato (Ato I: 1 a 6). */
   parte?: string | number;
-  /** Nome legível do lugar: "Füllmun — Praça do mercado", "Templo de Sólem — Biblioteca". */
+  /** Nome legível do lugar: "Fülmun — Praça do mercado", "Templo de Sólem — Biblioteca". */
   local: string;
   /** Segundos de jogo (só com a aba visível). */
   tempoDeJogo: number;

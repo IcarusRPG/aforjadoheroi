@@ -46,7 +46,7 @@
   },
   {
     "id": "relogio",
-    "gatilho": "Entrar no mapa de Füllmun",
+    "gatilho": "Entrar no mapa de Fülmun",
     "texto": "Este é o relógio do atraso. Cada tarefa feita custa tempo, e Artho vai notar.",
     "alvo": ".mapa-hud",
     "suprimida": true
@@ -76,7 +76,7 @@
   },
   {
     "id": "salvar",
-    "gatilho": "Primeira vez no mapa de Füllmun",
+    "gatilho": "Primeira vez no mapa de Fülmun",
     "texto": "O jogo salva sozinho, mas você também tem 2 espaços de save manual no menu.",
     "alvo": ".btn-pausa"
   },

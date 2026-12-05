@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { devagar, irAteMenu, novoJogo } from './ajudantes';
 
-/* Fase 5: Füllmun de chão + objetos, editor, dado animado, panteão novo, celular deitado e tela cheia. */
+/* Fase 5: Fülmun de chão + objetos, editor, dado animado, panteão novo, celular deitado e tela cheia. */
 
 type Estado = Record<string, any>;
 const HEROI = {
@@ -42,10 +42,10 @@ async function noMapa(page: Page, id = 'fullmun') {
 }
 
 /* ======================================================================
-   1. Füllmun: profundidade de verdade (y-sort), copas, marcadores e desempenho
+   1. Fülmun: profundidade de verdade (y-sort), copas, marcadores e desempenho
    ====================================================================== */
 
-test('Füllmun: o herói fica atrás e na frente de uma casa, de uma árvore e de uma barraca; nada cobre os moradores', { tag: ['@cap01'] }, async ({ page }, info) => {
+test('Fülmun: o herói fica atrás e na frente de uma casa, de uma árvore e de uma barraca; nada cobre os moradores', { tag: ['@cap01'] }, async ({ page }, info) => {
   test.setTimeout(300_000);
   await semear(page, FULLMUN());
   await continuar(page);
@@ -85,7 +85,7 @@ test('Füllmun: o herói fica atrás e na frente de uma casa, de uma árvore e d
   }
 });
 
-test('Füllmun: o "!" vermelho da Aylin, a seta de borda e as animações (e Animações reduzidas desligam tudo)', { tag: ['@cap01'] }, async ({ page }, info) => {
+test('Fülmun: o "!" vermelho da Aylin, a seta de borda e as animações (e Animações reduzidas desligam tudo)', { tag: ['@cap01'] }, async ({ page }, info) => {
   test.setTimeout(300_000);
   await semear(page, FULLMUN({ flags: ['evento_mirtilo', 'evento_mirtilo_fim', 'aylin_seguindo'] }));
   await continuar(page);
@@ -103,7 +103,7 @@ test('Füllmun: o "!" vermelho da Aylin, a seta de borda e as animações (e Ani
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('fdg.opcoes') ?? '{}').animacoesReduzidas)).toBe(true);
 });
 
-test('Füllmun: desempenho de pelo menos 50 fps com a CPU 4× mais lenta (com GPU)', { tag: ['@cap01'] }, async ({ browser }, info) => {
+test('Fülmun: desempenho de pelo menos 50 fps com a CPU 4× mais lenta (com GPU)', { tag: ['@cap01'] }, async ({ browser }, info) => {
   test.skip(info.project.name !== 'pixel-7', 'mede num aparelho só (Chromium com GPU)');
   test.setTimeout(300_000);
   // Um navegador com a GPU da máquina: o WebGL por software do modo headless não representa um celular.
@@ -123,7 +123,7 @@ test('Füllmun: desempenho de pelo menos 50 fps com a CPU 4× mais lenta (com GP
   await page.keyboard.down('ArrowRight');
   const fps = await page.evaluate(() => new Promise<number>((ok) => { let n = 0; const t0 = performance.now(); const p = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(p); else ok(n / ((performance.now() - t0) / 1000)); }; requestAnimationFrame(p); }));
   await page.keyboard.up('ArrowRight');
-  console.log(`Füllmun com CPU 4× mais lenta (${gpu}): ${fps.toFixed(1)} fps`);
+  console.log(`Fülmun com CPU 4× mais lenta (${gpu}): ${fps.toFixed(1)} fps`);
   expect(Math.round(fps)).toBeGreaterThanOrEqual(50);
   await nav!.close();
 });

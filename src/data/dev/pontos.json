@@ -14,35 +14,35 @@
   ],
   "pontos": [
     {
-      "id": "fullmun-inicio", "grupo": "prologo", "nome": "Füllmun · O início (o quarto)", "nivel": 1,
+      "id": "fullmun-inicio", "grupo": "prologo", "nome": "Fülmun · O início (o quarto)", "nivel": 1,
       "campanha": { "ato": 0, "parte": "fullmun", "cena": "c01-quarto", "modo": "falas", "local": { "tela": "capitulo" } }
     },
     {
-      "id": "fullmun-grito", "grupo": "prologo", "nome": "Füllmun · O grito (Mirtilo e Aylin)", "nivel": 1,
+      "id": "fullmun-grito", "grupo": "prologo", "nome": "Fülmun · O grito (Mirtilo e Aylin)", "nivel": 1,
       "campanha": { "ato": 0, "parte": "fullmun", "cena": "c01-grito", "modo": "falas", "local": { "tela": "capitulo" } }
     },
     {
-      "id": "fullmun-praca", "grupo": "prologo", "nome": "Füllmun · A praça (mapa)", "nivel": 1,
+      "id": "fullmun-praca", "grupo": "prologo", "nome": "Fülmun · A praça (mapa)", "nivel": 1,
       "campanha": { "ato": 0, "parte": "fullmun", "cena": "c01-soleira", "modo": "escolhas", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin"], "local": { "tela": "mapa", "mapa": "fullmun" } }
     },
     {
-      "id": "missao-hulda", "grupo": "prologo", "nome": "Füllmun · Missão da Vó Hulda (aceita)", "nivel": 1,
+      "id": "missao-hulda", "grupo": "prologo", "nome": "Fülmun · Missão da Vó Hulda (aceita)", "nivel": 1,
       "campanha": { "ato": 0, "parte": "fullmun", "cena": "c01-soleira", "modo": "escolhas", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "missao_hulda", "falou_hulda"], "missoes": { "hulda": "aceita" }, "local": { "tela": "mapa", "mapa": "fullmun" } }
     },
     {
-      "id": "missao-osric", "grupo": "prologo", "nome": "Füllmun · Missão do Osric (aceita)", "nivel": 1,
+      "id": "missao-osric", "grupo": "prologo", "nome": "Fülmun · Missão do Osric (aceita)", "nivel": 1,
       "campanha": { "ato": 0, "parte": "fullmun", "cena": "c01-soleira", "modo": "escolhas", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "missao_osric", "falou_osric"], "missoes": { "osric": "aceita" }, "local": { "tela": "mapa", "mapa": "fullmun" } }
     },
     {
-      "id": "missao-kobanu", "grupo": "prologo", "nome": "Füllmun · Missão do Kobanu (as ratazanas)", "nivel": 1,
+      "id": "missao-kobanu", "grupo": "prologo", "nome": "Fülmun · Missão do Kobanu (as ratazanas)", "nivel": 1,
       "campanha": { "ato": 0, "parte": "fullmun", "cena": "c01-soleira", "modo": "escolhas", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "falou_kobanu"], "local": { "tela": "mapa", "mapa": "fullmun" } }
     },
     {
-      "id": "missao-tobias", "grupo": "prologo", "nome": "Füllmun · Missão do Tobias (aceita)", "nivel": 1,
+      "id": "missao-tobias", "grupo": "prologo", "nome": "Fülmun · Missão do Tobias (aceita)", "nivel": 1,
       "campanha": { "ato": 0, "parte": "fullmun", "cena": "c01-soleira", "modo": "escolhas", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "falou_tobias"], "missoes": { "tobias": "aceita" }, "local": { "tela": "mapa", "mapa": "fullmun" } }
     },
     {
-      "id": "fullmun-subida", "grupo": "prologo", "nome": "Füllmun · A subida para o templo", "nivel": 1,
+      "id": "fullmun-subida", "grupo": "prologo", "nome": "Fülmun · A subida para o templo", "nivel": 1,
       "campanha": { "ato": 0, "parte": "fullmun", "cena": "c01-caminho", "modo": "falas", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin"], "local": { "tela": "capitulo" } }
     },
     {

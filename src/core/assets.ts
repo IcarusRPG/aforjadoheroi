@@ -61,7 +61,7 @@ export const SFX_SONHO = [
 export const SFX_CAPITULO = [
   'text-blip', 'dice-roll', 'dado-toc', 'grito-crianca', 'kick', 'miss', 'crit', 'pig-squeal', 'pig-charge', 'fall', 'tremor',
 ] as const;
-/** Efeitos da Fase 4 (Füllmun, templo, tragédia). */
+/** Efeitos da Fase 4 (Fülmun, templo, tragédia). */
 export const SFX_FASE4 = [
   'rato-guincho', 'abobora-splat', 'pegar-item', 'esfregar', 'espirro', 'espada-treino', 'rasteira',
   'coracao-mais', 'coracao-menos', 'compendio', 'gritos-longe', 'batida-coracao', 'flecha',

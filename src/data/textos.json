@@ -193,7 +193,7 @@
       "Antes das espadas… havia os deuses.",
       "Alfars e Baldurs. Travaram guerras que os livros mal ousam contar…",
       "e ainda hoje observam Icarus, em silêncio.",
-      "Em Füllmun, uma vila onde nada nunca acontecia, uma criança adotada cresceu entre livros e lendas…",
+      "Em Fülmun, uma vila onde nada nunca acontecia, uma criança adotada cresceu entre livros e lendas…",
       "e com um sonho que voltava todas as noites.",
       "Mãos divinas apontando. Uma voz que começa a dizer… \"{O escolhido|A escolhida}…\"",
       "E então, o céu escureceu.",
@@ -452,7 +452,7 @@
     "semVozes": "Nenhuma voz ouvida ainda."
   },
   "mapa": {
-    "carregando": "Füllmun…",
+    "carregando": "Fülmun…",
     "destravar": "Destravar personagem"
   },
   "introFullmun": {
@@ -460,16 +460,16 @@
     "toque": "Toque para continuar",
     "avancar": "Avançar",
     "frases": [
-      "**Füllmun** é um vilarejo pequeno, cercado de campos e colinas, onde a vida segue o ritmo do sol.",
+      "**Fülmun** é um vilarejo pequeno, cercado de campos e colinas, onde a vida segue o ritmo do sol.",
       "Seus moradores vivem do que plantam, dos animais que criam e do comércio que movimenta a pequena praça do mercado.",
-      "Além dos agricultores, **Füllmun** guarda talentos que muitas cidades invejariam: curandeiros habilidosos, que conhecem cada erva das colinas, e armeiros talentosos, cujo trabalho atende de lavradores a viajantes.",
+      "Além dos agricultores, **Fülmun** guarda talentos que muitas cidades invejariam: curandeiros habilidosos, que conhecem cada erva das colinas, e armeiros talentosos, cujo trabalho atende de lavradores a viajantes.",
       "Ali, todos se conhecem pelo nome. Ali, nada de grave jamais aconteceu.",
-      "Você não nasceu em **Füllmun**. Ainda bebê, foi {acolhido|acolhida} por Bran e Liessa, guardas da vila, que lhe deram um lar e um nome: **{nome}**.",
+      "Você não nasceu em **Fülmun**. Ainda bebê, foi {acolhido|acolhida} por Bran e Liessa, guardas da vila, que lhe deram um lar e um nome: **{nome}**.",
       "Hoje eles servem longe, na cidade de Vön Bicken. Quem cuida de você é **Artho**, o velho clérigo do Templo de **Sólem**. Avô de consideração, mestre de verdade.",
-      "Em **Füllmun**, você é conhecid{o|a} por duas coisas: chegar sempre {atrasado|atrasada}… e fazer perguntas demais.",
+      "Em **Fülmun**, você é conhecid{o|a} por duas coisas: chegar sempre {atrasado|atrasada}… e fazer perguntas demais.",
       "A maior das suas perguntas mora na biblioteca do templo: um **alçapão** fechado a cadeado, cuja chave só **Artho** possui. Ele nunca disse o que há lá embaixo.",
       "E há **{par}**. {par:Meia-elfa|Meio-elfo}, {par:guarda da vila|guarda do templo}, {par:sua melhor amiga|seu melhor amigo} desde que vocês dois aprenderam a segurar uma espada.",
-      "Os mais velhos de **Füllmun** cochicham que vocês nasceram um para o outro. Vocês fingem não ouvir.",
+      "Os mais velhos de **Fülmun** cochicham que vocês nasceram um para o outro. Vocês fingem não ouvir.",
       "Naquela noite, você foi dormir tarde, entre livros sobre deuses antigos. E sonhou."
     ],
     "origens": {
@@ -532,7 +532,7 @@
     "rotulo": "Dica"
   },
   "ajudaFullmun": {
-    "titulo": "Füllmun desperta",
+    "titulo": "Fülmun desperta",
     "itens": [
       {
         "icone": "missao",
@@ -561,7 +561,7 @@
     ],
     "entendi": "Entendi",
     "depois": "Ver de novo depois",
-    "menu": "Ajuda: tarefas de Füllmun"
+    "menu": "Ajuda: tarefas de Fülmun"
   },
   "caderno": {
     "titulo": "Caderno de estudos",

@@ -25,7 +25,7 @@ etiqueta **`@layout`**.
 | `@intro` | abertura e intro (11 passos) |
 | `@criacao` | criação do personagem |
 | `@sonho` | sonho dos deuses |
-| `@cap01` | Capítulo 01: Füllmun, Mirtilo, missões, biblioteca, templo, tragédia |
+| `@cap01` | Capítulo 01: Fülmun, Mirtilo, missões, biblioteca, templo, tragédia |
 | `@saves` | salvar, carregar, migrar, exportar |
 | `@conta` | contas, convidado, saves na nuvem, privacidade (Fase 4C) |
 | `@caderno` | caderno dos deuses |

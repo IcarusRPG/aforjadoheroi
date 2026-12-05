@@ -1,7 +1,7 @@
 import { ATOS, parteAtual } from '../narrativa/capitulo';
 import type { EstadoJogo } from './estado';
 
-/** Nome legível do lugar onde o jogo está, para os cards de save ("Füllmun — Praça do mercado"). */
+/** Nome legível do lugar onde o jogo está, para os cards de save ("Fülmun — Praça do mercado"). */
 
 interface DadosLugarMapa {
   id: string;
@@ -28,7 +28,7 @@ export function localDoJogo(e: Pick<EstadoJogo, 'personagem' | 'sonho' | 'campan
   if (!e.sonho.concluido) return { ato: 0, local: 'O sonho dos deuses' };
   const c = e.campanha;
   if (!ATOS[c.ato]) return { ato: c.ato, parte: c.parte, local: '' };
-  // "Prólogo · Füllmun — Praça" ou "Ato I · Provação Sob a Luz — O túnel".
+  // "Prólogo · Fülmun — Praça" ou "Ato I · Provação Sob a Luz — O túnel".
   const cap = parteAtual(c);
   const nomeParte = typeof c.parte === 'number' ? cap.nomesPartes?.[c.parte] : undefined;
   if (nomeParte) return { ato: c.ato, parte: c.parte, local: nomeParte };

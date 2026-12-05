@@ -209,7 +209,7 @@ export function conhecer(id: string): void {
   verificarCompendio();
 }
 
-/** Conhece o personagem sem aviso (intro de Füllmun): o que já está liberado conta como visto. */
+/** Conhece o personagem sem aviso (intro de Fülmun): o que já está liberado conta como visto. */
 export function conhecerEmSilencio(id: string): void {
   const comp = getEstado().campanha.compendio;
   if (comp.conhecidos.includes(id)) return;

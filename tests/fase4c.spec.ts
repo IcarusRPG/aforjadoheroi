@@ -54,7 +54,7 @@ async function entrar(page: Page, email: string, senha: string) {
 /** Save mínimo (válido para os cards) no formato atual. */
 const registro = (nome: string, salvoEm: string, tipo: 'auto' | 'manual' = 'manual') => ({
   formato: 'forja-do-heroi-save', versaoSave: 7,
-  meta: { nomeHeroi: nome, raca: 'ayoran', variante: null, genero: 'm', classe: 'arcanista', ato: 0, local: 'Füllmun', tempoDeJogo: 600, salvoEm, tipo, versaoSave: 7 },
+  meta: { nomeHeroi: nome, raca: 'ayoran', variante: null, genero: 'm', classe: 'arcanista', ato: 0, local: 'Fülmun', tempoDeJogo: 600, salvoEm, tipo, versaoSave: 7 },
   jogo: { personagem: { nome, raca: 'ayoran', genero: 'm', classe: 'arcanista' }, sonho: { concluido: true }, campanha: { ato: 0 }, tempoDeJogo: 600 },
 });
 

@@ -204,7 +204,7 @@ test('biblioteca: os três livros com os textos novos liberam deuses, anotaçõe
   expect((await st(page)).caderno.novidade).toBe(false);
 });
 
-test('fim do Capítulo 02: a anotação final (sozinha) e a pergunta "Quem atacou Füllmun?"', { tag: ['@caderno'] }, async ({ page }) => {
+test('fim do Capítulo 02: a anotação final (sozinha) e a pergunta "Quem atacou Fülmun?"', { tag: ['@caderno'] }, async ({ page }) => {
   test.setTimeout(240_000);
   await semear(page, { capitulo: 2, cena: 't-alcapao-artho', modo: 'falas', flags: ['nyme_seguindo', 'leu_livro_guerra'], local: { tela: 'capitulo' } });
   await continuar(page);
@@ -223,7 +223,7 @@ test('fim do Capítulo 02: a anotação final (sozinha) e a pergunta "Quem ataco
   await expect(sozinha.locator('.caderno-data')).toHaveCount(0);
   expect(await page.locator('.caderno-pagina').filter({ has: sozinha }).locator('.caderno-anotacao').count()).toBe(1);
   await page.locator('.caderno-aba[data-aba="perguntas"]').click();
-  await expect(page.locator('.caderno-lista-perguntas')).toContainText('Quem atacou Füllmun?');
+  await expect(page.locator('.caderno-lista-perguntas')).toContainText('Quem atacou Fülmun?');
 });
 
 test('visual: no celular, deslizar troca de página; no desktop, duas páginas lado a lado', { tag: ['@layout', '@caderno'] }, async ({ page }, info) => {

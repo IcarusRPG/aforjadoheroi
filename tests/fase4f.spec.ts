@@ -1,10 +1,10 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { irAteMenu } from './ajudantes';
-/** Füllmun passou a ter 2400 px de largura (Fase 5): coordenadas do mapa antigo → novas. */
+/** Fülmun passou a ter 2400 px de largura (Fase 5): coordenadas do mapa antigo → novas. */
 const M = (v: number) => Math.round((v * 2400) / 1672);
 
-/* Fase 4F: imagens que só aparecem prontas, carregamento por etapa, profundidade em Füllmun e escala do templo. */
+/* Fase 4F: imagens que só aparecem prontas, carregamento por etapa, profundidade em Fülmun e escala do templo. */
 
 type Estado = Record<string, any>;
 const HEROI = {
@@ -159,12 +159,12 @@ test('cenas (Fast 3G): ao trocar de cena, o fundo novo só aparece carregado', {
 });
 
 /* ======================================================================
-   4. Füllmun: grade, recortes translúcidos, silhueta, moradores visíveis, destino
+   4. Fülmun: grade, recortes translúcidos, silhueta, moradores visíveis, destino
    ====================================================================== */
 
-// A profundidade e o modo F2 de Füllmun passaram para fase5.spec.ts (mapa de chão + objetos).
+// A profundidade e o modo F2 de Fülmun passaram para fase5.spec.ts (mapa de chão + objetos).
 
-test('Füllmun: depois do Mirtilo, o "!" vermelho pula sobre a casa da Aylin, a seta de borda aparece e tudo some quando ela entra', { tag: ['@layout', '@cap01'] }, async ({ page }, info) => {
+test('Fülmun: depois do Mirtilo, o "!" vermelho pula sobre a casa da Aylin, a seta de borda aparece e tudo some quando ela entra', { tag: ['@layout', '@cap01'] }, async ({ page }, info) => {
   test.setTimeout(300_000);
   await semear(page, { campanha: MAPA('fullmun', { flags: ['evento_mirtilo', 'evento_mirtilo_fim', 'aylin_seguindo'] }) });
   await continuar(page);

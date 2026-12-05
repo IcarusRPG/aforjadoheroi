@@ -59,7 +59,7 @@ export function telaLoading(): Tela {
     window.removeEventListener('keydown', tecla);
     // Para conferir telas soltas: ?tela=gameover (ou #/gameover).
     if (rotaAtual() === 'gameover') return void irPara('gameOver', undefined, { som: false, duracao: 700 });
-    // Só nos testes (?test=1&tela=intro-fullmun): a intro de Füllmun direto, com o herói do save.
+    // Só nos testes (?test=1&tela=intro-fullmun): a intro de Fülmun direto, com o herói do save.
     if (modoTeste() && rotaAtual() === 'intro-fullmun' && getEstado().personagem) return void irPara('introFullmun', undefined, { som: false, duracao: 300 });
     const video = criarElementoVideo(src(ASSETS.videoIntro));
     video.play().catch(() => {});

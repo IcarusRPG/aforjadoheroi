@@ -6,7 +6,7 @@ import { botao, h } from '../core/ui';
 import { interpolar } from '../narrativa/capitulo';
 
 /**
- * Telas do tutorial (Fase 4D): a pergunta do primeiro "Novo jogo" e a ajuda de Füllmun
+ * Telas do tutorial (Fase 4D): a pergunta do primeiro "Novo jogo" e a ajuda de Fülmun
  * (que aparece sozinha uma vez, mesmo com as dicas desligadas, e fica no menu de pausa no mapa).
  */
 
@@ -34,7 +34,7 @@ export function perguntarTutorial(): Promise<boolean> {
   });
 }
 
-/* ------------------------------ ajuda de Füllmun ------------------------------ */
+/* ------------------------------ ajuda de Fülmun ------------------------------ */
 
 const ICONES: Record<string, string> = {
   missao: '<span class="ajuda-marca">!</span>',
@@ -47,8 +47,8 @@ const ICONES: Record<string, string> = {
 };
 
 /**
- * Painel "Füllmun desperta" por cima do mapa escurecido. `aoFechar` recebe se o jogador pediu para
- * ver de novo depois (o item do menu de pausa existe de qualquer jeito enquanto ele estiver em Füllmun).
+ * Painel "Fülmun desperta" por cima do mapa escurecido. `aoFechar` recebe se o jogador pediu para
+ * ver de novo depois (o item do menu de pausa existe de qualquer jeito enquanto ele estiver em Fülmun).
  */
 export function abrirAjudaFullmun(aoFechar?: (depois: boolean) => void): () => void {
   const T = textos.ajudaFullmun;

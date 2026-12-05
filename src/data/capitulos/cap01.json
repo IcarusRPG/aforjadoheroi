@@ -2,7 +2,7 @@
   "id": "cap01",
   "numero": 0,
   "titulo": "Amanhecer Tardio",
-  "lugar": "Füllmun",
+  "lugar": "Fülmun",
   "inicio": "c01-quarto",
   "parte": "fullmun",
   "proximaParte": "templo",
@@ -313,7 +313,7 @@
       "musica": "fullmun",
       "falas": [
         {
-          "texto": "Você para na soleira por um instante. Füllmun acorda sem pressa: casas de madeira e pedra, telhados de palha brilhando ao sol, o cheiro de pão fresco vindo de alguma casa vizinha."
+          "texto": "Você para na soleira por um instante. Fülmun acorda sem pressa: casas de madeira e pedra, telhados de palha brilhando ao sol, o cheiro de pão fresco vindo de alguma casa vizinha."
         },
         {
           "texto": "Lá embaixo, o mercado começa a se formar."
@@ -401,7 +401,7 @@
       "escolhas": [
         {
           "rotulo": "INTIMIDAR",
-          "texto": "Gritar e bater no peito, parecer o maior predador de Füllmun",
+          "texto": "Gritar e bater no peito, parecer o maior predador de Fülmun",
           "teste": {
             "pericia": "intimidacao",
             "cd": 12

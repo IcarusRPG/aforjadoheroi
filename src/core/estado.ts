@@ -76,7 +76,7 @@ export interface Config {
   tutorial?: boolean;
   /** Ids das dicas já mostradas (valem para todas as aventuras). */
   dicasVistas?: string[];
-  /** A tela de ajuda de Füllmun já apareceu sozinha uma vez. */
+  /** A tela de ajuda de Fülmun já apareceu sozinha uma vez. */
   ajudaFullmunVista?: boolean;
   /**
    * Animações reduzidas (Fase 5): o dado aparece com um fade, sem giro; o mapa fica sem fumaça, fogo,
@@ -169,7 +169,7 @@ export interface LocalJogo {
   x?: number;
   y?: number;
   direcao?: string;
-  /** Versão das coordenadas do mapa salvo (Füllmun 2: o mapa de chão + objetos, 2400 px de largura). */
+  /** Versão das coordenadas do mapa salvo (Fülmun 2: o mapa de chão + objetos, 2400 px de largura). */
   versaoMapa?: number;
 }
 
@@ -237,7 +237,7 @@ function migrar(c: Campanha, versao: number | undefined): Campanha {
     compendio: { ...base.compendio, ...(c.compendio ?? {}) },
     local: c.local ?? base.local,
   };
-  // Fase 5: Füllmun ficou 2400/1672 maior (chão + objetos); a posição salva no mapa antigo acompanha.
+  // Fase 5: Fülmun ficou 2400/1672 maior (chão + objetos); a posição salva no mapa antigo acompanha.
   if (m.local?.mapa === 'fullmun' && m.local.x !== undefined && (m.local.versaoMapa ?? 1) < 2) {
     const k = 2400 / 1672;
     m.local = { ...m.local, x: Math.round(m.local.x * k), y: Math.round((m.local.y ?? 0) * k), versaoMapa: 2 };

@@ -116,7 +116,7 @@
     { "id": "trinco", "gatilho": { "flag": "pista_trinco" }, "texto": "Quem arrebentou o trinco do chiqueiro?" },
     { "id": "paginas", "gatilho": { "flag": "leu_livro_guerra" }, "texto": "Por que arrancaram as páginas do livro da guerra?" },
     { "id": "barreira", "gatilho": { "flag": "leu_livro_solem" }, "texto": "O que é a barreira do Núcleo?" },
-    { "id": "ataque", "gatilho": { "flag": "fim_capitulo_02" }, "texto": "Quem atacou Füllmun?" },
+    { "id": "ataque", "gatilho": { "flag": "fim_capitulo_02" }, "texto": "Quem atacou Fülmun?" },
     { "id": "tunel", "gatilho": { "flag": "desceu_alcapao" }, "texto": "Para onde leva o túnel?", "respondida": { "gatilho": { "flag": "escolheu_voz" }, "resposta": "Ao Salão da Forja." } }
   ]
 }

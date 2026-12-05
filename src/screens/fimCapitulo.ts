@@ -15,7 +15,7 @@ import { classePorId, nomeDaClasse } from '../core/classes';
  */
 /**
  * Fim da última cena de uma parte (na tela de capítulo ou sobre um mapa). Se o capítulo tem outra parte
- * (Füllmun → Templo), segue para ela com o cartão de local, salvando (o save automático do antigo fim de
+ * (Fülmun → Templo), segue para ela com o cartão de local, salvando (o save automático do antigo fim de
  * capítulo); senão, a tela de fim de capítulo.
  */
 /**

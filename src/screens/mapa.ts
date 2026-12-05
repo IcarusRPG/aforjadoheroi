@@ -36,7 +36,7 @@ import { segredosDoMapa } from '../segredos/ligar';
 const TIPOS_OBJETOS = OBJETOS as unknown as Record<string, TipoObjeto>;
 
 /**
- * Exploração de um mapa da história (Füllmun, salão do templo, biblioteca): o motor do sonho com
+ * Exploração de um mapa da história (Fülmun, salão do templo, biblioteca): o motor do sonho com
  * moradores parados (respiração leve, marcadores ! … ?), itens no chão, seguidores pelo rastro do herói,
  * HUD (relógio do atraso ou contador), gatilhos de cena e as conversas no palco por cima do mapa.
  * Tudo vem de src/data/mapas/<id>.json e src/data/conversas.json.
@@ -99,7 +99,7 @@ export interface DadosMapaJogo extends DadosMapa {
   objetosAtlas?: string;
   fantasma?: string;
   colisoesExtras?: DadosMapa['colisoes'];
-  /** Versão das coordenadas (Füllmun 2 = mapa de 2400 px); vai junto da posição salva. */
+  /** Versão das coordenadas (Fülmun 2 = mapa de 2400 px); vai junto da posição salva. */
   versao?: number;
 }
 export interface Destino { id: string; x: number; y: number; cor?: 'vermelho' | 'dourado'; requer?: Condicao }
@@ -738,10 +738,10 @@ export function telaMapa(params?: unknown): Tela {
     });
   }
 
-  /* ------------------------------------------------------------ ajuda de Füllmun e dicas */
+  /* ------------------------------------------------------------ ajuda de Fülmun e dicas */
 
   let ajudaAberta = false;
-  /** "Füllmun desperta": sozinha na primeira entrada (mesmo sem dicas) e pelo menu de pausa. */
+  /** "Fülmun desperta": sozinha na primeira entrada (mesmo sem dicas) e pelo menu de pausa. */
   function abrirAjuda() {
     if (!motor || saiu || ajudaAberta) return;
     ajudaAberta = true;
@@ -756,7 +756,7 @@ export function telaMapa(params?: unknown): Tela {
     });
   }
 
-  /** Depois de entrar no mapa (ou de uma conversa): ajuda de Füllmun na primeira vez, senão as dicas. */
+  /** Depois de entrar no mapa (ou de uma conversa): ajuda de Fülmun na primeira vez, senão as dicas. */
   function aoFicarLivre() {
     if (saiu || ocupado || palco) return;
     if (idMapa === 'fullmun' && !getEstado().config.ajudaFullmunVista) return abrirAjuda();
@@ -841,7 +841,7 @@ export function telaMapa(params?: unknown): Tela {
     const inicio = prm.x !== undefined
       ? { x: prm.x, y: prm.y ?? 0, direcao: 'cima' as Direcao }
       : salvo.mapa === idMapa && salvo.x !== undefined ? { x: salvo.x, y: salvo.y ?? 0, direcao: (salvo.direcao ?? 'baixo') as Direcao } : undefined;
-    // Objetos do cenário (Füllmun): atlas já em memória pela etapa; animações conforme as Opções.
+    // Objetos do cenário (Fülmun): atlas já em memória pela etapa; animações conforme as Opções.
     // No editor, cada objeto fica como sprite próprio (sem a textura dos rasteiros).
     Cenario.semAssar = new URLSearchParams(location.search).has('editor');
     let cenario: Parameters<typeof criarMotor>[0]['cenario'];

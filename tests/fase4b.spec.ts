@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { avancar, irAteMenu } from './ajudantes';
-/** Füllmun passou a ter 2400 px de largura (Fase 5): coordenadas do mapa antigo → novas. */
+/** Fülmun passou a ter 2400 px de largura (Fase 5): coordenadas do mapa antigo → novas. */
 const M = (v: number) => Math.round((v * 2400) / 1672);
 
 /* Fase 4B: bustos dos heróis, expressões de NPC e saves (1 automático + 2 manuais). */
@@ -36,7 +36,7 @@ function registro(o: { nome: string; salvoEm: string; tipo?: 'auto' | 'manual'; 
     formato: 'forja-do-heroi-save', versaoSave: 5,
     meta: {
       nomeHeroi: o.nome, raca: personagem.raca, variante: null, genero: personagem.genero, classe: 'arcanista',
-      capitulo: o.capitulo ?? 1, local: o.local ?? 'Füllmun', tempoDeJogo: o.tempo ?? 600, salvoEm: o.salvoEm, tipo: o.tipo ?? 'manual', versaoSave: 5,
+      capitulo: o.capitulo ?? 1, local: o.local ?? 'Fülmun', tempoDeJogo: o.tempo ?? 600, salvoEm: o.salvoEm, tipo: o.tipo ?? 'manual', versaoSave: 5,
     },
     jogo: {
       personagem, sonho: { concluido: true, ouvidas: ['solem'] },
@@ -51,7 +51,7 @@ function semearSlots(page: Page, slots: Partial<Record<Slot, unknown>>) {
     if (sessionStorage.getItem('semeado')) return;
     sessionStorage.setItem('semeado', '1');
     for (const [k, v] of Object.entries(s)) localStorage.setItem(`fdg.save.teste1.${k}`, typeof v === 'string' ? v : JSON.stringify(v));
-    // A ajuda de Füllmun (Fase 4D) já foi vista: estes testes são dos saves.
+    // A ajuda de Fülmun (Fase 4D) já foi vista: estes testes são dos saves.
     if (!localStorage.getItem('fdg.opcoes')) localStorage.setItem('fdg.opcoes', JSON.stringify({ musica: 0.7, efeitos: 0.8, mudo: false, ajudaFullmunVista: true }));
   }, slots);
 }
@@ -225,13 +225,13 @@ test('salvar manual no mapa: Manual 1 guarda a posição exata; o autosave segue
   await card(page, 'manual1').locator('.save-btn-salvar').click();
   await expect(page.locator('.toast', { hasText: 'Jogo salvo no Manual 1' })).toBeVisible();
   await expect(card(page, 'manual1')).toHaveClass(/piscando/);
-  await expect(card(page, 'manual1')).toContainText('Füllmun — Praça do mercado');
+  await expect(card(page, 'manual1')).toContainText('Fülmun — Praça do mercado');
   await expect(card(page, 'manual1')).toContainText('Salvo por você');
   await expect(card(page, 'manual1')).toContainText('MANUAL 1');
   await expect(card(page, 'auto')).toContainText('AUTOMÁTICO');
   await expect(card(page, 'auto')).toContainText('Salvo pelo jogo');
   const m1 = (await saves(page)).find((s) => s.slot === 'manual1')!;
-  expect(m1).toMatchObject({ estado: 'ok', tipo: 'manual', nomeHeroi: 'Thaelion', ato: 0, local: 'Füllmun — Praça do mercado', versaoSave: 8 });
+  expect(m1).toMatchObject({ estado: 'ok', tipo: 'manual', nomeHeroi: 'Thaelion', ato: 0, local: 'Fülmun — Praça do mercado', versaoSave: 8 });
   await page.waitForTimeout(600);
   await foto(page, info.project.name, 'tela-salvar');
   await page.locator('.saves-fechar').click();
@@ -281,7 +281,7 @@ test('salvar manual numa cena: volta ao início da cena, sem repetir os efeitos 
 
 test('substituir: salvar por cima de um slot ocupado pede confirmação', { tag: ['@saves'] }, async ({ page }, info) => {
   await semearSlots(page, {
-    manual1: registro({ nome: 'Thaelion', salvoEm: diasAtras(2), local: 'Füllmun — Praça do mercado', campanha: { local: { tela: 'mapa', mapa: 'fullmun', x: 640, y: 520 } } }),
+    manual1: registro({ nome: 'Thaelion', salvoEm: diasAtras(2), local: 'Fülmun — Praça do mercado', campanha: { local: { tela: 'mapa', mapa: 'fullmun', x: 640, y: 520 } } }),
   });
   await continuar(page);
   await noMapa(page, 'fullmun');
@@ -290,7 +290,7 @@ test('substituir: salvar por cima de um slot ocupado pede confirmação', { tag:
   await page.locator('.btn-salvar').click();
   await card(page, 'manual1').locator('.save-btn-salvar').click();
   const pergunta = page.locator('.confirmar-substituir');
-  await expect(pergunta).toContainText('Substituir o save de Thaelion · Prólogo · Füllmun — Praça do mercado · salvo há 2 dias?');
+  await expect(pergunta).toContainText('Substituir o save de Thaelion · Prólogo · Fülmun — Praça do mercado · salvo há 2 dias?');
   await foto(page, info.project.name, 'confirmar-substituir');
   await pergunta.getByRole('button', { name: 'Cancelar' }).click();
   await expect(pergunta).toHaveCount(0);
@@ -472,7 +472,7 @@ test('migração: o save único antigo vira o slot automático; os manuais come�
   await irAteMenu(page, './?test=1');
   const lista = await saves(page);
   expect(lista.map((s) => s.estado)).toEqual(['ok', 'vazio', 'vazio']);
-  expect(lista[0]).toMatchObject({ slot: 'auto', tipo: 'auto', nomeHeroi: 'Thaelion', ato: 0, local: 'Füllmun', versaoSave: 8 });
+  expect(lista[0]).toMatchObject({ slot: 'auto', tipo: 'auto', nomeHeroi: 'Thaelion', ato: 0, local: 'Fülmun', versaoSave: 8 });
   expect(await page.evaluate(() => localStorage.getItem('a-forja-do-heroi:estado'))).toBeNull();
   expect(JSON.parse((await page.evaluate(() => localStorage.getItem('fdg.opcoes')))!)).toMatchObject({ musica: 0.7, efeitos: 0.8 });
   await page.locator('.btn-continuar').click();

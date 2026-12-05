@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Fase 4D: tela de erro, dicas de tutorial, ajuda de Füllmun, ajuda dos comandos e Opções.
+   Fase 4D: tela de erro, dicas de tutorial, ajuda de Fülmun, ajuda dos comandos e Opções.
    ========================================================================== */
 
 /* ---------- Tela de erro (nunca o erro técnico) ---------- */
@@ -87,7 +87,7 @@
 .pergunta-tutorial-acoes { display: grid; gap: 0.6rem; }
 .pergunta-tutorial-acoes .btn { min-height: 48px; width: 100%; }
 
-/* ---------- Ajuda de Füllmun ---------- */
+/* ---------- Ajuda de Fülmun ---------- */
 .ajuda-fullmun-fundo {
   position: fixed;
   inset: 0;

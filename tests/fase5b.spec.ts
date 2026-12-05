@@ -46,7 +46,7 @@ const sobrepoe = (a: { x: number; y: number; width: number; height: number }, b:
    1. Proporção herói × porta e nitidez
    ====================================================================== */
 
-/** Altura das portas (px do mapa), medida nas imagens: Füllmun = casa do herói, casa da Hulda, padaria. */
+/** Altura das portas (px do mapa), medida nas imagens: Fülmun = casa do herói, casa da Hulda, padaria. */
 const PORTAS: Record<string, number[]> = { fullmun: [95, 92, 97], 'templo-salao': [175], 'templo-biblioteca': [310] };
 
 for (const id of Object.keys(PORTAS)) {

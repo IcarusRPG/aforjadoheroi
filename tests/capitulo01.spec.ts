@@ -157,7 +157,7 @@ test('quarto: Religioso faz a prece e ganha +1 no teste seguinte', { tag: ['@cap
   await expect.poll(async () => (await estado(page)).cena).toBe('c01-intimidou');
 });
 
-test('Mirtilo: intimidar com sucesso espanta o porco, toca a vitória e volta a Füllmun', { tag: ['@cap01'] }, async ({ page }, info) => {
+test('Mirtilo: intimidar com sucesso espanta o porco, toca a vitória e volta a Fülmun', { tag: ['@cap01'] }, async ({ page }, info) => {
   await semear(page, { campanha: { cena: 'c01-grito', modo: 'falas' } });
   await entrarNoCapitulo(page, 'c01-grito');
   // Grito: cartão de ameaça
@@ -183,7 +183,7 @@ test('Mirtilo: intimidar com sucesso espanta o porco, toca a vitória e volta a 
   expect((await estado(page)).flags).toContain('intimidou');
   await expect.poll(async () => (await estado(page)).musica.faixa).toBe('music/vitoria.mp3');
   expect((await estado(page)).musica.loop).toBe(false);
-  // A vinheta acaba e a música volta para Füllmun
+  // A vinheta acaba e a música volta para Fülmun
   await fdg(page, 'pularFaixa');
   await expect.poll(async () => (await estado(page)).musica.playlist, { timeout: 10_000 }).toEqual(['music/fullmun-01.mp3', 'music/fullmun-02.mp3']);
   await escolher(page, 'Continuar');
@@ -387,7 +387,7 @@ test('Guarda: vê o trinco arrebentado e Gerulf reage', { tag: ['@cap01'] }, asy
   expect((await estado(page)).escolhas).toEqual(['Levar a Aylin para casa']);
 });
 
-test('música: a playlist de Füllmun alterna 01 e 02, troca para a tensão no grito e volta depois', { tag: ['@cap01'] }, async ({ page }) => {
+test('música: a playlist de Fülmun alterna 01 e 02, troca para a tensão no grito e volta depois', { tag: ['@cap01'] }, async ({ page }) => {
   await semear(page);
   await entrarNoCapitulo(page);
   await expect.poll(async () => (await estado(page)).musica.faixa).toBe('music/fullmun-01.mp3');
@@ -402,7 +402,7 @@ test('música: a playlist de Füllmun alterna 01 e 02, troca para a tensão no g
   await fdg(page, 'goto', 'c01-soleira');
   await page.waitForTimeout(800);
   expect((await estado(page)).musica.historico.length).toBe(antes);
-  // No grito, a tensão; depois do susto, Füllmun de novo
+  // No grito, a tensão; depois do susto, Fülmun de novo
   await fdg(page, 'goto', 'c01-grito');
   await expect.poll(async () => (await estado(page)).musica.faixa).toBe('music/tensao-porco.mp3');
   expect((await estado(page)).musica.loop).toBe(true);

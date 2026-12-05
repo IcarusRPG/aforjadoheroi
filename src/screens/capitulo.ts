@@ -62,7 +62,7 @@ export function telaCapitulo(params?: unknown): Tela {
       atualizarCampanha({ cenaAntesDaBatalha: d.cenaOrigem });
       void irPara('batalha', { batalha: d.batalha, vitoria: d.vitoria, derrota: d.derrota, retorno: 'capitulo' });
     },
-    // Fim de uma parte (Füllmun): a próxima, com o cartão de local; fim da última: "Fim do Capítulo".
+    // Fim de uma parte (Fülmun): a próxima, com o cartão de local; fim da última: "Fim do Capítulo".
     aoFim: terminarParte,
     aoMapa: (m) => void irPara('mapa', { mapa: m.mapa, x: m.x, y: m.y }),
     aoEntrarCena: (c, modo) => atualizarCampanha({ cena: c.id, modo, local: { tela: 'capitulo' } }),

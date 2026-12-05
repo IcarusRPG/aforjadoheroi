@@ -53,7 +53,7 @@ export function abrirMenuPausa(o: {
   aoFechar?: () => void; aoMudarPv?: (recuperou: number) => void; emBatalha?: boolean;
   /** Só nos mapas: "Destravar personagem" (leva o herói ao ponto seguro mais próximo). */
   destravar?: () => void;
-  /** Só no mapa de Füllmun: "Ajuda: tarefas de Füllmun". */
+  /** Só no mapa de Fülmun: "Ajuda: tarefas de Fülmun". */
   ajuda?: { rotulo: string; abrir: () => void };
 } = {}): () => void {
   audio.sfx('ui-click');
@@ -100,7 +100,7 @@ export function abrirDiario(): void {
   const T = textos.cenas;
   const c = getEstado().campanha;
   const corpo = h('div', { class: 'diario' });
-  // Um resumo por ato, crescendo ao longo das partes (Füllmun e o templo são o mesmo Prólogo).
+  // Um resumo por ato, crescendo ao longo das partes (Fülmun e o templo são o mesmo Prólogo).
   for (const cap of Object.values(ATOS).filter((x) => x.numero <= c.ato)) {
     const resumo = resumoDoDiario(cap.numero);
     corpo.append(

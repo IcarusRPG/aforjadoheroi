@@ -65,7 +65,7 @@
           "texto": "Então, a ponta fria de uma espada encosta nas suas costas."
         },
         {
-          "texto": "Ladrões? Invasores em Füllmun? Isso nunca aconteceu…",
+          "texto": "Ladrões? Invasores em Fülmun? Isso nunca aconteceu…",
           "quem": "pensamento"
         }
       ],
@@ -138,7 +138,7 @@
           "quem": "par"
         },
         {
-          "texto": "{par}. {par:Sua amiga|Seu amigo} de longa data, um pouco {par:mais alta|mais alto} que você, os cabelos entre o loiro e o castanho balançando ao vento. {par:Ela|Ele} aprendeu a lutar ao seu lado, com Bran e Liessa. Hoje é {par:guarda de Füllmun|guarda do templo}; você escolheu os livros."
+          "texto": "{par}. {par:Sua amiga|Seu amigo} de longa data, um pouco {par:mais alta|mais alto} que você, os cabelos entre o loiro e o castanho balançando ao vento. {par:Ela|Ele} aprendeu a lutar ao seu lado, com Bran e Liessa. Hoje é {par:guarda de Fülmun|guarda do templo}; você escolheu os livros."
         },
         {
           "texto": "Hm. Pelo menos esse giro foi rápido.",
@@ -785,7 +785,7 @@
       },
       "escolhas": [
         {
-          "texto": "“Às vezes acho que sim… mas olhando a paz de Füllmun, como imaginar algo tão sangrento?”",
+          "texto": "“Às vezes acho que sim… mas olhando a paz de Fülmun, como imaginar algo tão sangrento?”",
           "voltar": true
         },
         {

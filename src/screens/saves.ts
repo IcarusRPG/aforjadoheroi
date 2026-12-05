@@ -34,7 +34,7 @@ function racaEClasse(m: MetaSave): string {
   return c ? `${raca} · ${nomeDaClasse(c, m.genero)}` : raca;
 }
 
-/** "Prólogo · Füllmun — Praça" e "Ato I · Provação Sob a Luz — O túnel". */
+/** "Prólogo · Fülmun — Praça" e "Ato I · Provação Sob a Luz — O túnel". */
 const capituloELocal = (m: MetaSave): string =>
   m.ato > 0 ? [nomeCapitulo(m), m.local].filter(Boolean).join(' — ') : [nomeCapitulo(m), m.local].filter(Boolean).join(' · ');
 

@@ -6,7 +6,7 @@
  * Arquivo puro (sem imports): os testes de unidade importam direto.
  */
 
-/** Um tile do mapa, em pixels do mapa (os mapas de Füllmun e do templo usam ~48 px por passo). */
+/** Um tile do mapa, em pixels do mapa (os mapas de Fülmun e do templo usam ~48 px por passo). */
 export const TILE = 48;
 export const RAIO_MAXIMO = 4 * TILE;
 export const VOLTAS = 5;

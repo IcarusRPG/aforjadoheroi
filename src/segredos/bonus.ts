@@ -49,7 +49,7 @@ export interface RegistroBencao {
   id: IdBencao;
   /** ISO 8601. */
   quando: string;
-  /** Nome legível do lugar ("Füllmun — Praça do mercado", "Tela de título"…). */
+  /** Nome legível do lugar ("Fülmun — Praça do mercado", "Tela de título"…). */
   local: string;
   /** A recompensa por extenso ("+1 FOR", "Pena de Arco-íris"…). */
   recompensa: string;

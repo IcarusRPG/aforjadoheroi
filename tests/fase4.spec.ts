@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { irAteMenu } from './ajudantes';
 import DICAS from '../src/data/tutorial.json' with { type: 'json' };
-/** Füllmun passou a ter 2400 px de largura (Fase 5): coordenadas do mapa antigo → novas. */
+/** Fülmun passou a ter 2400 px de largura (Fase 5): coordenadas do mapa antigo → novas. */
 const M = (v: number) => Math.round((v * 2400) / 1672);
 
-/* Fase 4: Füllmun explorável, missões, relações, Compêndio, inventário, batalhas novas e Capítulo 02. */
+/* Fase 4: Fülmun explorável, missões, relações, Compêndio, inventário, batalhas novas e Capítulo 02. */
 
 type Estado = Record<string, any>;
 const HEROI = {
@@ -111,7 +111,7 @@ async function vezDoHeroi(page: Page, cmd = 'bicuda') {
   }, { timeout: 40_000, intervals: [200] }).toBe(true);
 }
 
-test('Füllmun: câmera segue o herói, marcadores, relógio do atraso e subida bloqueada antes da Aylin', { tag: ['@cap01'] }, async ({ page }, info) => {
+test('Fülmun: câmera segue o herói, marcadores, relógio do atraso e subida bloqueada antes da Aylin', { tag: ['@cap01'] }, async ({ page }, info) => {
   await semear(page, MAPA('fullmun'));
   await noMapa(page, 'fullmun');
   const s0 = await st(page);
@@ -447,7 +447,7 @@ test('Compêndio: abas, fichas, silhuetas, bestiário e vozes; pausa (ponto de n
   await page.waitForTimeout(300);
   await foto(page, info.project.name, 'compendio-lista');
   await page.locator('[data-ficha="kobanu"]').click();
-  await expect(page.locator('.compendio-ficha')).toContainText('Plantador de abóboras de Füllmun. Gentil, apesar das presas.');
+  await expect(page.locator('.compendio-ficha')).toContainText('Plantador de abóboras de Fülmun. Gentil, apesar das presas.');
   await expect(page.locator('.ficha-paragrafo.bloqueado')).toHaveCount(2);
   expect((await page.locator('.compendio-voltar').boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await foto(page, info.project.name, 'compendio-ficha');

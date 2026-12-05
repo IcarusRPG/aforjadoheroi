@@ -219,7 +219,7 @@ export interface Capitulo {
   totalPartes?: number;
   /** Nomes das partes de um ato, para os cards de save ({ "2": "O túnel" }). */
   nomesPartes?: Record<string, string>;
-  /** Lugar do capítulo, para os cards de save ("Füllmun", "Templo de Sólem"). */
+  /** Lugar do capítulo, para os cards de save ("Fülmun", "Templo de Sólem"). */
   lugar?: string;
   inicio: string;
   proximoCapitulo: { numero: number; titulo: string };
@@ -232,7 +232,7 @@ export interface Capitulo {
 
 /**
  * Fase 6: o jogo é o Prólogo (ato 0, "Amanhecer Tardio") e os atos. O Prólogo tem duas partes, cada uma
- * no seu arquivo: Füllmun (cap01.json) e o Templo de Sólem (cap02.json). `ATOS` tem um registro por ato
+ * no seu arquivo: Fülmun (cap01.json) e o Templo de Sólem (cap02.json). `ATOS` tem um registro por ato
  * (o da primeira parte: número, título, próximo ato e o resumo do fim); `PARTES` tem as cenas de cada parte.
  */
 export const PARTES: Record<string, Capitulo> = {
