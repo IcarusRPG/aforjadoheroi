@@ -11,12 +11,12 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 
 | | Total |
 |---|---|
-| Textos lidos | 1619 |
-| Flexões (lista 1) | 109 |
+| Textos lidos | 2188 |
+| Flexões (lista 1) | 126 |
 | Flexões com par proibido (ERRO) | 0 |
-| Textos sem flexão com suspeita (lista 2) | 32 |
-| — conferidos e OK | 30 |
-| — **REVISAR** | 2 |
+| Textos sem flexão com suspeita (lista 2) | 55 |
+| — conferidos e OK | 35 |
+| — **REVISAR** | 20 |
 | **Correções feitas nesta revisão** | 11 |
 
 ## Correções feitas
@@ -35,10 +35,46 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 
 ## REVISAR (sem flexão, possível masculino fixo; não alterados)
 
+- **src/data/capitulos/ato2-ruas.json:14** (heroi) — **REVISAR** · _fica do outro_
+  - A passagem fica do outro lado da vila. Preciso chegar lá.
+- **src/data/capitulos/ato2-ruas.json:20** — **REVISAR** · _está preso_
+  - Batidas abafadas… alguém está preso aí dentro!
+- **src/data/capitulos/ato2-ruas.json:36** — **REVISAR** · _Você recebeu Unguento_
+  - Você recebeu Unguento da Vó Hulda.
+- **src/data/capitulos/ato2-ruas.json:42** — **REVISAR** · _está preso_
+  - Batidas abafadas… alguém está preso aí dentro!
+- **src/data/inimigos/bashmu.json:33** — **REVISAR** · _seja preciso_
+  - Ele não desperdiça movimentos. Talvez seja preciso enganá-lo.
 - **src/data/poderes-concedidos.json:137** — **REVISAR** · _Filho_
   - Filho das Águas
-- **src/data/textos.json:631** — **REVISAR** · _Estava jogando_
+- **src/data/textos.json:249** — **REVISAR** · _está sendo forjado_
+  - O {ato} está sendo forjado.
+- **src/data/textos.json:632** — **REVISAR** · _Estava jogando_
   - Estava jogando à meia-noite.
+- **src/regras/nivel3.ts:135** — **REVISAR** · _Escolhido_
+  - Escolhido uma vez aqui; você diz qual atributo.
+- **src/regras/nivel3.ts:173** — **REVISAR** · _você perde todos_
+  - Você se torna devoto de uma divindade do Panteão, e a escolha é permanente. Ao contrário dos devotos comuns, você recebe dois dos três Poderes Concedidos da sua divindade, à sua escolha (o clérigo recebe os três), e deve seguir os Dogmas e Restrições dela. Além disso, você faz a Palavra Empenhada: você nunca ataca uma criatura rendida ou Indefesa que não represente ameaça, e nunca quebra uma promessa que fez de forma explícita. Se você agir contra um Dogma ou contra a Palavra Empenhada, a primeira vez você perde todos os seus PM por 1d4 dias. Na segunda vez, a divindade o abandona e você se torna um Anátema.
+- **src/regras/nivel3.ts:179** — **REVISAR** · _você mesmo_
+  - Uma vez por cena, como ação de movimento, você gasta 2 PM e você mesmo recupera 1d8 + seu nível em PV. Este poder afeta somente você, nunca aliados.
+- **src/regras/nivel3.ts:203** — **REVISAR** · _fica desprevenido_
+  - Como uma ação padrão, você gasta 1 PM e faz um teste de Enganação oposto ao teste de Intuição do alvo. Se vencer, o alvo fica desprevenido contra o seu próximo ataque, até o fim do seu turno.
+- **src/regras/nivel3.ts:232** — **REVISAR** · _fica Pasmo_
+  - Gaste 2 PM ao acertar um ataque desarmado. O alvo faz um teste de Fortitude (CD = 10 + metade do nível + Sabedoria) ou fica Pasmo até o início do seu próximo turno.
+- **src/regras/nivel3.ts:268** — **REVISAR** · _você é alvo_
+  - Quando um aliado adjacente a você é alvo de um ataque, você pode gastar 1 PM e a sua reação para se tornar o alvo do ataque no lugar dele. Você precisa conseguir ver o aliado e o atacante.
+- **src/regras/nivel3.ts:294** — **REVISAR** · _escolhido_
+  - Os dardos atingem o alvo escolhido.
+- **src/regras/nivel3.ts:301** — **REVISAR** · _fica Caído_
+  - Se o alvo falhar no teste, também fica Caído.
+- **src/regras/nivel3.ts:320** — **REVISAR** · _fica Fraco_
+  - Um raio cinzento drena a força do alvo, que fica Fraco pela duração.
+- **src/screens/batalha.ts:430** — **REVISAR** · _fica desequilibrado_
+  - Enganação contra CD 13. Se ele cair, ataca com −5 e fica desequilibrado: seu próximo ataque ganha +5 e mais chance de crítico.
+- **src/screens/batalha.ts:1035** — **REVISAR** · _está pasmo_
+  - ${i.nome} está pasmo e perde o turno.
+- **src/screens/batalha.ts:1052** — **REVISAR** · _continua preso_
+  - ${i.nome}: Enredado · ${d} ${sinal(i.dados.fortitude ?? 0)} = ${t} · CD ${cd} · ${c.enredado ? 'continua preso' : 'livre'}
 
 ## Lista 1: cada flexão, nas duas versões
 
@@ -51,39 +87,81 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/caderno.json:109**
   - herói: Sólem. Eu fui ouvido.
   - heroína: Sólem. Eu fui ouvida.
-- **src/data/capitulos/ato1.json:29**
+- **src/data/capitulos/ato1.json:30**
   - herói: Você quis voltar e lutar pela Nyme. Artho não deixou.
   - heroína: Você quis voltar e lutar pelo Lino. Artho não deixou.
-- **src/data/capitulos/ato1.json:135**
+- **src/data/capitulos/ato1.json:136**
   - herói: “Eu vou lutar! A Nyme…”
   - heroína: “Eu vou lutar! O Lino…”
-- **src/data/capitulos/ato1.json:175** (heroi)
+- **src/data/capitulos/ato1.json:176** (heroi)
   - herói: Eu vou lutar! A Nyme…
   - heroína: Eu vou lutar! O Lino…
-- **src/data/capitulos/ato1.json:183** (artho)
+- **src/data/capitulos/ato1.json:184** (artho)
   - herói: A Nyme escolheu proteger você. Não torne a escolha dela em vão.
   - heroína: O Lino escolheu proteger você. Não torne a escolha dele em vão.
-- **src/data/capitulos/ato1.json:200** (artho)
+- **src/data/capitulos/ato1.json:201** (artho)
   - herói: Bom menino.
   - heroína: Boa menina.
-- **src/data/capitulos/ato1.json:214** (artho)
+- **src/data/capitulos/ato1.json:215** (artho)
   - herói: “Quando você estiver pronto”… Lembra? Você está, Thaelion. Mais do que imagina.
   - heroína: “Quando você estiver pronta”… Lembra? Você está, Liraen. Mais do que imagina.
-- **src/data/capitulos/ato1.json:310**
+- **src/data/capitulos/ato1.json:311**
   - herói: Você é pequeno. Liessa está ajoelhada na porta, de armadura, pronta para partir para Vön Bicken.
   - heroína: Você é pequena. Liessa está ajoelhada na porta, de armadura, pronta para partir para Vön Bicken.
-- **src/data/capitulos/ato1.json:372**
+- **src/data/capitulos/ato1.json:373**
   - herói: Você está no chão. A dor sobe pela perna. E, por um instante, você se vê, de pé, à sua frente, envolto em luz.
   - heroína: Você está no chão. A dor sobe pela perna. E, por um instante, você se vê, de pé, à sua frente, envolta em luz.
-- **src/data/capitulos/ato1.json:585**
+- **src/data/capitulos/ato1.json:586**
   - herói: Por um instante, você se vê à sua frente, de pé, envolto em luz.
   - heroína: Por um instante, você se vê à sua frente, de pé, envolta em luz.
-- **src/data/capitulos/ato1.json:702** (pensamento)
+- **src/data/capitulos/ato1.json:703** (pensamento)
   - herói: Você sempre chega atrasado, Thaelion… mas sempre chega.
   - heroína: Você sempre chega atrasada, Liraen… mas sempre chega.
-- **src/data/capitulos/ato1.json:937** (divindade)
+- **src/data/capitulos/ato1.json:938** (divindade)
   - herói: Eu sou Sólem. E você, Thaelion, foi ouvido.
   - heroína: Eu sou Sólem. E você, Liraen, foi ouvida.
+- **src/data/capitulos/ato2-ruas.json:35** (vo-hulda)
+  - herói: Ah, meu menino… Deixe a velha aqui, vá! Leve isto.
+  - heroína: Ah, minha menina… Deixe a velha aqui, vá! Leve isto.
+- **src/data/capitulos/ato2.json:242**
+  - herói: Chamou a. Primeiro baixo. Depois, com desespero. Nenhuma resposta veio.
+  - heroína: Chamou o. Primeiro baixo. Depois, com desespero. Nenhuma resposta veio.
+- **src/data/capitulos/ato2.json:253**
+  - herói: Fechar os olhos dela.
+  - heroína: Fechar os olhos dele.
+- **src/data/capitulos/ato2.json:260**
+  - herói: Cobrir a com a sua capa.
+  - heroína: Cobrir o com a sua capa.
+- **src/data/capitulos/ato2.json:267**
+  - herói: Rezar a Sólem por ela.
+  - heroína: Rezar a Sólem por ele.
+- **src/data/capitulos/ato2.json:679** (lahamu)
+  - herói: Derruba o!
+  - heroína: Derruba a!
+- **src/data/capitulos/ato2.json:899** (bashmu)
+  - herói: Você não sabe com quem está lidando, garoto.
+  - heroína: Você não sabe com quem está lidando, garota.
+- **src/data/capitulos/ato2.json:2558** (mae-aylin)
+  - herói: Você a cobriu… obrigada.
+  - heroína: Você o cobriu… obrigada.
+- **src/data/capitulos/ato2.json:2566** (mae-aylin)
+  - herói: Você fechou os olhos dela…
+  - heroína: Você fechou os olhos dele…
+- **src/data/capitulos/ato2.json:2574** (mae-aylin)
+  - herói: Você rezou por ela…
+  - heroína: Você rezou por ele…
+- **src/data/capitulos/ato2.json:2713** (pensamento)
+  - herói: Você fica afastado. Se tivesse chegado antes, talvez Nyme ainda estivesse aqui.
+  - heroína: Você fica afastada. Se tivesse chegado antes, talvez Lino ainda estivesse aqui.
+- **src/data/capitulos/ato2.json:2747** (osric)
+  - herói: Viu o que ele fez com os draconatos?
+  - heroína: Viu o que ela fez com os draconatos?
+- **src/data/capitulos/ato2.json:2778** (aylin)
+  - herói: Você não precisa ficar aí sozinho.
+  - heroína: Você não precisa ficar aí sozinha.
+- **src/data/capitulos/ato2.json:2805**
+  - herói: À noite, você volta sozinho aos túmulos. Não sabe como se despedir. Então, em voz baixa, começa a cantar.
+  - heroína: À noite, você volta sozinha aos túmulos. Não sabe como se despedir. Então, em voz baixa, começa a cantar.
 - **src/data/capitulos/cap01.json:29**
   - herói: Você enfrentou o Mirtilo e acabou na lama, salvo pela corda de Gerulf.
   - heroína: Você enfrentou o Mirtilo e acabou na lama, salva pela corda de Gerulf.
@@ -306,43 +384,43 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/textos.json:220**
   - herói: Você aprendeu, mesmo ferido.
   - heroína: Você aprendeu, mesmo ferida.
-- **src/data/textos.json:261**
+- **src/data/textos.json:262**
   - herói: O escolhido…
   - heroína: A escolhida…
-- **src/data/textos.json:298**
+- **src/data/textos.json:299**
   - herói: Você está atrasado. De novo.
   - heroína: Você está atrasada. De novo.
-- **src/data/textos.json:422**
+- **src/data/textos.json:423**
   - herói: Atrasado
   - heroína: Atrasada
-- **src/data/textos.json:423**
+- **src/data/textos.json:424**
   - herói: Muito atrasado
   - heroína: Muito atrasada
-- **src/data/textos.json:424**
+- **src/data/textos.json:425**
   - herói: Atrasadíssimo
   - heroína: Atrasadíssima
-- **src/data/textos.json:467**
-  - herói: Você não nasceu em **Füllmun**. Ainda bebê, foi acolhido por Bran e Liessa, guardas da vila, que lhe deram um lar e um nome: **Thaelion**.
-  - heroína: Você não nasceu em **Füllmun**. Ainda bebê, foi acolhida por Bran e Liessa, guardas da vila, que lhe deram um lar e um nome: **Liraen**.
-- **src/data/textos.json:469**
-  - herói: Em **Füllmun**, você é conhecido por duas coisas: chegar sempre atrasado… e fazer perguntas demais.
-  - heroína: Em **Füllmun**, você é conhecida por duas coisas: chegar sempre atrasada… e fazer perguntas demais.
-- **src/data/textos.json:471**
+- **src/data/textos.json:468**
+  - herói: Você não nasceu em **Fülmun**. Ainda bebê, foi acolhido por Bran e Liessa, guardas da vila, que lhe deram um lar e um nome: **Thaelion**.
+  - heroína: Você não nasceu em **Fülmun**. Ainda bebê, foi acolhida por Bran e Liessa, guardas da vila, que lhe deram um lar e um nome: **Liraen**.
+- **src/data/textos.json:470**
+  - herói: Em **Fülmun**, você é conhecido por duas coisas: chegar sempre atrasado… e fazer perguntas demais.
+  - heroína: Em **Fülmun**, você é conhecida por duas coisas: chegar sempre atrasada… e fazer perguntas demais.
+- **src/data/textos.json:472**
   - herói: E há **Nyme**. Meia-elfa, guarda da vila, sua melhor amiga desde que vocês dois aprenderam a segurar uma espada.
   - heroína: E há **Lino**. Meio-elfo, guarda do templo, seu melhor amigo desde que vocês dois aprenderam a segurar uma espada.
-- **src/data/textos.json:477**
+- **src/data/textos.json:478**
   - herói: Mesmo atrasado, você nunca deixa de saudar o sol de **Sólem**.
   - heroína: Mesmo atrasada, você nunca deixa de saudar o sol de **Sólem**.
-- **src/data/textos.json:551**
+- **src/data/textos.json:552**
   - herói: Cada tarefa concluída **custa tempo**. Você já está atrasado, e Artho vai perceber. Ajudar a vila ou chegar mais cedo: a escolha é sua.
   - heroína: Cada tarefa concluída **custa tempo**. Você já está atrasada, e Artho vai perceber. Ajudar a vila ou chegar mais cedo: a escolha é sua.
-- **src/data/textos.json:608**
+- **src/data/textos.json:609**
   - herói: Escolhido de Alétris
   - heroína: Escolhida de Alétris
-- **src/data/textos.json:630**
+- **src/data/textos.json:631**
   - herói: Ficou três minutos parado, só olhando.
   - heroína: Ficou três minutos parada, só olhando.
-- **src/data/textos.json:632**
+- **src/data/textos.json:633**
   - herói: Deu ao herói o nome de Alétris.
   - heroína: Deu à heroína o nome de Alétris.
 - **src/data/tutorial.json:109**
@@ -357,10 +435,19 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/tutorial.json:116**
   - herói: Ela está se defendendo. A Rasteira não olha a Defesa…
   - heroína: Ele está se defendendo. A Rasteira não olha a Defesa…
+- **src/ato2/resumo.ts:19**
+  - herói: Você fechou os olhos dela.
+  - heroína: Você fechou os olhos dele.
+- **src/ato2/resumo.ts:20**
+  - herói: Você a cobriu com a sua capa.
+  - heroína: Você o cobriu com a sua capa.
+- **src/ato2/resumo.ts:21**
+  - herói: Você rezou por ela.
+  - heroína: Você rezou por ele.
 - **src/core/saves.ts:41**
   - herói: Escolhido de Alétris
   - heroína: Escolhida de Alétris
-- **src/screens/fimCapitulo.ts:71**
+- **src/screens/fimCapitulo.ts:83**
   - herói: Você aprendeu o caminho dos símbolos, mesmo ferido.
   - heroína: Você aprendeu o caminho dos símbolos, mesmo ferida.
 - **src/segredos/bonus.ts:124**
@@ -376,12 +463,18 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - Artho me deu uma tocha e trancou o alçapão. Ele ficou lá em cima. Sozinho.
 - **src/data/caderno.json:108** — OK: as tochas · _sozinhas_
   - A tocha apagou. Eu continuei. As tochas acenderam sozinhas, como se alguém soubesse que eu viria.
-- **src/data/capitulos/ato1.json:266** — OK: o musgo · _velho_
+- **src/data/capitulos/ato1.json:267** — OK: o musgo · _velho_
   - Os degraus terminam num túnel úmido. Cheiro de terra e de musgo velho. A tocha estala na sua mão.
-- **src/data/capitulos/ato1.json:436** (pensamento) — OK: os deuses · _Você reconhece todos_
+- **src/data/capitulos/ato1.json:437** (pensamento) — OK: os deuses · _Você reconhece todos_
   - Sólem, Justar, Ardor, Expiria, Eternus, Mentis, Irae. Você reconhece todos.
-- **src/data/capitulos/ato1.json:714** — OK: o sol · _sozinho_
+- **src/data/capitulos/ato1.json:715** — OK: o sol · _sozinho_
   - No fim do corredor, uma porta imensa, entalhada com padrões sagrados. No centro, um sol dourado brilha sozinho, como se esperasse por você.
+- **src/data/capitulos/ato2.json:420** — OK: Aylin · _sozinha, Você vê Artho_
+  - Você vê Artho caído. E Aylin, sozinha, diante de Bashmu.
+- **src/data/capitulos/ato2.json:1009** — OK: o silêncio · _tão repentino_
+  - O silêncio que se segue é tão repentino que você ouve a própria respiração.
+- **src/data/capitulos/ato2.json:1303** — OK: o herói fala com Kusarikku · _vivo_
+  - “Você ainda pode sair vivo daqui.”
 - **src/data/capitulos/cap01.json:33** — OK: "a salvo" é invariável · _está a salvo_
   - A Aylin está a salvo.
 - **src/data/capitulos/cap01.json:37** — OK: "algo" · _Você notou algo_
@@ -410,6 +503,10 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - Vocês dois trabalham bem juntos.
 - **src/data/capitulos/cap02.json:1006** — OK: o herói e o Artho: "nenhum dos dois" vale nos dois gêneros · _Você e Artho_
   - Você e Artho se olham. Nenhum dos dois diz nada. Vocês correm.
+- **src/data/compendio.json:118** — OK: Kusarikku (Bestiário) · _fica desequilibrado_
+  - Depois do Golpe Esmagador, fica desequilibrado. É a hora de atacar.
+- **src/data/compendio.json:123** — OK: Lahmu (Bestiário) · _Sozinho_
+  - Sozinho, erra mais. Junto com Lahamu, cobre os ângulos.
 - **src/data/conta.json:114** — OK: interjeição · _Pronto_
   - Pronto! Sua jornada agora está salva.
 - **src/data/conta.json:125** — OK: o save · _fica guardado_
@@ -422,13 +519,13 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - Você pode gastar uma ação de movimento e 1 PM. Seus aliados adjacentes recebem +1 na Defesa, ou +2 se você estiver empunhando um escudo (inclusive o Escudo Acoplado). Este poder é sustentado: para mantê-lo, você deve gastar 1 PM no início de cada um de seus turnos. Se não pagar, ou se ficar inconsciente, o efeito termina.
 - **src/data/textos.json:74** — OK: interjeição · _Pronto_
   - Pronto: as dicas vão aparecer de novo.
-- **src/data/textos.json:343** — OK: o Mirtilo · _está furioso_
+- **src/data/textos.json:344** — OK: o Mirtilo · _está furioso_
   - Ele está furioso demais.
-- **src/data/textos.json:468** — OK: o Artho · _velho_
+- **src/data/textos.json:469** — OK: o Artho · _velho_
   - Hoje eles servem longe, na cidade de Vön Bicken. Quem cuida de você é **Artho**, o velho clérigo do Templo de **Sólem**. Avô de consideração, mestre de verdade.
-- **src/data/textos.json:547** — OK: a tarefa · _pronta_
+- **src/data/textos.json:548** — OK: a tarefa · _pronta_
   - Tarefa pronta para entregar. Volte e fale com a pessoa.
 - **src/data/tutorial.json:80** — OK: o jogo · _sozinho_
   - O jogo salva sozinho, mas você também tem 2 espaços de save manual no menu.
-- **src/screens/lateral.ts:561** — OK: "impulso" é substantivo · _Você toma impulso_
+- **src/screens/lateral.ts:564** — OK: "impulso" é substantivo · _Você toma impulso_
   - Você toma impulso para pular o buraco.

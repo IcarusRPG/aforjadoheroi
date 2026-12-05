@@ -107,7 +107,9 @@
     { "id": "memoria-liessa", "data": "No túnel", "gatilho": { "flag": "memoria_liessa" }, "texto": "Lembrei da Liessa na porta. 'Queremos que você tenha certeza do que deseja ser.' Eu ainda não tenho." },
     { "id": "tochas", "data": "No fim do túnel", "gatilho": { "flag": "tochas_acenderam" }, "texto": "A tocha apagou. Eu continuei. As tochas acenderam sozinhas, como se alguém soubesse que eu viria." },
     { "id": "forja", "data": "No Salão da Forja", "gatilho": { "flag": "escolheu_voz" }, "texto": "{Divindade}. Eu fui ouvid{o|a}." },
-    { "id": "forja-nivel3", "data": "Depois da Forja", "gatilho": { "flag": "forjado" }, "texto": "Eu vi os deuses forjarem algo para mim. Saí de lá diferente. Nível 3. {Classe} de {Divindade}." }
+    { "id": "forja-nivel3", "data": "Depois da Forja", "gatilho": { "flag": "forjado" }, "texto": "Eu vi os deuses forjarem algo para mim. Saí de lá diferente. Nível 3. {Classe} de {Divindade}." },
+    { "id": "interrogatorio", "data": "Na praça", "gatilho": { "flag": "interrogou_kusarikku" }, "texto": "Girtab, Ummu e Kusar. Outro grupo Ka'Ruun, no pântano. Eles caçam um fugitivo do império, a mando de um tal Ušumgal." },
+    { "id": "fim-ato2", "data": "Diante dos túmulos", "gatilho": { "flag": "fim_ato2" }, "texto": "Fülmun queimou. Eu voltei tarde para {par}, mas não para todos. Nunca mais." }
   ],
   "perguntas": [
     { "id": "guerra", "gatilho": { "inicio": true }, "texto": "Por que os Alfars e os Baldurs guerrearam?" },
