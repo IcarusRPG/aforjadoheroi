@@ -1,0 +1,35 @@
+/* Fase 8 · as batalhas do Ato II: dicas na arena, brasas e Sopro de Fogo, Fúria do Bashmu. */
+
+/* Dica que aparece na arena por alguns segundos (Golpe Esmagador, "Fingir desequilíbrio"). */
+.batalha-dica-especial {
+  position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 35;
+  width: min(90%, 440px); padding: 0.6rem 0.9rem;
+  background: rgba(12, 16, 44, 0.92); border: 2px solid var(--ouro); border-radius: 10px;
+  color: #fff; font-size: 1rem; line-height: 1.35; text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  animation: dica-especial-entra 0.35s ease-out;
+  pointer-events: none;
+}
+.batalha-dica-especial.saindo { opacity: 0; transition: opacity 0.4s; }
+@keyframes dica-especial-entra { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* Turno antes do Sopro: brasas entre os dentes (brilho laranja pulsando). */
+.sprite-batalha.brasas .sprite-corpo { animation: brasas-pulso 0.9s ease-in-out infinite alternate; }
+@keyframes brasas-pulso {
+  from { filter: drop-shadow(0 0 2px rgba(255, 140, 30, 0.5)); }
+  to { filter: drop-shadow(0 0 10px rgba(255, 120, 20, 0.95)) brightness(1.08); }
+}
+/* O Sopro: clarão de fogo. */
+.sprite-batalha.soprando .sprite-corpo { filter: drop-shadow(0 0 16px rgba(255, 110, 20, 1)) brightness(1.2); }
+
+/* Fúria (abaixo da metade dos PV): tom vermelho que pulsa até o fim da luta. */
+.sprite-batalha.furioso .sprite-corpo { animation: furia-pulso 1.2s ease-in-out infinite alternate; }
+.sprite-batalha.furioso.brasas .sprite-corpo { animation: brasas-pulso 0.9s ease-in-out infinite alternate; }
+@keyframes furia-pulso {
+  from { filter: drop-shadow(0 0 3px rgba(220, 30, 30, 0.6)) sepia(0.2) saturate(1.3); }
+  to { filter: drop-shadow(0 0 9px rgba(230, 20, 20, 0.9)) sepia(0.35) saturate(1.8) hue-rotate(-12deg); }
+}
+
+.animacoes-reduzidas .batalha-dica-especial { animation: none; }
+.animacoes-reduzidas .sprite-batalha.brasas .sprite-corpo { animation: none; filter: drop-shadow(0 0 8px rgba(255, 120, 20, 0.9)); }
+.animacoes-reduzidas .sprite-batalha.furioso .sprite-corpo { animation: none; filter: drop-shadow(0 0 6px rgba(230, 20, 20, 0.9)) saturate(1.6); }

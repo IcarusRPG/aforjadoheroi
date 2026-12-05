@@ -1,0 +1,11 @@
+{
+  "id": "a2-arqueiros",
+  "inimigos": [
+    "lahmu",
+    "lahamu"
+  ],
+  "regiao": "praca-chamas",
+  "musica": "batalha-karuun",
+  "heroiPrimeiro": true,
+  "flagVitoria": "venceu_arqueiros"
+}

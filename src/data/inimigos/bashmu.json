@@ -1,0 +1,58 @@
+{
+  "id": "bashmu",
+  "nome": "Bashmu",
+  "regiao": "praca-chamas",
+  "sprite": "bashmu",
+  "pv": 24,
+  "defesa": 15,
+  "iniciativa": 2,
+  "fortitude": 4,
+  "reflexos": 2,
+  "vontade": 3,
+  "intuicao": 3,
+  "fogeComPv": -99,
+  "aceitaConversa": false,
+  "semConversa": true,
+  "mensagemDerrota": "Bashmu cai de joelhos.",
+  "margemCritico": 18,
+  "sopro": {
+    "nome": "Sopro de Fogo",
+    "primeiro": 3,
+    "cada": 3,
+    "dano": "3d6",
+    "cd": 14,
+    "pose": "sopro",
+    "som": "sopro-fogo",
+    "mensagem": "Bashmu enche o peito e solta um Sopro de Fogo!",
+    "aviso": "Brasas brilham entre os dentes de Bashmu…"
+  },
+  "furia": {
+    "danoExtra": 2,
+    "mensagem": "Bashmu ruge, furioso!"
+  },
+  "dicaAoAcertar": "Ele não desperdiça movimentos. Talvez seja preciso enganá-lo.",
+  "poses": {
+    "parado": "guarda",
+    "ataque": "golpe",
+    "atingido": "atingido",
+    "fugindo": "joelhos",
+    "sopro": "sopro",
+    "desequilibrado": "desequilibrado",
+    "derrotado": "joelhos"
+  },
+  "ataques": {
+    "falcione": {
+      "nome": "Falcione",
+      "bonus": 3,
+      "dano": "2d6+3",
+      "tipoDano": "corte",
+      "pose": "ataque",
+      "som": "espada-corte",
+      "mensagem": "Bashmu golpeia com o falcione!"
+    }
+  },
+  "ia": {
+    "tipo": "sempre",
+    "ataque": "falcione"
+  }
+}

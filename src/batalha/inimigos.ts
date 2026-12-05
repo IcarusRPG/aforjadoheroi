@@ -59,6 +59,21 @@ export interface DadosInimigo {
   /** Nome lógico → nome da pose na folha. */
   poses: Record<string, string> & { parado: string; ataque: string; atingido: string; fugindo: string };
   ataques: Record<string, AtaqueDados>;
+  // ---- Fase 8: especiais do Ato II ----
+  /** Com 0 PV ninguém morre: fica na pose `poses.derrotado` e sai da luta, com esta mensagem ("{nome}"). */
+  mensagemDerrota?: string;
+  /** Escudo: uma vez por batalha, bloqueia um golpe que acertaria (pose `poses.bloqueio`). */
+  escudo?: boolean;
+  /** Golpe Esmagador: a cada `cada` turnos dele, +danoExtra; depois fica desequilibrado (−penalidadeDefesa) até o próximo turno dele. */
+  golpeEsmagador?: { nome: string; cada: number; danoExtra: number; penalidadeDefesa: number; mensagem: string; dica: string };
+  /** Sopro: no turno `primeiro` e depois a cada `cada` turnos; dano sem ataque, Reflexos contra a CD reduz à metade. */
+  sopro?: { nome: string; primeiro: number; cada: number; dano: string; cd: number; pose: string; som: string; mensagem: string; aviso: string };
+  /** Fúria: abaixo da metade dos PV, +danoExtra até o fim. */
+  furia?: { danoExtra: number; mensagem?: string };
+  /** Crítico a partir deste d20 natural (padrão 20). */
+  margemCritico?: number;
+  /** Dica na tela na primeira vez em que ele acerta o herói. */
+  dicaAoAcertar?: string;
   ia: {
     tipo: 'sempre' | 'investida' | 'padrao';
     ataque?: string;
@@ -90,6 +105,12 @@ export interface DadosBatalha {
   dicas?: { quando: string; texto: string }[];
   /** Ao errar a Bicuda: mensagem, contador e ícone (abóboras). */
   aoErrar?: { mensagem: string; contador: string; icone: string; som?: string };
+  /** Fase 8: o herói age primeiro (os arqueiros reagem tarde). */
+  heroiPrimeiro?: boolean;
+  /** Fase 8: a flag da vitória (padrão: venceu_ + o começo do id). */
+  flagVitoria?: string;
+  /** Fase 8: CD do "Fingir desequilíbrio" (padrão 13). */
+  cdFingir?: number;
   /** Efeitos por desfecho (rasteira, vitoria, derrota): flags e relações. */
   fins?: Record<string, { flag?: string | string[]; relacao?: Record<string, number> }>;
 }

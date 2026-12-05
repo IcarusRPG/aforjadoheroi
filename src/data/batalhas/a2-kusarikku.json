@@ -1,0 +1,9 @@
+{
+  "id": "a2-kusarikku",
+  "inimigos": [
+    "kusarikku"
+  ],
+  "regiao": "praca-chamas",
+  "musica": "batalha-karuun",
+  "flagVitoria": "venceu_kusarikku"
+}

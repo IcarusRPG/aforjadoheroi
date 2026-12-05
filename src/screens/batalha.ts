@@ -1,13 +1,13 @@
 import REGIOES from '../data/regioes.json';
 import { aparenciaDoHeroi } from '../core/aparencia';
-import { ASSETS, SFX_CAPITULO, SFX_FASE4, src, type NomeSfx } from '../core/assets';
+import { ASSETS, SFX_ATO2, SFX_CAPITULO, SFX_FASE4, src, type NomeSfx } from '../core/assets';
 import { audio } from '../core/audio';
 import { lerDado, rolar, rolarD20 } from '../core/dados';
-import { animacoesReduzidas, atributosDe, atualizarCampanha, getEstado, marcarFlag } from '../core/estado';
+import { atributosDe, atualizarCampanha, getEstado, marcarFlag } from '../core/estado';
 import { estadoProgresso, registrarGanchos } from '../core/ganchos';
 import { atributosFicha, baseFicha, bonusPericia, defesaDe, nivelDe, pvAntesDaForjaDe, type IdPericia } from '../core/pericias';
 import { ITENS_DEF, curarCom, darItem, encontrarCriatura, mudarRelacao, pmAtual, pmMaxAtual, pvMaxAtual, qtdItem, somarContador } from '../core/progresso';
-import { turbo } from '../core/turbo';
+import { definirTempoReacao, perguntarReacao, tempoReacao } from '../core/reacao';
 import {
   MAGIAS, REACOES, cdDe, curaFolego, curaFolegoFe, curaToque, custoToque, dadosDevastador, dadosFurtivo, dadosToque, danoGolpe, danoMagia, danoMisseis,
   limitePunicao, penalidadeAtaque, perfilAtaque, pmSurto, reacoesDo, resolverAtaque, type Arma, type Magia,
@@ -45,11 +45,20 @@ export interface ParamsBatalha {
   derrota: string;
   /** Para onde voltar depois: a tela de capítulo (padrão) ou o mapa. */
   retorno?: 'capitulo' | 'mapa';
+  /**
+   * Fase 8 (Ato II): guarda o começo desta batalha em `campanha.checkpoint` (PV, PM e flags). Na derrota,
+   * vai para o game over, cujo Continuar recomeça a batalha daqui. Apagado na vitória.
+   */
+  checkpoint?: boolean;
+  /** Fase 8: emboscada (Sentinela): o herói age primeiro e o inimigo começa surpreso (−2 na Defesa na 1ª rodada). */
+  emboscada?: boolean;
 }
 
-type Comando = 'bicuda' | 'intimidar' | 'acalmar' | 'aguardar' | 'item' | 'rasteira' | 'atacar' | 'poderes' | 'magia';
+type Comando = 'bicuda' | 'intimidar' | 'acalmar' | 'aguardar' | 'item' | 'rasteira' | 'atacar' | 'poderes' | 'magia' | 'fingir';
 /** Fase 6G: condições dos inimigos (poderes e magias do nível 3). */
-interface Cond { pasmo?: boolean; inconsciente?: boolean; enredado?: boolean; chamas?: boolean; fraco?: boolean; debilitado?: boolean; ofuscado?: number; desprevenido?: boolean; agiu?: boolean; estudado?: boolean }
+interface Cond { pasmo?: boolean; inconsciente?: boolean; enredado?: boolean; chamas?: boolean; fraco?: boolean; debilitado?: boolean; ofuscado?: number; desprevenido?: boolean; agiu?: boolean; estudado?: boolean;
+  /** Fase 8: surpreso (emboscada, −2 na Defesa até o 1º turno dele) e desequilibrado (Golpe Esmagador, −4 até o próximo turno dele). */
+  surpreso?: boolean; desequilibrado?: boolean }
 type Fim = 'vitoria' | 'derrota' | 'rasteira' | null;
 
 interface Inimigo {
@@ -65,9 +74,22 @@ interface Inimigo {
   turnos: number;
   sprite: SpriteBatalha;
   cond: Cond;
+  // ---- Fase 8: especiais do Ato II ----
+  /** O Escudo da Sentinela já bloqueou um golpe. */
+  escudoUsado: boolean;
+  /** Fúria do Bashmu (abaixo da metade dos PV): +dano até o fim. */
+  furioso: boolean;
+  /** "Fingir desequilíbrio": o resultado vale para a próxima ação dele (sucesso −5, falha +2). */
+  isca: 'sucesso' | 'falha' | null;
+  /** Mordeu a isca e ficou desequilibrado: o próximo ataque do herói tem +5 e a margem de crítico 2 maior. */
+  exposto: boolean;
+  /** O turno (1, 2, 3…) do próximo Sopro de Fogo. */
+  proximoSopro: number;
 }
 
 const T = textos.batalha;
+/** Fase 8: rótulos dos comandos extras que não estão em textos.json. */
+const ROTULOS_EXTRAS: Record<string, string> = { fingir: 'Fingir desequilíbrio' };
 const FORMACOES: [number, number][][] = [[], [[2, 8]], [[0, 18], [30, 4]], [[42, 4], [6, 58], [0, 0]]];
 
 export function telaBatalha(params?: unknown): Tela {
@@ -120,6 +142,15 @@ export function telaBatalha(params?: unknown): Tela {
   let poderEscolhido: PoderCombate | null = null;
   let magiaEscolhida: { magia: Magia; aprimoramentos: number[]; potente: boolean; fragilizar: boolean } | null = null;
   const defesaAtual = () => defesa + defesaPostura + armaduraArcana;
+  /** Fase 8: emboscada ou arqueiros que reagem tarde. */
+  const heroiPrimeiro = !!prm.emboscada || def.heroiPrimeiro === true;
+  // Fase 8 (Ato II): o ponto de volta desta batalha (PV, PM e flags de agora).
+  if (prm.checkpoint && !treino) {
+    const c = getEstado().campanha;
+    atualizarCampanha({
+      checkpoint: { batalha: prm.batalha ?? def.id, vitoria: prm.vitoria, derrota: prm.derrota, retorno: prm.retorno, pv: c.pvAtual ?? null, pm: c.pmAtual ?? null, flags: [...c.flags] },
+    });
+  }
 
   // ---- elementos ----
   const arena = h('div', { class: 'batalha-arena' });
@@ -213,7 +244,10 @@ export function telaBatalha(params?: unknown): Tela {
   }
   function poseInimigoParado(i: Inimigo) {
     const d = i.dados;
+    if (i.pv <= 0 && d.poses.derrotado) return d.poses.derrotado;
     if (i.caido && d.poses.caido) return d.poses.caido;
+    if ((i.cond.desequilibrado || i.exposto) && d.poses.desequilibrado) return d.poses.desequilibrado;
+    if (i.cond.surpreso && d.poses.surpreso) return d.poses.surpreso;
     if (i.defesaExtra && d.poses.defendendo) return d.poses.defendendo;
     if (i.assustado && d.poses.assustada) return d.poses.assustada;
     if (d.exaustoComPv && i.pv <= d.exaustoComPv && d.poses.exausto) return d.poses.exausto;
@@ -301,6 +335,12 @@ export function telaBatalha(params?: unknown): Tela {
     // Empate: maior bônus age antes; persistindo, o herói.
     ordem = rolagens.sort((a, b) => b.valor - a.valor || b.bonus - a.bonus || (a.id === 'heroi' ? -1 : b.id === 'heroi' ? 1 : 0))
       .map(({ id, nome, valor }) => ({ id, nome, valor }));
+    // Fase 8: emboscada e arqueiros que reagem tarde: o herói age primeiro (a ordem é fixa: vale para a 1ª rodada).
+    if (heroiPrimeiro) {
+      const k = ordem.findIndex((o) => o.id === 'heroi');
+      ordem.unshift(...ordem.splice(k, 1));
+      registrar(prm.emboscada ? 'Emboscada: você age primeiro.' : 'Eles reagem tarde: você age primeiro.');
+    }
     desenharFaixa();
     msg(`${T.iniciativaRotulo}: ${ordem.map((o) => `${o.nome} ${o.valor}`).join(' · ')}`);
     el.classList.add('mostrando-iniciativa');
@@ -328,7 +368,7 @@ export function telaBatalha(params?: unknown): Tela {
     const semConversa = inimigos.every((i) => i.dados.semConversa);
     // Fase 6G: no nível 3, "Atacar" com a relíquia no lugar da Bicuda; "Poderes" e "Magia" (Arcanista).
     const itens: [Comando, string, boolean][] = [b3 ? ['atacar', 'Atacar', true] : ['bicuda', T.cmd.bicuda, true]];
-    for (const extra of def.comandosExtras ?? []) itens.push([extra as Comando, (T.cmd as Record<string, string>)[extra] ?? extra, true]);
+    for (const extra of def.comandosExtras ?? []) itens.push([extra as Comando, (T.cmd as Record<string, string>)[extra] ?? ROTULOS_EXTRAS[extra] ?? extra, true]);
     if (b3 && listaPoderes().length) itens.push(['poderes', 'Poderes', true]);
     if (b3 && magiasDeCombate().length) itens.push(['magia', 'Magia', true]);
     if (!semConversa) itens.push(['intimidar', T.cmd.intimidar, conversa], ['acalmar', T.cmd.acalmar, conversa]);
@@ -387,6 +427,7 @@ export function telaBatalha(params?: unknown): Tela {
     poderes: 'Os poderes da classe: curas, posturas e golpes especiais.',
     magia: 'Lança uma magia gastando PM.',
     aguardar: 'Prepara um ataque que acerta antes do próximo ataque inimigo.',
+    fingir: 'Enganação contra CD 13. Se ele cair, ataca com −5 e fica desequilibrado: seu próximo ataque ganha +5 e mais chance de crítico.',
   };
   const temItensDeCura = () => Object.entries(ITENS_DEF).some(([id, d]) => d.tipo === 'cura' && qtdItem(id) > 0);
 
@@ -662,7 +703,7 @@ export function telaBatalha(params?: unknown): Tela {
   async function bicuda(alvo: Inimigo, prefixo = '') {
     const luta = bonusPericia(p, 'luta');
     let d = rolarD20();
-    const defAlvo = alvo.dados.defesa + alvo.defesaExtra;
+    const defAlvo = alvo.dados.defesa + alvo.defesaExtra - defesaMenos(alvo);
     msg(prefixo || fmt(T.bicuda, p.genero, { nome: p.nome }));
     await dadoNaArena(d, heroi);
     // Fase 6D: a Pena de Arco-íris refaz a rolagem do ataque (o resultado novo vale, mesmo pior).
@@ -717,31 +758,8 @@ export function telaBatalha(params?: unknown): Tela {
 
   /* ---------------------------------------------------------------- Fase 6G: ações do nível 3 */
 
-  /** Um aviso com botões que some sozinho (reações, Punição Consagrada, Golpe Atordoante). */
-  function perguntarRapido<K extends string>(texto: string, opcoes: { id: K; rotulo: string }[], ms: number | null): Promise<K | null> {
-    return new Promise((ok) => {
-      let timer = 0;
-      let barra: HTMLElement | null = null;
-      const fechar = (r: K | null) => { clearTimeout(timer); caixa.remove(); ok(r); };
-      const caixa = h('div', { class: 'batalha-reacao', role: 'alertdialog', 'aria-label': texto },
-        h('p', { class: 'batalha-reacao-texto' }, texto),
-        h('div', { class: 'batalha-reacao-botoes' }, ...opcoes.map((o) => {
-          const b = botao(o.rotulo, () => fechar(o.id), { classe: 'btn-principal batalha-reacao-usar', som: 'ui-confirm' });
-          b.dataset.reacao = o.id;
-          return b;
-        }), botao(ms ? 'Não' : 'Não usar', () => fechar(null), { classe: 'btn-discreto batalha-reacao-nao', som: 'ui-back' })));
-      if (ms) {
-        barra = h('div', { class: 'batalha-reacao-tempo' }, h('span', { style: `animation-duration: ${ms}ms` }));
-        caixa.append(barra);
-        timer = window.setTimeout(() => fechar(null), ms);
-      }
-      arena.append(caixa);
-      caixa.querySelector<HTMLButtonElement>('.batalha-reacao-usar')?.focus({ preventScroll: true });
-    });
-  }
-  /** As reações ficam 3 s na tela (1,5 s no modo rápido: testes ou animações reduzidas). */
-  let tempoReacaoTeste: number | null = null;
-  const tempoReacao = () => tempoReacaoTeste ?? (turbo() || animacoesReduzidas() ? 1500 : 3000);
+  /** Um aviso com botões que some sozinho (reações, Punição Consagrada, Golpe Atordoante): src/core/reacao.ts. */
+  const perguntarRapido = <K extends string>(texto: string, opcoes: { id: K; rotulo: string }[], ms: number | null) => perguntarReacao(arena, texto, opcoes, ms);
 
   function gastarPm(n: number) {
     pm = Math.max(0, pm - n);
@@ -766,7 +784,11 @@ export function telaBatalha(params?: unknown): Tela {
     return !!i.cond.desprevenido || !!i.cond.inconsciente || (temPoder('surpreender') && !i.cond.agiu);
   }
   function defesaDoAlvo(i: Inimigo, quebraGuarda: boolean): number {
-    return i.dados.defesa + (quebraGuarda ? 0 : i.defesaExtra) - (desprevenidoContra(i) ? 5 : 0) - (i.cond.enredado ? 2 : 0);
+    return i.dados.defesa + (quebraGuarda ? 0 : i.defesaExtra) - (desprevenidoContra(i) ? 5 : 0) - (i.cond.enredado ? 2 : 0) - defesaMenos(i);
+  }
+  /** Fase 8: surpreso (−2) e desequilibrado depois do Golpe Esmagador (−4). */
+  function defesaMenos(i: Inimigo): number {
+    return (i.cond.surpreso ? 2 : 0) + (i.cond.desequilibrado ? i.dados.golpeEsmagador?.penalidadeDefesa ?? 4 : 0);
   }
   /** Bônus de ataque com a relíquia: Luta com o atributo do perfil (Ágil: DES; Fé Marcial: CAR). */
   function bonusAtaque(i: Inimigo, certeiro: boolean): { total: number; partes: string } {
@@ -778,6 +800,7 @@ export function telaBatalha(params?: unknown): Tela {
     if (certeiro) extras.push(['Golpe Certeiro', 3]);
     if (sentenciada === i.uid) extras.push(['Olhar do Juiz', 1]);
     if (temPoder('estudo-do-inimigo') && i.cond.estudado) extras.push(['Estudo', 1]);
+    if (i.exposto) extras.push(['Finta', 5]);
     const total = luta.total + extras.reduce((t, [, n]) => t + n, 0);
     return { total, partes: `Luta ${sinal(luta.total)}${extras.map(([n, v]) => ` ${n} ${sinal(v)}`).join('')}` };
   }
@@ -804,10 +827,15 @@ export function telaBatalha(params?: unknown): Tela {
       let d = rolarD20();
       await dadoNaArena(d, heroi);
       if (k === 0 && await ofertaPena(arena)) { d = rolarD20(); await dadoNaArena(d, heroi); }
-      const r = resolverAtaque(d, bonus.total, defAlvo, g.arma.margem);
+      // Fase 8: o Bashmu exposto (mordeu a isca): a margem de crítico aumenta em 2 (19–20 vira 17–20).
+      const margem = g.arma.margem - (alvo.exposto ? 2 : 0);
+      const r = resolverAtaque(d, bonus.total, defAlvo, margem);
+      // Fase 8: o Escudo da Sentinela bloqueia o primeiro golpe que acertaria.
+      const bloqueou = r.acerto && !!alvo.dados.escudo && !alvo.escudoUsado;
+      if (bloqueou) alvo.escudoUsado = true;
       let dano = 0;
       let conta = '';
-      if (r.acerto) {
+      if (r.acerto && !bloqueou) {
         const dados = rolar(g.arma.qtd, g.arma.lados);
         dano = danoGolpe({ dados, atributo: perfil.danoAtributo, somaAtributo: g.somaAtributo, extra: perfil.danoExtra + (tempestade ? 1 : 0), critico: r.critico, mult: g.arma.mult });
         conta = `${g.arma.qtd}d${g.arma.lados} [${dados.join(', ')}]${g.somaAtributo ? ` ${sinal(perfil.danoAtributo)}` : ''}${perfil.danoExtra ? ` +${perfil.danoExtra}` : ''}${tempestade ? ' +1' : ''}${r.critico ? ` × ${g.arma.mult}` : ''}`;
@@ -825,13 +853,27 @@ export function telaBatalha(params?: unknown): Tela {
       }
       await heroi.atacar('ataque', 20, async () => {
         if (!r.acerto) { sfx('miss'); numeroSobre(alvo.sprite, T.errouNumero, 'errou'); return; }
+        if (bloqueou) {
+          sfx('miss');
+          alvo.sprite.respirar(false);
+          alvo.sprite.mudarPose(alvo.dados.poses.bloqueio ?? alvo.dados.poses.atingido);
+          numeroSobre(alvo.sprite, 'Bloqueou!', 'efeito');
+          return;
+        }
         sfx(r.critico ? 'crit' : 'kick');
         numeroSobre(alvo.sprite, textoDoNumero('dano', dano), r.critico ? 'critico' : 'dano');
         alvo.pv -= dano;
         causouDano = true;
         await alvo.sprite.levarDano(alvo.dados.poses.atingido);
       });
-      registrar(`${g.nome}: ${d} ${bonus.partes} = ${r.total} ${T.contra} ${T.defesa} ${defAlvo}${inimigos.length > 1 ? ` (${alvo.nome})` : ''} · ${r.acerto ? (r.critico ? T.critico : T.acerto) : T.erro}${r.acerto ? ` · ${conta} = ${dano}` : ''}`);
+      registrar(`${g.nome}: ${d} ${bonus.partes} = ${r.total} ${T.contra} ${T.defesa} ${defAlvo}${inimigos.length > 1 ? ` (${alvo.nome})` : ''}${margem < g.arma.margem ? ` · crítico ${margem}–20` : ''} · ${bloqueou ? 'bloqueado pelo escudo' : r.acerto ? (r.critico ? T.critico : T.acerto) : T.erro}${r.acerto && !bloqueou ? ` · ${conta} = ${dano}` : ''}`);
+      if (bloqueou) {
+        msg(`${alvo.nome} ergue o escudo. Bloqueou!`);
+        await esperar(700);
+        heroiEmGuarda();
+        inimigoEmGuarda(alvo);
+        continue;
+      }
       // A Finta vale para o próximo ataque; o Estudo do Inimigo, para os seguintes.
       alvo.cond.desprevenido = false;
       if (temPoder('estudo-do-inimigo')) alvo.cond.estudado = true;
@@ -842,6 +884,7 @@ export function telaBatalha(params?: unknown): Tela {
       }
       heroiEmGuarda();
       if (alvo.pv <= 0 || (treino && alvo.pv <= metade(alvo.pvMax)) || alvo.pv <= alvo.dados.fogeComPv) { await depoisDoDano(alvo); return; }
+      await checarFuria(alvo);
       inimigoEmGuarda(alvo);
     }
   }
@@ -1032,6 +1075,9 @@ export function telaBatalha(params?: unknown): Tela {
   /** Depois de levar dano: foge, fica assustado ou (no treino) encerra pela metade dos PV. */
   async function depoisDoDano(alvo: Inimigo) {
     if (treino && alvo.pv <= metade(alvo.pvMax)) { fim = 'vitoria'; return; }
+    // Fase 8: ninguém morre: com 0 PV, fica na pose de derrota (caído; o Bashmu, de joelhos) e sai da luta.
+    if (alvo.pv <= 0 && alvo.dados.poses.derrotado) return inimigoDerrotado(alvo);
+    await checarFuria(alvo);
     if (alvo.pv <= alvo.dados.fogeComPv) {
       if (alvo.dados.fogeNoProprioTurno) {
         alvo.assustado = true;
@@ -1131,6 +1177,111 @@ export function telaBatalha(params?: unknown): Tela {
     await esperar(1000);
   }
 
+  /* ---------------------------------------------------------------- Fase 8: os especiais do Ato II */
+
+  async function inimigoDerrotado(i: Inimigo) {
+    if (!i.ativo) return;
+    i.ativo = false;
+    i.cond.desequilibrado = false;
+    i.exposto = false;
+    i.sprite.respirar(false);
+    i.sprite.el.classList.remove('brasas', 'furioso');
+    i.sprite.mudarPose(i.dados.poses.derrotado);
+    sfx('fall');
+    const texto = comNome(i.dados.mensagemDerrota ?? '{nome} cai.', i);
+    msg(texto);
+    registrar(texto);
+    desenharFaixa();
+    await esperar(1000);
+    if (!ativos().length) fim = 'vitoria';
+  }
+
+  /** Fúria (Bashmu): abaixo da metade dos PV, +dano até o fim. */
+  async function checarFuria(i: Inimigo) {
+    const f = i.dados.furia;
+    if (!f || i.furioso || i.pv <= 0 || i.pv * 2 >= i.pvMax) return;
+    i.furioso = true;
+    sfx('rugido');
+    i.sprite.el.classList.add('furioso');
+    numeroSobre(i.sprite, `Fúria · +${f.danoExtra} dano`, 'efeito');
+    const texto = comNome(f.mensagem ?? '{nome} ruge, furioso!', i);
+    msg(texto);
+    registrar(`${texto} (Fúria: +${f.danoExtra} no dano até o fim)`);
+    await esperar(1100);
+  }
+
+  /** Dica que aparece na arena por alguns segundos (Golpe Esmagador, "Fingir desequilíbrio"). Uma vez cada. */
+  const dicasMostradas: string[] = [];
+  function dicaNaTela(texto: string) {
+    if (dicasMostradas.includes(texto) || saiu) return;
+    dicasMostradas.push(texto);
+    registrar(`Dica: ${texto}`);
+    const caixa = h('div', { class: 'batalha-dica-especial', role: 'status' }, texto);
+    arena.append(caixa);
+    window.setTimeout(() => { caixa.classList.add('saindo'); window.setTimeout(() => caixa.remove(), 400); }, 5000);
+  }
+
+  /** Sopro de Fogo (Bashmu): 3d6 de fogo; Reflexos contra a CD reduz à metade. */
+  async function soprar(i: Inimigo) {
+    const s = i.dados.sopro!;
+    i.sprite.el.classList.remove('brasas');
+    msg(comNome(s.mensagem, i));
+    i.sprite.respirar(false);
+    i.sprite.mudarPose(i.dados.poses[s.pose] ?? s.pose);
+    i.sprite.el.classList.add('soprando');
+    sfx(s.som);
+    await esperar(800);
+    const b = bonusPericia(p, 'reflexos');
+    const r = await mostrarRolagem(el, { titulo: 'Reflexos', d20: rolarD20(), partes: b.partes, alvo: s.cd, esperarToque: false, giroMs: 800 });
+    const dd = lerDado(s.dano);
+    const dados = rolar(dd.qtd, dd.lados);
+    const extra = i.furioso ? i.dados.furia?.danoExtra ?? 0 : 0;
+    const bruto = Math.max(1, dados.reduce((t, x) => t + x, 0) + dd.mod + extra);
+    const dano = r.sucesso ? Math.floor(bruto / 2) : bruto;
+    i.sprite.el.classList.remove('soprando');
+    numeroSobre(heroi, textoDoNumero('dano', dano), 'dano');
+    pvHeroi = Math.max(0, pvHeroi - dano);
+    atualizarFicha();
+    await heroi.levarDano('atingido');
+    registrar(`${s.nome}: Reflexos ${r.conta} · CD ${s.cd} · ${r.sucesso ? 'metade' : 'cheio'} · ${s.dano} [${dados.join(', ')}]${extra ? ` +${extra} Fúria` : ''} = ${bruto}${r.sucesso ? ` ÷ 2 = ${dano}` : ''} de fogo`);
+    msg(r.sucesso ? `Você se joga de lado: metade do fogo (${dano}).` : `As chamas te envolvem (${dano}).`);
+    inimigoEmGuarda(i);
+    heroiEmGuarda();
+    await esperar(700);
+    if (pvHeroi <= 0) fim = 'derrota';
+  }
+
+  /** No turno antes do Sopro: o aviso. */
+  async function avisoSopro(i: Inimigo) {
+    const s = i.dados.sopro;
+    if (!s || fim || i.turnos + 1 < i.proximoSopro) return;
+    i.sprite.el.classList.add('brasas');
+    msg(comNome(s.aviso, i));
+    registrar(comNome(s.aviso, i));
+    await esperar(1300);
+  }
+
+  /** "Fingir desequilíbrio" (Bashmu): Enganação contra a CD. Usa a ação; pode repetir. */
+  async function fingir(alvo: Inimigo) {
+    const cd = def.cdFingir ?? 13;
+    msg(`${p.nome} finge perder o equilíbrio…`);
+    const b = bonusPericia(p, 'enganacao');
+    const r = await mostrarRolagem(el, { titulo: 'Fingir desequilíbrio', d20: rolarD20(), partes: b.partes, alvo: cd, esperarToque: false, giroMs: 800 });
+    registrar(`Fingir desequilíbrio: Enganação ${r.conta} · CD ${cd} · ${r.sucesso ? 'ele morde a isca' : 'ele não acredita'}`);
+    if (r.sucesso) {
+      alvo.isca = 'sucesso';
+      marcarFlag('finta_bashmu');
+      numeroSobre(alvo.sprite, 'Mordeu a isca', 'efeito');
+      msg(`${alvo.nome} morde a isca e se prepara para avançar.`);
+    } else {
+      alvo.isca = 'falha';
+      numeroSobre(alvo.sprite, 'Não acredita', 'errou');
+      msg('Ele não acredita.');
+    }
+    heroiEmGuarda();
+    await esperar(1000);
+  }
+
   async function inimigoFoge(i: Inimigo, motivo: 'fugiu' | 'acalmou') {
     sfx(i.dados.id.startsWith('ratazana') ? 'rato-guincho' : 'pig-squeal');
     const texto = fmt(motivo === 'fugiu' ? T.inimigoFoge : T.inimigoVolta, p.genero, { inimigo: i.nome });
@@ -1159,9 +1310,27 @@ export function telaBatalha(params?: unknown): Tela {
     return { id, ...i.dados.ataques[id] };
   }
 
+  /** Aguardar: o ataque preparado sai antes da ação do inimigo. true = o turno dele acabou (fugiu, caiu, fim). */
+  async function revidar(i: Inimigo): Promise<boolean> {
+    if (!preparado) return false;
+    preparado = false;
+    el.classList.remove('heroi-preparado');
+    if (b3) await atacar(i, { prefixo: fmt(T.revida, p.genero, { nome: p.nome }), semMods: true });
+    else await bicuda(i, fmt(T.revida, p.genero, { nome: p.nome }));
+    if (fim || !i.ativo || i.assustado) return true;
+    await esperar(300);
+    return false;
+  }
+
   async function turnoDoInimigo(i: Inimigo) {
     if (i.assustado && i.dados.fogeNoProprioTurno) return inimigoFoge(i, 'fugiu');
     i.defesaExtra = 0;
+    // Fase 8: a surpresa (emboscada) e o desequilíbrio do Golpe Esmagador acabam no turno dele.
+    if (i.cond.surpreso || i.cond.desequilibrado) {
+      i.cond.surpreso = false;
+      i.cond.desequilibrado = false;
+      inimigoEmGuarda(i);
+    }
     if (i.caido) {
       i.caido = false;
       msg(fmt(T.inimigoLevanta, p.genero, { inimigo: i.nome }));
@@ -1179,6 +1348,17 @@ export function telaBatalha(params?: unknown): Tela {
       return;
     }
     i.cond.agiu = true;
+    // Fase 8: o número deste turno dele (1, 2, 3…), para o Golpe Esmagador e o Sopro de Fogo.
+    const nTurno = i.turnos + 1;
+    // Sopro de Fogo: no turno marcado; se ele mordeu a isca, avança com a lâmina e o sopro fica para depois.
+    if (i.dados.sopro && !i.isca && nTurno >= i.proximoSopro) {
+      i.turnos++;
+      if (await revidar(i)) return;
+      // Marca o próximo antes de soprar: o sopro espera a rolagem e o log sai antes de ele terminar.
+      i.proximoSopro = nTurno + i.dados.sopro.cada;
+      await soprar(i);
+      return;
+    }
     const atq = escolherAcao(i);
     i.turnos++;
     if (atq.acao === 'provocar') {
@@ -1197,19 +1377,18 @@ export function telaBatalha(params?: unknown): Tela {
       return;
     }
     // Aguardar: a Bicuda preparada sai antes do ataque.
-    if (preparado) {
-      preparado = false;
-      el.classList.remove('heroi-preparado');
-      if (b3) await atacar(i, { prefixo: fmt(T.revida, p.genero, { nome: p.nome }), semMods: true });
-      else await bicuda(i, fmt(T.revida, p.genero, { nome: p.nome }));
-      if (fim || !i.ativo || i.assustado) return;
-      await esperar(300);
-    }
-    msg(comNome(atq.mensagem, i));
+    if (await revidar(i)) return;
+    // Fase 8: Golpe Esmagador (Kusarikku): a cada N turnos dele, +dano; depois fica desequilibrado.
+    const ge = i.dados.golpeEsmagador;
+    const esmagador = !!ge && nTurno % ge.cada === 0;
+    const isca = i.isca;
+    i.isca = null;
+    const modIsca = isca === 'sucesso' ? -5 : isca === 'falha' ? 2 : 0;
+    msg(esmagador ? comNome(ge!.mensagem, i) : isca === 'sucesso' ? `${i.nome} morde a isca e avança com tudo!` : comNome(atq.mensagem, i));
     const d = rolarD20();
     await dadoNaArena(d, i.sprite, true);
     // Fase 6G: Fraco/Debilitado/Ofuscado tiram do ataque; a Defesa soma a postura e a Armadura Arcana.
-    const penal = penalidadeAtaque({ fraco: i.cond.fraco, debilitado: i.cond.debilitado, ofuscado: !!i.cond.ofuscado });
+    const penal = penalidadeAtaque({ fraco: i.cond.fraco, debilitado: i.cond.debilitado, ofuscado: !!i.cond.ofuscado }) + modIsca;
     const total = d + (atq.bonus ?? 0) + penal;
     let defesaContra = defesaAtual();
     let acerto = d !== 1 && (d === 20 || total >= defesaContra);
@@ -1219,13 +1398,15 @@ export function telaBatalha(params?: unknown): Tela {
       defesaContra += await reagir(total, d);
       acerto = d !== 1 && (d === 20 || total >= defesaContra);
     }
-    const critico = d === 20;
+    // Fase 8: margem de crítico do inimigo (Bashmu: 18–20).
+    const critico = acerto && d >= (i.dados.margemCritico ?? 20);
     const dd = lerDado(atq.dano ?? '1d2');
-    const base = rolar(dd.qtd, dd.lados).reduce((a, b) => a + b, 0) + dd.mod;
+    const extraDano = (esmagador ? ge!.danoExtra : 0) + (i.furioso ? i.dados.furia?.danoExtra ?? 0 : 0);
+    const base = rolar(dd.qtd, dd.lados).reduce((a, b) => a + b, 0) + dd.mod + extraDano;
     const dano = acerto ? Math.max(1, base) * (critico ? 2 : 1) : 0;
     sfx(atq.som);
     const pose = atq.pose ? i.dados.poses[atq.pose] ?? atq.pose : i.dados.poses.ataque;
-    await i.sprite.atacar(pose, atq.id === 'investida' ? 60 : 30, async () => {
+    await i.sprite.atacar(pose, atq.id === 'investida' || esmagador ? 60 : 30, async () => {
       if (!acerto) {
         sfx('miss');
         numeroSobre(heroi, T.errouNumero, 'errou');
@@ -1237,10 +1418,30 @@ export function telaBatalha(params?: unknown): Tela {
       atualizarFicha();
       await heroi.levarDano('atingido');
     });
-    registrar(`${atq.nome}${inimigos.length > 1 ? ` (${i.nome})` : ''}: ${d} ${sinal(atq.bonus ?? 0)}${penal ? ` ${sinal(penal)}` : ''} = ${total} ${T.contra} ${T.defesa} ${defesaContra} · ${acerto ? (critico ? T.critico : T.acerto) : T.erro}${acerto ? ` · ${atq.dano} = ${Math.max(1, base)}${critico ? ` × 2 = ${dano}` : ''}` : ''}`);
+    const extras = `${esmagador ? ` +${ge!.danoExtra} Esmagador` : ''}${i.furioso && i.dados.furia ? ` +${i.dados.furia.danoExtra} Fúria` : ''}`;
+    registrar(`${esmagador ? ge!.nome : atq.nome}${inimigos.length > 1 ? ` (${i.nome})` : ''}: ${d} ${sinal(atq.bonus ?? 0)}${penal ? ` ${sinal(penal)}` : ''}${isca === 'sucesso' ? ' (isca)' : isca === 'falha' ? ' (não acreditou)' : ''} = ${total} ${T.contra} ${T.defesa} ${defesaContra} · ${acerto ? (critico ? T.critico : T.acerto) : T.erro}${acerto ? ` · ${atq.dano}${extras} = ${Math.max(1, base)}${critico ? ` × 2 = ${dano}` : ''}` : ''}`);
     inimigoEmGuarda(i);
     if (treino && pvHeroi <= metade(pvMax)) { heroiEmGuarda(); fim = 'derrota'; return; }
     if (pvHeroi <= 0) { heroiEmGuarda(); fim = 'derrota'; return; }
+    // Fase 8: depois do golpe pesado, ele perde o equilíbrio até o próximo turno dele.
+    if (esmagador) {
+      i.cond.desequilibrado = true;
+      inimigoEmGuarda(i);
+      numeroSobre(i.sprite, 'Ele perdeu o equilíbrio!', 'efeito');
+      registrar(`${i.nome} perdeu o equilíbrio (−${ge!.penalidadeDefesa} na Defesa até o próximo turno dele)`);
+      dicaNaTela(ge!.dica);
+      await esperar(900);
+    }
+    // Mordeu a isca: desequilibrado até o fim do próximo turno do herói.
+    if (isca === 'sucesso') {
+      i.exposto = true;
+      inimigoEmGuarda(i);
+      numeroSobre(i.sprite, 'Desequilibrado', 'efeito');
+      msg(`${i.nome} avançou demais e perdeu o equilíbrio!`);
+      registrar(`${i.nome} desequilibrado: o seu próximo ataque tem +5 e crítico 2 pontos mais fácil`);
+      await esperar(900);
+    }
+    if (acerto && i.dados.dicaAoAcertar) dicaNaTela(i.dados.dicaAoAcertar);
     // Investida: se acertou, Fortitude (CON) contra a CD ou o herói fica Caído.
     if (acerto && atq.derruba) {
       const b = bonusPericia(p, atq.derruba.pericia as IdPericia);
@@ -1261,6 +1462,7 @@ export function telaBatalha(params?: unknown): Tela {
       }
     }
     heroiEmGuarda();
+    await avisoSopro(i);
     await dicaDe('aposAtaqueInimigo');
   }
 
@@ -1313,6 +1515,7 @@ export function telaBatalha(params?: unknown): Tela {
     else if (escolha.cmd === 'rasteira') await rasteira(alvo);
     else if (escolha.cmd === 'item' && escolha.item) await usarItem(escolha.item);
     else if (escolha.cmd === 'intimidar' || escolha.cmd === 'acalmar') await conversar(escolha.cmd, alvo);
+    else if (escolha.cmd === 'fingir') await fingir(alvo);
     else {
       preparado = true;
       el.classList.add('heroi-preparado');
@@ -1321,6 +1524,8 @@ export function telaBatalha(params?: unknown): Tela {
       await esperar(900);
     }
     segredos.turno(escolha.cmd);
+    // Fase 8: o desequilíbrio do Bashmu (isca) acaba no fim deste turno do herói.
+    for (const i of inimigos) if (i.exposto) { i.exposto = false; inimigoEmGuarda(i); }
   }
 
   // ---- fim ----
@@ -1345,7 +1550,9 @@ export function telaBatalha(params?: unknown): Tela {
     aplicarFim(fim === 'rasteira' ? 'rasteira' : 'vitoria');
     if (def.flagDano && causouDano) marcarFlag(def.flagDano);
     atualizarCampanha({ pvAtual: treino ? pvAntes : pvHeroi, ...(b3 ? { pmAtual: treino ? pmAntes : pm } : {}) });
-    if (!treino) marcarFlag('venceu_' + def.id.split('-')[0]);
+    // Fase 8: a vitória apaga o checkpoint da batalha.
+    if (getEstado().campanha.checkpoint) atualizarCampanha({ checkpoint: null });
+    if (!treino) marcarFlag(def.flagVitoria ?? 'venceu_' + def.id.split('-')[0]);
     segredos.fim({ vitoria: true, pv: pvHeroi });
     await esperar(600);
     await aguardarBencaos();
@@ -1374,6 +1581,8 @@ export function telaBatalha(params?: unknown): Tela {
     el.classList.add('derrota');
     await esperar(2200);
     if (saiu) return;
+    // Fase 8: com checkpoint, o game over; o Continuar de lá recomeça esta batalha.
+    if (prm.checkpoint) return void irPara('gameOver', { checkpoint: true }, { duracao: 900 });
     seguirPara(prm.derrota);
   }
 
@@ -1431,17 +1640,23 @@ export function telaBatalha(params?: unknown): Tela {
     forcarAcaoInimigo: (id: string) => { acaoForcada = id; },
     setPm: (n: number) => { pm = n; atualizarFicha(); },
     /** Quanto tempo a reação fica na tela (para conferir e fotografar). */
-    tempoReacao: (ms: number) => { tempoReacaoTeste = ms; },
+    tempoReacao: (ms: number | null) => definirTempoReacao(ms),
     condicao: (k: number, c: Partial<Cond>) => { if (inimigos[k]) Object.assign(inimigos[k].cond, c); },
     comando: (c: Comando) => void aoComando(c),
     alvo: (k: number) => (listaComandos.querySelectorAll<HTMLButtonElement>('.batalha-alvo')[k])?.click(),
     desfazerInimigo: () => inimigos[0]?.sprite.desfazer(),
+    /** Fase 8: quantos turnos o inimigo já teve (para chegar no Golpe Esmagador e no Sopro de Fogo). */
+    setTurnosInimigo: (n: number, k = 0) => { if (inimigos[k]) inimigos[k].turnos = n; },
     state: () => ({
       ...estadoProgresso(),
       tela: 'batalha',
       batalha: def.id,
       inimigo: inimigos[0]?.dados.id ?? null,
-      inimigos: inimigos.map((i) => ({ uid: i.uid, id: i.dados.id, nome: i.nome, pv: i.pv, ativo: i.ativo, pose: i.sprite.pose, caido: i.caido, defesaExtra: i.defesaExtra })),
+      inimigos: inimigos.map((i) => ({
+        uid: i.uid, id: i.dados.id, nome: i.nome, pv: i.pv, ativo: i.ativo, pose: i.sprite.pose, caido: i.caido, defesaExtra: i.defesaExtra,
+        defesa: defesaDoAlvo(i, false), turnos: i.turnos, escudoUsado: i.escudoUsado, furioso: i.furioso, isca: i.isca, exposto: i.exposto, proximoSopro: i.proximoSopro,
+      })),
+      heroiPrimeiro, emboscada: !!prm.emboscada, checkpoint: !!prm.checkpoint, dicas: [...dicasMostradas],
       pvHeroi, pvMax, defesa, treino,
       pvInimigo: (ativos()[0] ?? inimigos[0])?.pv ?? null,
       ordem: ordem.filter((o) => o.id === 'heroi' || inimigos.find((i) => i.uid === o.id)?.ativo).map((o) => o.id),
@@ -1462,7 +1677,7 @@ export function telaBatalha(params?: unknown): Tela {
     el,
     aoEntrar() {
       void (async () => {
-        await audio.carregarEfeitos([...SFX_CAPITULO, ...SFX_FASE4]);
+        await audio.carregarEfeitos([...SFX_CAPITULO, ...SFX_FASE4, ...(getEstado().campanha.ato >= 2 ? SFX_ATO2 : [])]);
         audio.tocarMusica(ASSETS.musica(def.musica ?? regiao.musica), 1200);
         for (const b of def.bestiario ?? []) encontrarCriatura(b);
         const ids = [...new Set(def.inimigos)];
@@ -1487,7 +1702,12 @@ export function telaBatalha(params?: unknown): Tela {
           sprite.el.dataset.uid = k === 0 ? 'inimigo' : `inimigo-${k + 1}`;
           ladoInimigo.append(sprite.el);
           const pv = treino ? dados.pv : dados.pv;
-          return { uid: sprite.el.dataset.uid, dados, nome, pv, pvMax: dados.pv, ativo: true, assustado: false, caido: false, defesaExtra: 0, turnos: 0, sprite, cond: {} };
+          return {
+            uid: sprite.el.dataset.uid, dados, nome, pv, pvMax: dados.pv, ativo: true, assustado: false, caido: false, defesaExtra: 0, turnos: 0, sprite,
+            // Fase 8: a emboscada pega o inimigo surpreso (−2 na Defesa até o primeiro turno dele).
+            cond: prm.emboscada && dados.poses.surpreso ? { surpreso: true } : {},
+            escudoUsado: false, furioso: false, isca: null, exposto: false, proximoSopro: dados.sopro?.primeiro ?? 0,
+          } satisfies Inimigo;
         });
         ladoInimigo.classList.toggle('varios', inimigos.length > 1);
         montarComandos();

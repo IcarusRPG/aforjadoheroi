@@ -1,0 +1,14 @@
+{
+  "id": "a2-bashmu",
+  "inimigos": [
+    "bashmu"
+  ],
+  "regiao": "praca-chamas",
+  "musica": "chefe-bashmu",
+  "comandosExtras": [
+    "fingir"
+  ],
+  "cdFingir": 13,
+  "semVinheta": true,
+  "flagVitoria": "venceu_bashmu"
+}

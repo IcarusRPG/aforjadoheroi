@@ -1,0 +1,50 @@
+{
+  "id": "kusarikku",
+  "nome": "Kusarikku",
+  "regiao": "praca-chamas",
+  "sprite": "kusarikku",
+  "pv": 21,
+  "defesa": 14,
+  "iniciativa": 1,
+  "fortitude": 4,
+  "reflexos": 1,
+  "vontade": 2,
+  "intuicao": 1,
+  "fogeComPv": -99,
+  "aceitaConversa": false,
+  "semConversa": true,
+  "mensagemDerrota": "Kusarikku desaba no chão da praça.",
+  "golpeEsmagador": {
+    "nome": "Golpe Esmagador",
+    "cada": 2,
+    "danoExtra": 2,
+    "penalidadeDefesa": 4,
+    "mensagem": "Kusarikku ergue o machado com as duas mãos: Golpe Esmagador!",
+    "dica": "Depois de cada golpe pesado, ele precisa de um instante para se recuperar."
+  },
+  "poses": {
+    "parado": "provocacao",
+    "ataque": "golpe",
+    "atingido": "atingido",
+    "fugindo": "caido",
+    "desequilibrado": "desequilibrado",
+    "desarmado": "desarmado",
+    "caido": "caido",
+    "derrotado": "caido"
+  },
+  "ataques": {
+    "machado": {
+      "nome": "Machado",
+      "bonus": 4,
+      "dano": "1d12+3",
+      "tipoDano": "corte",
+      "pose": "ataque",
+      "som": "espada-corte",
+      "mensagem": "Kusarikku desce o machado!"
+    }
+  },
+  "ia": {
+    "tipo": "sempre",
+    "ataque": "machado"
+  }
+}

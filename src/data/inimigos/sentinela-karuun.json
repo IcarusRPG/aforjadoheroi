@@ -1,0 +1,43 @@
+{
+  "id": "sentinela-karuun",
+  "nome": "Sentinela Ka'Ruun",
+  "regiao": "ruas-chamas",
+  "sprite": "sentinela-karuun",
+  "pv": 18,
+  "defesa": 13,
+  "iniciativa": 1,
+  "fortitude": 2,
+  "reflexos": 1,
+  "vontade": 1,
+  "intuicao": 1,
+  "fogeComPv": -99,
+  "aceitaConversa": false,
+  "semConversa": true,
+  "mensagemDerrota": "A Sentinela cai e não se levanta.",
+  "escudo": true,
+  "poses": {
+    "parado": "guarda",
+    "ataque": "estocada",
+    "atingido": "atingido",
+    "fugindo": "caido",
+    "surpreso": "surpreso",
+    "bloqueio": "bloqueio",
+    "caido": "caido",
+    "derrotado": "caido"
+  },
+  "ataques": {
+    "lanca": {
+      "nome": "Lança",
+      "bonus": 4,
+      "dano": "1d8+2",
+      "tipoDano": "perfuração",
+      "pose": "ataque",
+      "som": "espada-corte",
+      "mensagem": "A Sentinela avança com a lança!"
+    }
+  },
+  "ia": {
+    "tipo": "sempre",
+    "ataque": "lanca"
+  }
+}

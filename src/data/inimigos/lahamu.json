@@ -1,0 +1,43 @@
+{
+  "id": "lahamu",
+  "nome": "Lahamu",
+  "genero": "f",
+  "regiao": "praca-chamas",
+  "sprite": "lahamu",
+  "pv": 12,
+  "defesa": 13,
+  "iniciativa": 3,
+  "fortitude": 1,
+  "reflexos": 3,
+  "vontade": 1,
+  "intuicao": 2,
+  "fogeComPv": -99,
+  "aceitaConversa": false,
+  "semConversa": true,
+  "mensagemDerrota": "Lahamu tomba, inconsciente.",
+  "poses": {
+    "parado": "parado",
+    "ataque": "disparo",
+    "atingido": "atingido",
+    "fugindo": "caido",
+    "surpreso": "surpreso",
+    "ajoelhado": "ajoelhado",
+    "caido": "caido",
+    "derrotado": "caido"
+  },
+  "ataques": {
+    "arco": {
+      "nome": "Arco",
+      "bonus": 4,
+      "dano": "1d8+1",
+      "tipoDano": "perfuração",
+      "pose": "ataque",
+      "som": "flecha",
+      "mensagem": "Lahamu dispara uma flecha!"
+    }
+  },
+  "ia": {
+    "tipo": "sempre",
+    "ataque": "arco"
+  }
+}

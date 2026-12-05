@@ -13,5 +13,15 @@
     "nome": "Frente do Templo de Sólem",
     "fundo": "templo",
     "musica": "treino"
+  },
+  "ruas-chamas": {
+    "nome": "Ruas de Fülmun em chamas",
+    "fundo": "ruas-chamas",
+    "musica": "batalha-karuun"
+  },
+  "praca-chamas": {
+    "nome": "Praça de Fülmun em chamas",
+    "fundo": "praca-chamas",
+    "musica": "batalha-karuun"
   }
 }
