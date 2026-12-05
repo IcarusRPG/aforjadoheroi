@@ -1,6 +1,8 @@
 {
   "_comentario": "Fase 6E · MODO DEV: os pontos de início. REGRA: todo ponto de save novo criado nas próximas fases (cena, mapa, parte, batalha) PRECISA entrar nesta lista, no grupo certo, com o estado mínimo para começar ali (ato, parte, cena, modo, local, flags, relações, itens, PV, PM e roupa). Ver também CLAUDE.md. Campos: `campanha` é mesclado sobre uma campanha nova; `nivel` 1 = antes da Forja (roupa comum), 3 = depois (forjado, roupa da classe, divindade e poderes); `tela` força a tela (senão, a do save); `batalha` abre a luta direto; `forja` começa a Forja numa etapa.",
   "flagsAjustaveis": [
+    "gesto_par:olhos", "gesto_par:capa", "gesto_par:prece", "salvou_hulda", "salvou_tobias", "emboscada", "venceu_bashmu", "finta_bashmu", "centelha_artho",
+    "reacao_kusarikku:sucesso", "reacao_kusarikku:falha", "tom_interrogatorio:intimidou", "tom_interrogatorio:negociou", "tom_interrogatorio:leu", "interrogou_kusarikku", "prisioneiros:executados", "prisioneiros:julgados", "prisioneiros:libertados",
     "salvou_aylin", "intimidou", "acalmou", "machucado", "missao_hulda", "missao_osric", "missao_kobanu",
     "par_seguindo", "venceu_treino", "leu_livro_guerra", "leu_tres_livros",
     "implorou_artho", "quis_lutar", "obedeceu_artho",
@@ -10,6 +12,7 @@
   "grupos": [
     { "id": "prologo", "nome": "Prólogo" },
     { "id": "ato1", "nome": "Ato I" },
+    { "id": "ato2", "nome": "Ato II" },
     { "id": "batalhas", "nome": "Batalhas avulsas" }
   ],
   "pontos": [
@@ -94,6 +97,58 @@
       "campanha": { "ato": 1, "parte": 6, "cena": null, "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao"], "coletados": ["salao:entrada", "salao:vozes"], "contadores": { "flechas": 2 }, "local": { "tela": "mapa", "mapa": "salao-forja" } }
     },
     {
+      "id": "a2-invasao", "grupo": "ato2", "nome": "Momento 1 · A invasão", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 1, "momento": "invasao", "cena": "a2m1-abertura", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao"], "contadores": {"flechas": 2}, "local": {"tela": "capitulo"}}
+    },
+    {
+      "id": "a2-templo", "grupo": "ato2", "nome": "Momento 2 · O templo", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 2, "momento": "templo", "cena": "a2m2-templo", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao"], "contadores": {"flechas": 2}, "local": {"tela": "capitulo"}}
+    },
+    {
+      "id": "a2-ruas", "grupo": "ato2", "nome": "Momento 3 · Ruas em chamas", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 3, "momento": "ruas", "cena": null, "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa"], "contadores": {"flechas": 2}, "local": {"tela": "lateral"}}
+    },
+    {
+      "id": "a2-passagem", "grupo": "ato2", "nome": "Momento 4 · A passagem", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 4, "momento": "passagem", "cena": null, "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "lateral"}}
+    },
+    {
+      "id": "a2-praca", "grupo": "ato2", "nome": "Momento 5 · A praça", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 5, "momento": "praca", "cena": "a2m5-praca", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias", "emboscada"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}}
+    },
+    {
+      "id": "a2-arqueiros", "grupo": "ato2", "nome": "Momento 6 · Os arqueiros", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 6, "momento": "arqueiros", "cena": "a2m6-arqueiros", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias", "emboscada"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}}
+    },
+    {
+      "id": "a2-bashmu", "grupo": "ato2", "nome": "Momento 7 · Bashmu", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 7, "momento": "bashmu", "cena": "a2m7-bashmu", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias", "emboscada"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}}
+    },
+    {
+      "id": "a2-luz", "grupo": "ato2", "nome": "Momento 8 · A luz nas mãos", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 8, "momento": "luz", "cena": "a2m8-artho", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias", "emboscada", "venceu_bashmu"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}}
+    },
+    {
+      "id": "a2-interrogatorio", "grupo": "ato2", "nome": "Momento 9 · Interrogatório", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 9, "momento": "interrogatorio", "cena": "a2m9-interrogatorio", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias", "emboscada", "venceu_bashmu", "centelha_artho", "reacao_kusarikku:sucesso"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}}
+    },
+    {
+      "id": "a2-chuva", "grupo": "ato2", "nome": "Momento 10 · A chuva", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 10, "momento": "chuva", "cena": "a2m10-chuva", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias", "emboscada", "venceu_bashmu", "centelha_artho", "reacao_kusarikku:sucesso", "interrogou_kusarikku", "tom_interrogatorio:intimidou"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}}
+    },
+    {
+      "id": "a2-enterro", "grupo": "ato2", "nome": "Momento 11 · O enterro", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 11, "momento": "enterro", "cena": "a2m11-enterro", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias", "emboscada", "venceu_bashmu", "centelha_artho", "reacao_kusarikku:sucesso", "interrogou_kusarikku", "tom_interrogatorio:intimidou", "prisioneiros:julgados"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}}
+    },
+    {
+      "id": "a2-cancao", "grupo": "ato2", "nome": "Momento 12 · A canção", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 12, "momento": "cancao", "cena": "a2m12-noite", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias", "emboscada", "venceu_bashmu", "centelha_artho", "reacao_kusarikku:sucesso", "interrogou_kusarikku", "tom_interrogatorio:intimidou", "prisioneiros:julgados"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}}
+    },
+    {
+      "id": "fim-ato2", "grupo": "ato2", "nome": "Fim do Ato II", "nivel": 3, "tela": "fimCapitulo",
+      "campanha": {"ato": 2, "parte": 12, "momento": "cancao", "cena": null, "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias", "emboscada", "venceu_bashmu", "centelha_artho", "reacao_kusarikku:sucesso", "interrogou_kusarikku", "tom_interrogatorio:intimidou", "prisioneiros:julgados", "fim_ato2"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}}
+    },
+    {
       "id": "batalha-mirtilo", "grupo": "batalhas", "nome": "O Mirtilo", "nivel": 1,
       "campanha": { "ato": 0, "parte": "fullmun", "cena": "c01-grito", "modo": "escolhas", "cenaAntesDaBatalha": "c01-grito", "local": { "tela": "capitulo" } },
       "batalha": { "batalha": "mirtilo", "vitoria": "c01-aylin", "derrota": "c01-derrota", "retorno": "capitulo" }
@@ -112,6 +167,26 @@
       "id": "batalha-treino", "grupo": "batalhas", "nome": "O treino com o par", "nivel": 1,
       "campanha": { "ato": 0, "parte": "templo", "cena": "c02-par", "modo": "escolhas", "cenaAntesDaBatalha": "c02-par", "flags": ["evento_mirtilo", "evento_mirtilo_fim", "aylin_em_casa", "salvou_aylin", "chegou_templo"], "local": { "tela": "capitulo" } },
       "batalha": { "batalha": "treino-par", "vitoria": "c02-depois-treino", "derrota": "c02-depois-treino", "retorno": "capitulo" }
+    },
+    {
+      "id": "batalha-a2-sentinela", "grupo": "batalhas", "nome": "A Sentinela Ka'Ruun", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 4, "momento": "passagem", "cena": "a2m4-vitoria", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}, "cenaAntesDaBatalha": null},
+      "batalha": {"batalha": "a2-sentinela", "vitoria": "a2m4-vitoria", "derrota": "a2m4-vitoria", "retorno": "capitulo", "checkpoint": true, "emboscada": false}
+    },
+    {
+      "id": "batalha-a2-kusarikku", "grupo": "batalhas", "nome": "Kusarikku (a praça)", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 5, "momento": "praca", "cena": "a2m5-praca", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias", "emboscada"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}, "cenaAntesDaBatalha": "a2m5-praca"},
+      "batalha": {"batalha": "a2-kusarikku", "vitoria": "a2m5-vitoria", "derrota": "a2m5-vitoria", "retorno": "capitulo", "checkpoint": true}
+    },
+    {
+      "id": "batalha-a2-arqueiros", "grupo": "batalhas", "nome": "Lahmu e Lahamu (os arqueiros)", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 6, "momento": "arqueiros", "cena": "a2m6-arqueiros", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias", "emboscada"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}, "cenaAntesDaBatalha": "a2m6-arqueiros"},
+      "batalha": {"batalha": "a2-arqueiros", "vitoria": "a2m6-vitoria", "derrota": "a2m6-vitoria", "retorno": "capitulo", "checkpoint": true}
+    },
+    {
+      "id": "batalha-a2-bashmu", "grupo": "batalhas", "nome": "Bashmu (chefe)", "nivel": 3,
+      "campanha": {"ato": 2, "parte": 7, "momento": "bashmu", "cena": "a2m7-bashmu", "modo": "falas", "flags": ["fim_capitulo_02", "par_caiu", "desceu_alcapao", "obedeceu_artho", "memoria_liessa", "caminho_tolerancia", "atravessou_solem", "seguiu_a_luz", "tochas_acenderam", "escolheu_voz", "jurou_tolerancia", "jurou_coragem", "jurou_protecao", "gesto_par:capa", "salvou_hulda", "salvou_tobias", "emboscada"], "inventario": {"unguento-hulda": 1, "pao-tobias": 2}, "contadores": {"flechas": 2, "aldeoes_salvos": 2}, "local": {"tela": "capitulo"}, "cenaAntesDaBatalha": "a2m7-bashmu"},
+      "batalha": {"batalha": "a2-bashmu", "vitoria": "a2m7-vitoria", "derrota": "a2m7-vitoria", "retorno": "capitulo", "checkpoint": true}
     }
   ]
 }

@@ -25,7 +25,7 @@ export interface PontoInicio {
   nivel: 1 | 3;
   campanha: Partial<Campanha>;
   tela?: NomeTela;
-  batalha?: { batalha: string; vitoria: string; derrota: string; retorno?: 'capitulo' | 'mapa' };
+  batalha?: { batalha: string; vitoria: string; derrota: string; retorno?: 'capitulo' | 'mapa'; checkpoint?: boolean; emboscada?: boolean };
   forja?: 'transformacao';
 }
 

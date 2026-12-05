@@ -169,9 +169,10 @@ test('Forja: a paladina se transforma (início, meio e fim), o save grava a roup
   await expect(fim.locator('.fim-heroi-classe')).toHaveText('Paladina de Sólem');
   await page.waitForTimeout(1200);
   if (fotoGrande(info.project.name)) await foto(page, info, 'fim-ato1');
-  // Depois: o "Em breve" mostra a arte da classe.
+  // Depois: o Ato II começa (a abertura) com a roupa da classe.
   await fim.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page.locator('.embreve-heroi img')).toHaveAttribute('data-retrato', 'img/herois/ayoran-f-paladino.webp', { timeout: 20_000 });
+  await expect.poll(async () => (await st(page)).cena, { timeout: 30_000 }).toBe('a2m1-abertura');
+  expect((await st(page)).roupa).toBe('paladino');
 });
 
 test('depois da Forja: as falas usam o busto da classe; gênero certo (paladina e paladino)', { tag: ['@layout'] }, async ({ page }) => {
@@ -198,7 +199,7 @@ test('saves antigos (sem a roupa): do Ato II em diante vestem a classe; antes da
   test.setTimeout(150_000);
   await semear(page, { ato: 2, parte: 1, cena: 'inicio', local: { tela: 'capitulo' } });
   await continuarEm(page, './?test=1');
-  await expect(page.locator('.embreve-heroi img')).toHaveAttribute('data-retrato', 'img/herois/ayoran-m-arcanista.webp', { timeout: 30_000 });
+  await expect.poll(async () => (await st(page)).cena, { timeout: 30_000 }).toBe('a2m1-abertura');
   expect((await st(page)).roupa).toBe('arcanista');
 });
 
@@ -281,7 +282,7 @@ test('MODO DEV: visível para a conta de dev, o último botão do menu; a tela c
   // Os grupos e todos os pontos do JSON.
   const pontos = (PONTOS as any).pontos as { id: string }[];
   await expect(page.locator('.dev-ponto')).toHaveCount(pontos.length);
-  await expect(page.locator('.dev-grupo h3')).toHaveText(['Prólogo', 'Ato I', 'Batalhas avulsas']);
+  await expect(page.locator('.dev-grupo h3')).toHaveText(['Prólogo', 'Ato I', 'Ato II', 'Batalhas avulsas']);
   // Raça e gênero trocam o busto da prévia; Aleatório sorteia.
   await page.locator('.dev-combo[data-combo="azakar-f"]').click();
   await expect(page.locator('.dev-busto')).toHaveAttribute('data-retrato', /azakar-f-comum\.webp$/);
