@@ -1,0 +1,23 @@
+{
+  "quadro": {
+    "largura": 98,
+    "altura": 89
+  },
+  "base": 87,
+  "poses": {
+    "guarda": 0,
+    "golpe": 1,
+    "atingido": 2,
+    "sopro": 3,
+    "desequilibrado": 4,
+    "joelhos": 5
+  },
+  "altura": {
+    "guarda": 83,
+    "golpe": 85,
+    "atingido": 81,
+    "sopro": 77,
+    "desequilibrado": 78,
+    "joelhos": 73
+  }
+}

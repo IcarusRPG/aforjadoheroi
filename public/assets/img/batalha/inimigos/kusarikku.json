@@ -1,0 +1,23 @@
+{
+  "quadro": {
+    "largura": 100,
+    "altura": 91
+  },
+  "base": 89,
+  "poses": {
+    "provocacao": 0,
+    "golpe": 1,
+    "atingido": 2,
+    "desequilibrado": 3,
+    "desarmado": 4,
+    "caido": 5
+  },
+  "altura": {
+    "provocacao": 83,
+    "golpe": 87,
+    "atingido": 81,
+    "desequilibrado": 80,
+    "desarmado": 80,
+    "caido": 51
+  }
+}

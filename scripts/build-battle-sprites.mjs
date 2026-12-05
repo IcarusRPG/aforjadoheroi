@@ -33,6 +33,12 @@ const POSES = {
   nyme: ['parado', 'ataque', 'atingido', 'defendendo', 'caida', 'rindo'],
   // Fase 6G: o Lino (par da heroína), as mesmas poses da Nyme, no masculino.
   lino: ['parado', 'ataque', 'atingido', 'defendendo', 'caido', 'rindo'],
+  // Fase 8: os Ka'Ruun das Escamas Rubras (Ato II).
+  'sentinela-karuun': ['guarda', 'estocada', 'atingido', 'surpreso', 'bloqueio', 'caido'],
+  kusarikku: ['provocacao', 'golpe', 'atingido', 'desequilibrado', 'desarmado', 'caido'],
+  lahmu: ['parado', 'disparo', 'atingido', 'surpreso', 'ajoelhado', 'caido'],
+  lahamu: ['parado', 'disparo', 'atingido', 'surpreso', 'ajoelhado', 'caido'],
+  bashmu: ['guarda', 'golpe', 'atingido', 'sopro', 'desequilibrado', 'joelhos'],
 };
 
 /**
@@ -44,6 +50,12 @@ const TAMANHOS = {
   nyme: { alvo: 76, medida: 'altura' },
   // Mesmo tamanho da Nyme: os dois ocupam o mesmo lugar no treino.
   lino: { alvo: 76, medida: 'altura' },
+  // Fase 8: os Ka'Ruun um pouco maiores que o herói (1,15 × a altura dele).
+  'sentinela-karuun': { alvo: Math.round(ALTURA_HEROI * 1.15), medida: 'altura' },
+  kusarikku: { alvo: Math.round(ALTURA_HEROI * 1.15), medida: 'altura' },
+  lahmu: { alvo: Math.round(ALTURA_HEROI * 1.15), medida: 'altura' },
+  lahamu: { alvo: Math.round(ALTURA_HEROI * 1.15), medida: 'altura' },
+  bashmu: { alvo: Math.round(ALTURA_HEROI * 1.15), medida: 'altura' },
 };
 /** Poses que vêm viradas para o lado errado e são espelhadas (a ratazana foge pela esquerda). */
 const ESPELHAR = { ratazana: ['fugindo'] };

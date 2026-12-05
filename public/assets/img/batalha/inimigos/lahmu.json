@@ -1,0 +1,23 @@
+{
+  "quadro": {
+    "largura": 105,
+    "altura": 88
+  },
+  "base": 86,
+  "poses": {
+    "parado": 0,
+    "disparo": 1,
+    "atingido": 2,
+    "surpreso": 3,
+    "ajoelhado": 4,
+    "caido": 5
+  },
+  "altura": {
+    "parado": 83,
+    "disparo": 84,
+    "atingido": 83,
+    "surpreso": 80,
+    "ajoelhado": 70,
+    "caido": 47
+  }
+}
