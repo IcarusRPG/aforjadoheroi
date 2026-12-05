@@ -1,0 +1,40 @@
+{
+  "_sobre": "Fase 8 · Ato II, partes 3 e 4 (as ruas em chamas e a passagem). Coordenadas do mundo em px dos painéis (altura 887); cada painel começa onde o anterior termina. chao = [yMin, yMax] andáveis (os pés do herói). portas: x/y = o centro da porta pintada (o brilho do marcador); figura = onde o morador aparece salvo; audicao = o x a partir do qual o teste passivo de Audição rola (cerca de uma tela antes). sentinela: x/y = os pés, ao lado da tocha do arco; aproximar = o x da escolha (uma tela antes). passagem = o x em que a Parte 4 começa (o início do terceiro painel). focos = os incêndios pintados (o brilho tremula, o fogo-loop fica mais alto perto deles).",
+  "altura": 887,
+  "alturaHeroi": 213,
+  "velocidade": 320,
+  "paineis": [
+    { "id": "ruas-chamas-1", "x": 0, "w": 1972, "chao": [575, 790] },
+    { "id": "ruas-chamas-2", "x": 1972, "w": 1948, "chao": [575, 790] },
+    { "id": "ruas-chamas-3", "x": 3920, "w": 1948, "chao": [590, 790] }
+  ],
+  "limites": [140, 4840],
+  "partes": {
+    "3": { "inicio": { "x": 300, "y": 680 } },
+    "4": { "inicio": { "x": 3990, "y": 680 } }
+  },
+  "passagem": 3920,
+  "portas": [
+    {
+      "id": "hulda", "npc": "vo-hulda", "x": 1145, "y": 470, "audicao": 450, "raio": 190, "cdAudicao": 12, "cdAtletismo": 12,
+      "figura": { "x": 1215, "y": 610 }, "flag": "salvou_hulda", "item": "unguento-hulda", "qtd": 1
+    },
+    {
+      "id": "tobias", "npc": "tobias", "x": 2672, "y": 480, "audicao": 1980, "raio": 190, "cdAudicao": 12, "cdAtletismo": 14,
+      "figura": { "x": 2760, "y": 610 }, "flag": "salvou_tobias", "item": "pao-tobias", "qtd": 2
+    }
+  ],
+  "sentinela": { "x": 5010, "y": 625, "altura": 236, "quadro": 4, "aproximar": 4310, "cd": 13 },
+  "focos": [
+    { "x": 430, "y": 230, "r": 380 },
+    { "x": 1150, "y": 190, "r": 520 },
+    { "x": 1760, "y": 240, "r": 300 },
+    { "x": 2140, "y": 190, "r": 300 },
+    { "x": 2672, "y": 330, "r": 560 },
+    { "x": 3300, "y": 170, "r": 280 },
+    { "x": 3790, "y": 300, "r": 260 },
+    { "x": 4420, "y": 190, "r": 440 },
+    { "x": 5038, "y": 345, "r": 200 },
+    { "x": 5720, "y": 290, "r": 420 }
+  ]
+}

@@ -1,0 +1,33 @@
+/* Fase 8 · Ato II, partes 3 e 4: as ruas de Fülmun em chamas (src/screens/ruas.ts).
+   A tela usa as classes da fase lateral do Ato I (.tela-lateral, fase6.css) e acrescenta o calor do incêndio. */
+
+.tela-ruas { background: #120806; }
+
+/* O calor: uma vinheta laranja por cima do canvas, tremulando devagar (o brilho de cada foco fica no motor). */
+.tela-ruas .ruas-calor {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 120% 70% at 50% 110%, rgba(255, 110, 30, 0.28), transparent 60%),
+    radial-gradient(ellipse 140% 100% at 50% 50%, transparent 55%, rgba(60, 12, 0, 0.55) 100%);
+  mix-blend-mode: screen;
+  animation: ruas-calor 3.2s ease-in-out infinite alternate;
+}
+@keyframes ruas-calor {
+  0% { opacity: 0.75; }
+  35% { opacity: 1; }
+  60% { opacity: 0.82; }
+  100% { opacity: 0.95; }
+}
+.animacoes-reduzidas .tela-ruas .ruas-calor { animation: none; opacity: 0.85; }
+
+/* O PV com um toque de brasa (o fogo é o perigo destas ruas). */
+.tela-ruas .lateral-pv { border-color: rgba(255, 140, 60, 0.55); box-shadow: 0 0 12px rgba(255, 110, 30, 0.25); }
+
+/* O aviso dos testes lê bem sobre o laranja. */
+.tela-ruas .lateral-aviso { background: rgba(20, 8, 4, 0.82); border-color: rgba(255, 150, 70, 0.5); }
+
+/* As falas por cima da rua: menos escuro que no túnel (a rua já é clara). */
+.tela-ruas .palco-cena.sobre-mapa { background: rgba(10, 4, 2, 0.3); }

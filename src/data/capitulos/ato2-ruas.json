@@ -1,0 +1,91 @@
+{
+  "_sobre": "Fase 8 · Ato II, momentos 3 e 4 (as ruas em chamas e a passagem): as falas da tela lateral (src/screens/ruas.ts). Cenas com o prefixo a2m3- e a2m4-. As escolhas destas cenas só voltam para a tela (voltar: true); a tela lê a escolha no caminho da campanha e faz o resto (testes, dano, recompensas, batalha). A vitória sobre a Sentinela volta para a cena a2m4-vitoria (em ato2.json).",
+  "id": "ato2-ruas",
+  "numero": 2,
+  "titulo": "A Invasão de Fülmun",
+  "inicio": "a2m3-inicio",
+  "proximoCapitulo": { "numero": 3, "titulo": "" },
+  "resumo": [],
+  "cenas": [
+    {
+      "id": "a2m3-inicio",
+      "falas": [
+        { "texto": "As ruas de Fülmun queimam. O calor bate no rosto e a fumaça arde nos olhos." },
+        { "quem": "heroi", "expressao": "determinado", "texto": "A passagem fica do outro lado da vila. Preciso chegar lá." }
+      ],
+      "seguir": { "voltar": true }
+    },
+    {
+      "id": "a2m3-hulda-ouve",
+      "falas": [{ "texto": "Batidas abafadas… alguém está preso aí dentro!" }],
+      "seguir": { "voltar": true }
+    },
+    {
+      "id": "a2m3-hulda-porta",
+      "falas": [{ "texto": "A casa da Vó Hulda. A porta está emperrada e o telhado já pega fogo." }],
+      "escolhas": [
+        { "texto": "Salvar", "voltar": true },
+        { "texto": "Seguir em frente", "voltar": true }
+      ]
+    },
+    {
+      "id": "a2m3-hulda-salva",
+      "falas": [
+        { "texto": "A porta cede. Vó Hulda sai tossindo, apoiada no batente." },
+        { "quem": "vo-hulda", "texto": "Ah, {meu menino|minha menina}… Deixe a velha aqui, vá! Leve isto." },
+        { "texto": "Você recebeu Unguento da Vó Hulda." }
+      ],
+      "seguir": { "voltar": true }
+    },
+    {
+      "id": "a2m3-tobias-ouve",
+      "falas": [{ "texto": "Batidas abafadas… alguém está preso aí dentro!" }],
+      "seguir": { "voltar": true }
+    },
+    {
+      "id": "a2m3-tobias-porta",
+      "falas": [{ "texto": "A padaria do Tobias. Uma viga em chamas caiu diante da porta." }],
+      "escolhas": [
+        { "texto": "Salvar", "voltar": true },
+        { "texto": "Seguir em frente", "voltar": true }
+      ]
+    },
+    {
+      "id": "a2m3-tobias-salvo",
+      "falas": [
+        { "texto": "Você empurra a viga para o lado. Tobias sai coberto de farinha e fuligem." },
+        { "quem": "tobias", "texto": "Pelos céus! Pegue, é o que sobrou do forno. Vai precisar mais que eu." },
+        { "texto": "Você recebeu 2 Pães de Tobias." }
+      ],
+      "seguir": { "voltar": true }
+    },
+    {
+      "id": "a2m4-inicio",
+      "falas": [
+        { "texto": "Adiante, sob o arco da passagem, uma tocha arde presa à parede." },
+        { "texto": "Ao lado dela, alguém monta guarda." }
+      ],
+      "seguir": { "voltar": true }
+    },
+    {
+      "id": "a2m4-sentinela",
+      "falas": [
+        { "texto": "Um sentinela de Karuun vigia a passagem, a lança apoiada no ombro. Ele ainda não viu você." }
+      ],
+      "escolhas": [
+        { "texto": "Aproximar-se em silêncio", "rotulo": "Furtividade CD 13", "voltar": true },
+        { "texto": "Enfrentar", "voltar": true }
+      ]
+    },
+    {
+      "id": "a2m4-emboscada",
+      "falas": [{ "texto": "Você chega por trás. Quando ele se vira, já é tarde." }],
+      "seguir": { "voltar": true, "texto": "Lutar" }
+    },
+    {
+      "id": "a2m4-ouvido",
+      "falas": [{ "texto": "Ele ouve seus passos. A lança se volta para você." }],
+      "seguir": { "voltar": true, "texto": "Lutar" }
+    }
+  ]
+}

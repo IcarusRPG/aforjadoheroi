@@ -8,5 +8,7 @@
   "lenco": { "nome": "Lenço azul", "tipo": "missao", "icone": "lenco", "missao": "hulda", "grupo": "Peças do varal", "total": 3 },
   "camisa": { "nome": "Camisa de linho", "tipo": "missao", "icone": "camisa", "missao": "hulda", "grupo": "Peças do varal", "total": 3 },
   "repolho": { "nome": "Repolho", "tipo": "missao", "icone": "repolho", "missao": "osric", "grupo": "Repolhos", "total": 5 },
+  "unguento-hulda": { "nome": "Unguento da Vó Hulda", "tipo": "cura", "cura": "2d4", "icone": "bandagem", "texto": "O pote de barro que a Vó Hulda guardava para as queimaduras. Recupera 2d4 PV." },
+  "pao-tobias": { "nome": "Pão de Tobias", "tipo": "cura", "cura": "1d6", "icone": "pao", "texto": "O que sobrou do forno da padaria, ainda morno. Recupera 1d6 PV." },
   "pena-arco-iris": { "nome": "Pena de Arco-íris", "tipo": "chave", "icone": "codigo:pena", "texto": "Uma pena que muda de cor quando ninguém está olhando. Uma vez, Alétris deixa você mudar o destino." }
 }

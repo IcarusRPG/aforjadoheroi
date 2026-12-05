@@ -27,6 +27,13 @@ export interface PainelLateral { id: string; x: number; w: number; chao: [number
 export interface PecaFrente { id: string; x: number; lado: 'cima' | 'baixo'; altura: number }
 export interface Poca { x: number; y: number; r: number }
 export interface Tocha { x: number; y: number }
+/**
+ * Fase 8 (Ato II, ruas em chamas): uma figura parada no mundo (morador, sentinela), de uma folha de chibi
+ * 4 × 4 (quadros de 48 px: linhas baixo, esquerda, direita, cima). `quadro` = o quadro usado (padrão 0).
+ */
+export interface FiguraLateral { id: string; x: number; y: number; altura: number; quadro?: number; alpha?: number; respirar?: boolean }
+/** Fase 8: um foco de incêndio (brilho laranja tremulando, mais forte perto dele). */
+export interface FocoFogo { x: number; y: number; r: number }
 
 export interface OpcoesLateral {
   container: HTMLElement;
@@ -43,6 +50,10 @@ export interface OpcoesLateral {
   reduzidas: boolean;
   /** Modo de calibração (?editor=1): contornos das lajes e marcadores das tochas. */
   editor?: boolean;
+  /** Fase 8: figuras paradas (a textura vem de urls[`figura-<id>`], uma folha de chibi). */
+  figuras?: FiguraLateral[];
+  /** Fase 8: luz de incêndio (focos tremulando, brasas subindo e fumaça passando na frente). */
+  fogo?: { focos: FocoFogo[] };
 }
 
 export interface EstadoLateral {
@@ -65,6 +76,10 @@ export interface EstadoLateral {
   lajes: { col: number; lin: number; letra: string; x: number; y: number; disparada: boolean; quebrada: boolean }[];
   /** Nomes dos deuses à mostra sobre as lajes. */
   nomesVisiveis: boolean;
+  /** Fase 8: as figuras (visíveis ou não) e os marcadores de interação acesos. */
+  figuras: { id: string; x: number; y: number; alpha: number; visivel: boolean }[];
+  marcadores: string[];
+  fogo: { focos: number; brasas: boolean; fumaca: number };
 }
 
 export interface MotorLateral {
@@ -107,6 +122,10 @@ export interface MotorLateral {
   flechasAntigas(casas: { col: number; lin: number }[]): void;
   /** Flecha saindo da fenda da parede até o herói. */
   flecha(): Promise<void>;
+  /** Fase 8: muda uma figura (aparecer/sumir com fade, andar até um x). */
+  figura(id: string, o: { alpha?: number; x?: number; ms?: number }): Promise<void>;
+  /** Fase 8: brilho pulsante de ponto de interação (a porta com gente presa); `sim = false` apaga. */
+  marcador(id: string, x: number, y: number, sim: boolean): void;
   /** Mostra um texto flutuando sobre o herói (dano, "A flecha acerta o seu tornozelo"). */
   textoSobre(t: string, cor?: string): void;
   /** Fase 6C: a cabeça do herói na tela (px da janela), para os números de dano e cura. */
@@ -152,6 +171,7 @@ export function criarMotorLateral(o: OpcoesLateral): Promise<MotorLateral> {
         for (const p of o.paineis) this.load.image(`painel-${p.id}`, o.urls[`painel-${p.id}`]);
         this.load.spritesheet('heroi', o.urls.heroi, { frameWidth: QUADRO, frameHeight: QUADRO });
         for (const [k, u] of Object.entries(o.urls)) if (k.startsWith('frente-') || k.startsWith('simbolo-') || k.startsWith('brilho-')) this.load.image(k, u);
+        for (const f of o.figuras ?? []) if (o.urls[`figura-${f.id}`]) this.load.spritesheet(`figura-${f.id}`, o.urls[`figura-${f.id}`], { frameWidth: 48, frameHeight: 48 });
       }
 
       create() {
@@ -338,6 +358,62 @@ export function criarMotorLateral(o: OpcoesLateral): Promise<MotorLateral> {
         let brilhoSeguras = 0;
         let seguraFn: (letra: string) => boolean = (l) => l !== 'S';
 
+        // ---------- Fase 8: figuras paradas (moradores, sentinela) ----------
+        const figuras = (o.figuras ?? []).filter((f) => cena.textures.exists(`figura-${f.id}`)).map((f) => {
+          cena.textures.get(`figura-${f.id}`).setFilter(Phaser.Textures.FilterMode.NEAREST);
+          const esc = f.altura / 46;
+          const sp = cena.add.sprite(f.x, f.y, `figura-${f.id}`, f.quadro ?? 0).setOrigin(0.5, 0.98).setScale(esc).setDepth(PROF.faixa + f.y).setAlpha(f.alpha ?? 1);
+          const sb = cena.add.ellipse(f.x, f.y, 90, 20, 0x000000, 0.4).setDepth(PROF.faixa + f.y - 1).setAlpha((f.alpha ?? 1) * 0.4);
+          if (f.respirar && !o.reduzidas) cena.tweens.add({ targets: sp, scaleY: esc * 1.025, duration: 1100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          return { f, sp, sb };
+        });
+        // ---------- Fase 8: marcadores (brilho dourado pulsando) ----------
+        const marcadores = new Map<string, Phaser.GameObjects.Image>();
+        function marcador(id: string, mx: number, my: number, sim: boolean) {
+          const atual = marcadores.get(id);
+          if (!sim) { atual?.destroy(); marcadores.delete(id); return; }
+          if (atual) { atual.setPosition(mx, my); return; }
+          // Um brilho dourado claro (o laranja do incêndio sumiria contra a rua em chamas).
+          texturaRadial(cena, 'marcador-luz', 256, [[0, 1], [0.35, 0.6], [0.7, 0.18], [1, 0]], '255,236,170');
+          const m = cena.add.image(mx, my, 'marcador-luz').setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(300, 380).setDepth(PROF.luzQuente + 1).setAlpha(0.85);
+          if (!o.reduzidas) cena.tweens.add({ targets: m, alpha: 0.4, duration: 750, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          marcadores.set(id, m);
+        }
+        // ---------- Fase 8: luz de incêndio ----------
+        const focos = (o.fogo?.focos ?? []).map((f, i) => ({
+          f, i, img: cena.add.image(f.x, f.y, 'luz-quente').setBlendMode(Phaser.BlendModes.ADD).setDisplaySize(f.r * 2, f.r * 2).setDepth(PROF.luzQuente).setAlpha(0.5),
+        }));
+        let brasas: Phaser.GameObjects.Particles.ParticleEmitter | null = null;
+        let tintaFogo: Phaser.GameObjects.Rectangle | null = null;
+        const fumacas: Phaser.GameObjects.Image[] = [];
+        if (o.fogo) {
+          // Um véu laranja sobre a tela inteira (tremula no laço).
+          tintaFogo = cena.add.rectangle(0, 0, 10, 10, 0xff7a2a, 0.07).setOrigin(0, 0).setBlendMode(Phaser.BlendModes.ADD).setDepth(PROF.frente - 1);
+          if (!cena.textures.exists('brasa')) {
+            const c = cena.textures.createCanvas('brasa', 8, 8)!;
+            const ctx = c.getContext();
+            const g = ctx.createRadialGradient(4, 4, 0, 4, 4, 4);
+            g.addColorStop(0, 'rgba(255,230,160,1)'); g.addColorStop(0.5, 'rgba(255,140,40,0.9)'); g.addColorStop(1, 'rgba(255,90,20,0)');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, 8, 8); c.refresh();
+          }
+          texturaRadial(cena, 'fumaca', 256, [[0, 0.55], [0.5, 0.3], [1, 0]], '70,60,58');
+          if (!o.reduzidas) {
+            // Brasas: nascem na parte de baixo da vista e sobem, oscilando, até sumir.
+            brasas = cena.add.particles(0, 0, 'brasa', {
+              x: { min: 0, max: 1400 }, y: { min: o.altura * 0.55, max: o.altura * 0.95 },
+              speedY: { min: -150, max: -60 }, speedX: { min: -25, max: 35 },
+              lifespan: { min: 2600, max: 5200 }, scale: { start: 1.6, end: 0.3 }, alpha: { start: 0.95, end: 0 },
+              frequency: 70, quantity: 1, blendMode: 'ADD',
+            }).setDepth(PROF.frente - 2);
+          }
+          // Fumaça: faixas largas, semitransparentes, passando na camada da frente (parallax).
+          for (let k = 0; k < 3; k++) {
+            const fm = cena.add.image(k * 900, o.altura * (0.18 + 0.22 * k), 'fumaca').setDisplaySize(1300, 260 + 60 * k)
+              .setScrollFactor(PARALLAX, 1).setDepth(PROF.frente + 1).setAlpha(o.reduzidas ? 0.18 : 0.34);
+            fumacas.push(fm);
+          }
+        }
+
         // ---------- textos flutuantes ----------
         function textoSobre(t: string, cor = '#ffe2a8') {
           // Bem acima da cabeça: o número de dano (Fase 6C) fica logo acima dela.
@@ -435,6 +511,20 @@ export function criarMotorLateral(o: OpcoesLateral): Promise<MotorLateral> {
             l.brilho.setAlpha(seg ? 0.75 : l.disparada ? 0.05 : (l.letra === 'S' ? 0.2 : 0.14) + 0.12 * pulso);
           }
           if (brilhoSeguras > 0) brilhoSeguras -= dt * 1000;
+          // Fase 8: o incêndio.
+          if (o.fogo) {
+            const tr = o.reduzidas ? 0 : 1;
+            for (const fo of focos) fo.img.setAlpha(0.62 + tr * (0.1 * Math.sin(tempo * 8.7 + fo.i * 1.9) + 0.06 * Math.sin(tempo * 21 + fo.i)));
+            tintaFogo?.setPosition(vista.x - 4, vista.y - 4).setSize(vista.width + 8, vista.height + 8).setAlpha(0.06 + tr * 0.025 * (Math.sin(tempo * 6.1) + Math.sin(tempo * 13.7)));
+            if (brasas) { brasas.setPosition(vista.x - 100, 0); }
+            if (tr) for (const [k, fm] of fumacas.entries()) {
+              fm.x -= dt * (28 + 14 * k);
+              // Posição na tela (parallax 1,25): saiu pela esquerda, volta pela direita (e vice-versa).
+              const sx = fm.x - vista.x * PARALLAX;
+              if (sx < -750) fm.x += vista.width + 1500;
+              else if (sx > vista.width + 750) fm.x -= vista.width + 1500;
+            }
+          }
           aoMover?.(x, y);
         });
 
@@ -556,6 +646,24 @@ export function criarMotorLateral(o: OpcoesLateral): Promise<MotorLateral> {
             });
           },
           textoSobre,
+          figura(id, op) {
+            const fg = figuras.find((q) => q.f.id === id);
+            if (!fg) return Promise.resolve();
+            const ms = op.ms ?? 0;
+            const alvo: Record<string, number> = {};
+            if (op.alpha !== undefined) alvo.alpha = op.alpha;
+            if (op.x !== undefined) alvo.x = op.x;
+            if (!ms) {
+              if (op.alpha !== undefined) { fg.sp.setAlpha(op.alpha); fg.sb.setAlpha(op.alpha * 0.4); }
+              if (op.x !== undefined) { fg.sp.x = op.x; fg.sb.x = op.x; }
+              return Promise.resolve();
+            }
+            return new Promise<void>((ok) => {
+              cena.tweens.add({ targets: fg.sp, ...alvo, duration: ms, onComplete: () => ok() });
+              cena.tweens.add({ targets: fg.sb, ...(op.alpha !== undefined ? { alpha: op.alpha * 0.4 } : {}), ...(op.x !== undefined ? { x: op.x } : {}), duration: ms });
+            });
+          },
+          marcador,
           heroiNaTela() {
             const v = cam.worldView;
             const r = cena.game.canvas.getBoundingClientRect();
@@ -580,6 +688,9 @@ export function criarMotorLateral(o: OpcoesLateral): Promise<MotorLateral> {
               escuro: { alfa: Math.round(escuro.alfa * 1000) / 1000, furo: fonteFuro.visible },
               lajes: lajes.map((l) => ({ col: l.col, lin: l.lin, letra: l.letra, x: Math.round(l.simbolo.x), y: Math.round(l.simbolo.y), disparada: l.disparada, quebrada: l.quebrada })),
               nomesVisiveis: nomesObjs.length > 0,
+              figuras: figuras.map((q) => ({ id: q.f.id, x: Math.round(q.sp.x), y: Math.round(q.sp.y), alpha: Math.round(q.sp.alpha * 100) / 100, visivel: q.sp.alpha > 0.05 })),
+              marcadores: [...marcadores.keys()],
+              fogo: { focos: focos.length, brasas: !!brasas, fumaca: fumacas.length },
             };
           },
           aoMover(fn) { aoMover = fn; },
