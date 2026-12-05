@@ -19,9 +19,11 @@ export function telaEmBreve(): Tela {
   const t = textos.emBreve;
   // O ato que vem a seguir (ex.: "Ato II"), com o título, se já tiver um.
   const atual = getEstado().campanha.ato;
+  // Fase 8: o último ato pronto terminou (save no "fim" dele): "O Ato III está sendo forjado."
+  const fimDoUltimo = getEstado().campanha.momento === 'fim' && !!ATOS[atual];
   const anterior = Object.values(ATOS).find((c) => c.proximoCapitulo.numero === atual);
-  const capitulo = atual > 0 ? nomeAto(atual) : t.capitulo;
-  const tituloProx = anterior ? anterior.proximoCapitulo.titulo : t.titulo;
+  const capitulo = fimDoUltimo ? nomeAto(atual + 1) : atual > 0 ? nomeAto(atual) : t.capitulo;
+  const tituloProx = fimDoUltimo ? '' : anterior ? anterior.proximoCapitulo.titulo : t.titulo;
   const p = getEstado().personagem;
   const heroi = p
     ? h('figure', { class: 'embreve-heroi' },
@@ -36,7 +38,7 @@ export function telaEmBreve(): Tela {
       h('div', { class: 'embreve-texto' },
         h('p', { class: 'embreve-capitulo' }, capitulo),
         tituloProx ? h('h1', { class: 'embreve-titulo' }, tituloProx) : null,
-        h('p', { class: 'embreve-breve' }, t.emBreve),
+        h('p', { class: 'embreve-breve' }, fimDoUltimo ? t.sendoForjado.replace('{ato}', nomeAto(atual + 1)) : t.emBreve),
         voltar,
       ),
     ),

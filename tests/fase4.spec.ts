@@ -443,7 +443,7 @@ test('Compêndio: abas, fichas, silhuetas, bestiário e vozes; pausa (ponto de n
   await expect(page.locator('[data-ficha="kobanu"]')).toContainText('Kobanu');
   await expect(page.locator('[data-ficha="kobanu"]')).toContainText('Ressentido');
   await expect(page.locator('[data-ficha="vo-hulda"]')).toContainText('Amigo');
-  await expect(page.locator('.compendio-item.bloqueado')).toHaveCount(8);
+  await expect(page.locator('.compendio-item.bloqueado')).toHaveCount(9);
   await page.waitForTimeout(300);
   await foto(page, info.project.name, 'compendio-lista');
   await page.locator('[data-ficha="kobanu"]').click();
@@ -678,7 +678,7 @@ test('save antigo da Fase 3 (parado em "Capítulo 02 · Em breve") migra para o 
   expect(s.capitulo).toBe(1);
   expect(s.parte).toBe('templo');
   const salvo = await page.evaluate(() => ((a) => ({ ...(a?.jogo ?? {}), versaoSave: a?.versaoSave, config: JSON.parse(localStorage.getItem('fdg.opcoes') ?? '{}') }))(JSON.parse(localStorage.getItem('fdg.save.teste1.auto') ?? 'null')));
-  expect(salvo.versaoSave).toBe(8);
+  expect(salvo.versaoSave).toBe(9);
 });
 
 test('modo de ajuste (F2) nos três mapas novos', { tag: ['@cap01'] }, async ({ page }, info) => {

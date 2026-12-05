@@ -7,6 +7,7 @@ import { botao, h } from '../core/ui';
 import { ATOS, dadosDeus, interpolar, nomeAto, parteAtual, resumoDoFim } from '../narrativa/capitulo';
 import { aparenciaDoHeroi, ligarBusto } from '../core/aparencia';
 import { classePorId, nomeDaClasse } from '../core/classes';
+import { resumoDoAto2 } from '../ato2/resumo';
 
 /**
  * "Fim do Prólogo — Amanhecer Tardio" (ou "Fim do Ato I — …"), com um resumo único das partes (até 8
@@ -27,11 +28,22 @@ export function telaDaCampanha(): NomeTela {
   const c = getEstado().campanha;
   if (!ATOS[c.ato]) return 'emBreve';
   if (c.ato >= 1) {
-    const parte = typeof c.parte === 'number' ? c.parte : 1;
-    const tela: NomeTela = parte <= 1 ? 'capitulo' : parte <= 5 ? 'lateral' : 'salao';
+    // Fase 8: o último ato pronto já terminou ("O Ato III está sendo forjado.").
+    if (c.momento === 'fim') return 'emBreve';
+    const tela = telaDaParte(c.ato, typeof c.parte === 'number' ? c.parte : 1);
     return existeTela(tela) ? tela : 'emBreve';
   }
   return c.local.tela === 'mapa' ? 'mapa' : 'capitulo';
+}
+
+/** Fase 8: a tela de uma parte de um ato (`telasPartes` no JSON do ato; sem ela, a tela de cenas). */
+export function telaDaParte(ato: number, parte: number): NomeTela {
+  return (ATOS[ato]?.telasPartes?.[parte] as NomeTela | undefined) ?? 'capitulo';
+}
+
+/** O local salvo no começo de uma parte (a tela de cenas, a fase lateral ou o mapa do Salão). */
+function localDaParte(tela: NomeTela): { tela: 'capitulo' | 'mapa' | 'lateral' } {
+  return { tela: tela === 'lateral' || tela === 'ruas' ? 'lateral' : tela === 'salao' ? 'mapa' : 'capitulo' };
 }
 
 /** Começa a parte seguinte do ato (save no início dela) e vai para a tela dela, com o cartão da parte. */
@@ -40,7 +52,7 @@ export function proximaParteDoAto(): void {
   const cap = parteAtual(c);
   const parte = (typeof c.parte === 'number' ? c.parte : 1) + 1;
   if (parte > (cap.totalPartes ?? 1)) { void irPara('fimCapitulo', undefined, { duracao: 900 }); return; }
-  atualizarCampanha({ parte, cena: 'inicio', modo: 'falas', local: { tela: parte <= 5 ? 'lateral' : 'mapa' } });
+  atualizarCampanha({ parte, momento: cap.momentos?.[parte], cena: 'inicio', modo: 'falas', checkpoint: null, local: localDaParte(telaDaParte(c.ato, parte)) });
   void irPara(telaDaCampanha(), undefined, { duracao: 900 });
 }
 
@@ -106,11 +118,17 @@ export function telaFimCapitulo(): Tela {
   const cap = ATOS[c.ato] ?? ATOS[0];
   // A última parte (o templo) dá o fundo e a música da tela.
   const ultima = parteAtual(c);
-  const resumo = c.ato === 1 ? resumoDoAto1() : resumoDoFim(cap.numero);
+  const resumo = c.ato === 1 ? resumoDoAto1() : c.ato === 2 ? resumoDoAto2() : resumoDoFim(cap.numero);
   const prox = cap.proximoCapitulo.numero;
+  // Fase 8: depois do último ato pronto, o save fica no fim dele ("momento: fim") e o Continuar mostra o
+  // "O Ato III está sendo forjado." (tela Em breve), que volta ao menu.
+  const ultimoPronto = !ATOS[prox];
+  const salvarFim = () => (ultimoPronto
+    ? atualizarCampanha({ momento: 'fim', cena: null, checkpoint: null, local: { tela: 'capitulo' } })
+    : atualizarCampanha({ ato: prox, parte: 1, momento: ATOS[prox]?.momentos?.[1], cena: 'inicio', modo: 'falas', checkpoint: null, local: { tela: 'capitulo' } }));
   // Continuar: salva o começo do ato seguinte e segue para ele (ou para o "Em breve", se ainda não existe).
   const seguir = botao(T.seguir, () => {
-    atualizarCampanha({ ato: prox, parte: 1, cena: 'inicio', modo: 'falas', local: { tela: 'capitulo' } });
+    salvarFim();
     void irPara(telaDaCampanha(), undefined, { duracao: 800 });
   }, { classe: 'btn-principal' });
   const el = h('div', { class: 'tela-fim-capitulo' },
@@ -118,7 +136,7 @@ export function telaFimCapitulo(): Tela {
     h('div', { class: 'fim-conteudo' },
       h('p', { class: 'fim-rotulo' }, `${T.fimDo} ${nomeAto(cap.numero)}`),
       h('h1', { class: 'fim-titulo' }, cap.titulo),
-      c.ato === 1 ? fimComHeroi(h('ul', { class: 'fim-resumo' }, ...resumo.map((l) => h('li', {}, l))))
+      c.ato >= 1 ? fimComHeroi(h('ul', { class: 'fim-resumo' }, ...resumo.map((l) => h('li', {}, l))))
         : h('ul', { class: 'fim-resumo' }, ...resumo.map((l) => h('li', {}, l))),
       seguir,
     ));
@@ -126,7 +144,7 @@ export function telaFimCapitulo(): Tela {
     el,
     aoEntrar() {
       // O save automático do fim (o mesmo do Continuar): quem sair por aqui retoma no ato seguinte.
-      atualizarCampanha({ ato: prox, parte: 1, cena: 'inicio', modo: 'falas', local: { tela: 'capitulo' } });
+      salvarFim();
       if (ultima.musicaFim === null) audio.pararMusica(1500);
       else audio.tocarMusica(ASSETS.musica(ultima.musicaFim ?? 'fullmun-02'), 2000);
       requestAnimationFrame(() => el.classList.add('entrou'));

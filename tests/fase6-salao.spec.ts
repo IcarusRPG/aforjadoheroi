@@ -148,8 +148,8 @@ test('Parte 6: a escolha pela estátua ("Ouvir as outras" volta), a divindade se
   const salvo = await salvoAuto(page);
   expect(salvo.jogo.campanha).toMatchObject({ ato: 2, parte: 1, cena: 'inicio' });
   await fim.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page.locator('.tela-embreve .embreve-capitulo')).toHaveText('Ato II', { timeout: 20_000 });
-  await expect(page.locator('.tela-embreve .embreve-breve')).toHaveText('Em breve');
+  // O Ato II já existe: o Continuar abre a abertura dele.
+  await expect.poll(async () => (await st(page)).cena, { timeout: 30_000 }).toBe('a2m1-abertura');
 });
 
 test('Parte 6: a escolha pela lista do menu; o Paladino recebe 2 poderes (no nível 3); sem a tolerância, o eco muda e a pedra não brilha; o Compêndio ganha os nomes', { tag: ['@ato1-p6'] }, async ({ page }) => {

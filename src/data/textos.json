@@ -246,6 +246,7 @@
     "capitulo": "Ato I",
     "titulo": "Provação Sob a Luz",
     "emBreve": "Em breve",
+    "sendoForjado": "O {ato} está sendo forjado.",
     "voltar": "Voltar ao menu"
   },
   "sonho": {

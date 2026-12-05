@@ -257,7 +257,7 @@ test('save antigo de heroína (depois da tragédia): a Nyme vira o Lino, flags e
   expect(s.relacoes.par).toBe(4);
   expect(s.relacoes.nyme).toBeUndefined();
   const salvo = await salvoAuto(page);
-  expect(salvo.versaoSave).toBe(8);
+  expect(salvo.versaoSave).toBe(9);
   expect(salvo.jogo.personagem.par).toBe('lino');
   expect(salvo.jogo.campanha.flags).not.toContain('aviso_par');
   expect(salvo.jogo.campanha.compendio.conhecidos).toContain('par');
