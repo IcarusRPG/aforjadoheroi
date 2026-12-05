@@ -13,6 +13,8 @@ const SFX_MP3 = new Set([
   // Fase 6 (Ato I): scripts/prepare-audio-ato1.mjs.
   'fogo-distante', 'madeira-estalando', 'cadeado-abrindo', 'cadeado-cai', 'alcapao-fecha', 'cadeado-tranca',
   'passos-afastando', 'gotejar', 'tocha', 'armadilha-estalo', 'tochas-acendendo', 'porta-antiga',
+  // Fase 8: o fogo das ruas é o fogo distante, mais alto (cópia com nome próprio, para a troca futura).
+  'fogo-loop',
 ]);
 
 /**
@@ -76,8 +78,14 @@ export const SFX_ATO1 = [
   'gotejar', 'tocha', 'armadilha-estalo', 'tochas-acendendo', 'porta-antiga', 'flecha-nyme', 'vento-sopro', 'fall', 'kick',
   'dice-roll', 'dado-toc', 'step-marble', 'divine-chord', 'statue-glow', 'statue-awaken', 'coracao-menos', 'coracao-mais',
 ] as const;
+/** Fase 8: os efeitos do Ato II (provisórios gerados por scripts/generate-sfx.mjs, menos o fogo e a flecha). */
+export const SFX_ATO2 = [
+  'fogo-loop', 'madeira-desabando', 'flecha', 'rugido', 'passos-garras', 'grito-abafado', 'espada-corte', 'cura-luz',
+  'chuva', 'chuva-fina', 'trovao', 'multidao', 'porta-arrombada', 'batidas-porta', 'socorro-abafado', 'sopro-fogo',
+  'dice-roll', 'dado-toc', 'kick', 'miss', 'crit', 'fall', 'tremor', 'coracao-menos', 'coracao-mais', 'pegar-item',
+] as const;
 export type NomeSfx = (typeof SFX)[number] | (typeof SFX_SONHO)[number] | (typeof SFX_CAPITULO)[number] | (typeof SFX_FASE4)[number]
-  | (typeof SFX_ATO1_PARTE1)[number] | (typeof SFX_ATO1)[number];
+  | (typeof SFX_ATO1_PARTE1)[number] | (typeof SFX_ATO1)[number] | (typeof SFX_ATO2)[number];
 
 /** O arquivo existe e é do tipo esperado? (No dev server do Vite, um arquivo ausente pode voltar como HTML.) */
 const existencias = new Map<string, Promise<boolean>>();

@@ -1,6 +1,8 @@
 import CAP01 from '../data/capitulos/cap01.json';
 import CAP02 from '../data/capitulos/cap02.json';
 import ATO1 from '../data/capitulos/ato1.json';
+import ATO2 from '../data/capitulos/ato2.json';
+import ATO2_RUAS from '../data/capitulos/ato2-ruas.json';
 import CADERNO from '../data/caderno.json';
 import { getEstado, type Campanha, type EstadoMissao, type ParteCapitulo, type Personagem } from '../core/estado';
 import type { IdPericia } from '../core/pericias';
@@ -8,6 +10,10 @@ import { textos } from '../core/textos';
 import { atrasoFinal, cestoIntacto, contador, estadoMissao, qtdItem, relacao } from '../core/progresso';
 import { flexionar } from '../core/genero';
 import { classePorId, nomeDaClasse } from '../core/classes';
+import PERSONAGENS_ATO2 from '../data/personagens/ato2.json';
+
+/** Fase 8: o nome da mãe de Aylin (provisório até o Adam definir). */
+const NOME_MAE = (PERSONAGENS_ATO2 as unknown as { personagens: Record<string, { nome: string }> }).personagens['mae-aylin'].nome;
 import { parTexto } from '../core/par';
 
 /**
@@ -24,6 +30,10 @@ export interface Condicao {
   /** Alguma destas flags. */
   algumaFlag?: string[];
   genero?: 'm' | 'f';
+  /** Fase 8: a classe do herói (uma ou várias). */
+  classe?: string | string[];
+  /** Fase 8: o par do save (Nyme ou Lino). */
+  par?: 'nyme' | 'lino';
   /** Estado de missões, ex.: { "hulda": "concluida" }. */
   missao?: Record<string, EstadoMissao>;
   /** Alguma destas missões neste estado. */
@@ -135,6 +145,33 @@ export interface Fala {
   memoria?: boolean;
   /** Estilo especial da caixa: "levante" = texto grande, dourado, com tremor. */
   estilo?: string;
+  // ---- Fase 8 ----
+  /**
+   * Uma ação de tela antes do texto (a abertura em imagens, uma imagem por alguns segundos, o corte para
+   * preto, a cura, a reação, a canção…): ver src/ato2/acoes.ts. Fala sem texto: só a ação.
+   */
+  acao?: AcaoFala;
+}
+
+/** Fase 8: uma ação de tela (o `tipo` diz qual; o resto são os parâmetros dela). */
+export interface AcaoFala { tipo: string; [k: string]: unknown }
+
+/** Fase 8: um sprite parado sobre o fundo da cena (a praça com os reféns, os arqueiros nos telhados). */
+export interface Figurante {
+  id: string;
+  /** Id do chibi (sprites/chibi-<id>.png, quadro de frente), ou um caminho de imagem ("sprites/artho-caido.png"). */
+  sprite: string;
+  /** Posição dos pés, em fração da largura e da altura do fundo (0 a 1). */
+  x: number;
+  y: number;
+  /** Altura em fração da altura do fundo (padrão 0,12). */
+  altura?: number;
+  /** Linha da folha do chibi: 0 = de frente, 1 = esquerda, 2 = direita, 3 = de costas. */
+  direcao?: number;
+  /** Folha de batalha (6 quadros na horizontal): o índice do quadro (os arqueiros nos telhados). */
+  quadroBatalha?: number;
+  espelhar?: boolean;
+  requer?: Condicao;
 }
 
 export interface Escolha {
@@ -198,6 +235,8 @@ export interface Cena {
   retorna?: string;
   /** Roteador: vai para o primeiro destino cuja condição for verdadeira (sem falas). */
   rotas?: { requer?: Condicao; vai_para: string }[];
+  /** Fase 8: sprites parados sobre o fundo (ver Figurante). */
+  figurantes?: Figurante[];
 }
 
 export interface Capitulo {
@@ -221,6 +260,12 @@ export interface Capitulo {
   nomesPartes?: Record<string, string>;
   /** Lugar do capítulo, para os cards de save ("Fülmun", "Templo de Sólem"). */
   lugar?: string;
+  /** Fase 8: o nome de cada parte no save (`campanha.momento`), ex. { "1": "invasao" }. */
+  momentos?: Record<string, string>;
+  /** Fase 8: a tela de cada parte (sem a parte aqui: a tela de cenas), ex. { "3": "ruas", "6": "salao" }. */
+  telasPartes?: Record<string, string>;
+  /** Fase 8: a primeira cena de cada parte (sem a parte aqui: `inicio`). */
+  iniciosPartes?: Record<string, string>;
   inicio: string;
   proximoCapitulo: { numero: number; titulo: string };
   resumo: (Condicao & { texto: string })[];
@@ -237,8 +282,10 @@ export interface Capitulo {
  */
 export const PARTES: Record<string, Capitulo> = {
   fullmun: CAP01 as unknown as Capitulo, templo: CAP02 as unknown as Capitulo, ato1: ATO1 as unknown as Capitulo,
+  // Fase 8: o Ato II e as falas das ruas em chamas (tela lateral própria).
+  ato2: ATO2 as unknown as Capitulo, ato2ruas: ATO2_RUAS as unknown as Capitulo,
 };
-export const ATOS: Record<number, Capitulo> = { 0: PARTES.fullmun, 1: PARTES.ato1 };
+export const ATOS: Record<number, Capitulo> = { 0: PARTES.fullmun, 1: PARTES.ato1, 2: PARTES.ato2 };
 /** Apelido de compatibilidade (o antigo registro por capítulo). */
 export const CAPITULOS = ATOS;
 
@@ -285,6 +332,8 @@ export function atende(cond: Condicao | undefined, p: Personagem | null = getEst
   const lista = (x: string | string[] | undefined) => (x === undefined ? [] : Array.isArray(x) ? x : [x]);
   if (cond.origem && p?.origem !== cond.origem) return false;
   if (cond.genero && p?.genero !== cond.genero) return false;
+  if (cond.classe && !lista(cond.classe).includes(p?.classe ?? '')) return false;
+  if (cond.par && (p?.par ?? (p?.genero === 'f' ? 'lino' : 'nyme')) !== cond.par) return false;
   if (lista(cond.flag).some((f) => !flags.includes(f))) return false;
   if (lista(cond.semFlag).some((f) => flags.includes(f))) return false;
   if (cond.algumaFlag && !cond.algumaFlag.some((f) => flags.includes(f))) return false;
@@ -314,6 +363,8 @@ export function atende(cond: Condicao | undefined, p: Personagem | null = getEst
 export function interpolar(texto: string, p: Personagem | null = getEstado().personagem): string {
   const t = texto
     .replace(/\{nome\}/g, p?.nome ?? 'Herói')
+    // Fase 8: {mae} é o nome da mãe de Aylin (e do par), em src/data/personagens/ato2.json.
+    .replace(/\{mae\}/g, NOME_MAE)
     .replace(/\{[Dd]ivindade\}/g, () => dadosDeus(getEstado().campanha.divindade)?.nome ?? 'Sólem')
     .replace(/\{Classe\}/g, () => { const c = classePorId(p?.classe ?? null); return c ? nomeDaClasse(c, p?.genero ?? null) : 'Herói'; });
   return flexionar(t, p?.genero, parTexto(p));

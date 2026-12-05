@@ -2,6 +2,8 @@ import CAP01 from '../data/capitulos/cap01.json';
 import { aparenciaDoHeroi, caminhoBatalha, caminhoBusto, caminhoChibi, caminhoRetrato, roupaDaClasse } from './aparencia';
 import CAP02 from '../data/capitulos/cap02.json';
 import ATO1 from '../data/capitulos/ato1.json';
+import ATO2 from '../data/capitulos/ato2.json';
+import ATO2_RUAS from '../data/capitulos/ato2-ruas.json';
 import AMEACAS from '../data/ameacas.json';
 import REGIOES from '../data/regioes.json';
 import NPCS from '../data/npcs.json';
@@ -19,8 +21,10 @@ import { mostrarCarregando, type TelaCarregando } from './carregando';
  * - Os arquivos ficam em memória (blob:), então as telas e o Phaser abrem na hora.
  */
 
-export type Etapa = 'intro' | 'sonho' | 'cap01' | 'cap02' | 'a1p1' | 'a1lateral' | 'a1salao';
-const ORDEM: Etapa[] = ['intro', 'sonho', 'cap01', 'cap02', 'a1p1', 'a1lateral', 'a1salao'];
+/** Fase 8: uma etapa por momento do Ato II (a2m1 a a2m12). */
+export type EtapaAto2 = `a2m${number}`;
+export type Etapa = 'intro' | 'sonho' | 'cap01' | 'cap02' | 'a1p1' | 'a1lateral' | 'a1salao' | EtapaAto2;
+const ORDEM: Etapa[] = ['intro', 'sonho', 'cap01', 'cap02', 'a1p1', 'a1lateral', 'a1salao', ...Array.from({ length: 12 }, (_, i) => `a2m${i + 1}` as EtapaAto2)];
 
 /** Cenas do Ato I por etapa, pelo prefixo do id (c1-: Parte 1; t-, s-, c-, e-: laterais; f-: Salão). */
 const cenasAto1 = (prefixos: string[]) => ({ cenas: (ATO1 as { cenas: { id: string }[] }).cenas.filter((c) => prefixos.some((p) => c.id.startsWith(p))) });
@@ -165,13 +169,41 @@ export function itensDaEtapa(e: Etapa): ItemPreload[] {
       itens.push({ caminho: caminhoRetrato(p, classe), estimativa: 200 * KB, opcional: true });
     }
   }
+  if (e.startsWith('a2m')) itens = itensDoMomentoAto2(Number(e.slice(3)));
   const vistos = new Set<string>();
   return itens.filter((i) => !vistos.has(i.caminho) && vistos.add(i.caminho));
 }
 
+/**
+ * Fase 8: o manifesto de um momento do Ato II. As cenas do momento (prefixo a2m<n>-, em ato2.json e
+ * ato2-ruas.json): fundos, bustos e expressões, batalhas; as imagens das ações (chave "cena"), os sprites
+ * da praça (chave "sprite") e as músicas (chave "musica"). Nas ruas (momentos 3 e 4), os painéis e os chibis.
+ */
+function itensDoMomentoAto2(n: number): ItemPreload[] {
+  const prefixo = `a2m${n}-`;
+  const cenas = [...(ATO2 as { cenas: { id: string }[] }).cenas, ...(ATO2_RUAS as { cenas: { id: string }[] }).cenas].filter((c) => c.id.startsWith(prefixo));
+  const doMomento = { cenas };
+  const itens = itensDoCapitulo(doMomento);
+  for (const c of valores(doMomento, 'cena')) itens.push({ caminho: ASSETS.cena(c), estimativa: 250 * KB });
+  for (const s of valores(doMomento, 'sprite')) itens.push({ caminho: s.includes('/') ? s : ASSETS.chibi(s), estimativa: 10 * KB, opcional: true });
+  for (const m of valores(doMomento, 'musica')) if (/^[\w-]+$/.test(m)) itens.push({ caminho: ASSETS.musica(m), estimativa: 2500 * KB, opcional: true });
+  const p = getEstado().personagem;
+  if (n === 3 || n === 4) {
+    for (const id of ['ruas-chamas-1', 'ruas-chamas-2', 'ruas-chamas-3']) itens.push({ caminho: `img/lateral/${id}.webp`, estimativa: 530 * KB });
+    for (const id of ['sentinela-karuun', 'vo-hulda', 'tobias']) itens.push({ caminho: ASSETS.chibi(id), estimativa: 8 * KB });
+    itens.push({ caminho: ASSETS.musica('invasao'), estimativa: 2000 * KB, opcional: true });
+    if (p) itens.push({ caminho: aparenciaDoHeroi(getEstado())!.lateral, estimativa: 30 * KB, opcional: true });
+  }
+  if (n === 12 && p) itens.push({ caminho: ASSETS.musica(`cancao-heroi-${p.genero === 'f' ? 'f' : 'm'}`), estimativa: 850 * KB });
+  itens.push(...bustosExpressao(['choque', 'determinado', 'raiva', 'dor']));
+  return itens;
+}
+
+
 /** A etapa da campanha atual (pelo ato e pela parte). */
 export function etapaDoCapitulo(): Etapa {
   const c = getEstado().campanha;
+  if (c.ato >= 2) return `a2m${typeof c.parte === 'number' ? Math.min(12, Math.max(1, c.parte)) : 1}`;
   if (c.ato >= 1) {
     const parte = typeof c.parte === 'number' ? c.parte : 1;
     return parte <= 1 ? 'a1p1' : parte <= 5 ? 'a1lateral' : 'a1salao';

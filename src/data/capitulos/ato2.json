@@ -1,0 +1,2834 @@
+{
+  "id": "ato2",
+  "numero": 2,
+  "titulo": "A Invasão de Fülmun",
+  "lugar": "Fülmun",
+  "nomesPartes": {
+    "1": "A invasão",
+    "2": "O templo",
+    "3": "Ruas em chamas",
+    "4": "A passagem",
+    "5": "A praça",
+    "6": "Os arqueiros",
+    "7": "Bashmu",
+    "8": "A luz nas mãos",
+    "9": "Interrogatório",
+    "10": "A chuva",
+    "11": "O enterro",
+    "12": "A canção"
+  },
+  "momentos": {
+    "1": "invasao",
+    "2": "templo",
+    "3": "ruas",
+    "4": "passagem",
+    "5": "praca",
+    "6": "arqueiros",
+    "7": "bashmu",
+    "8": "luz",
+    "9": "interrogatorio",
+    "10": "chuva",
+    "11": "enterro",
+    "12": "cancao"
+  },
+  "telasPartes": {
+    "3": "ruas",
+    "4": "ruas"
+  },
+  "iniciosPartes": {
+    "1": "a2m1-abertura",
+    "2": "a2m2-templo",
+    "5": "a2m5-praca",
+    "6": "a2m6-arqueiros",
+    "7": "a2m7-bashmu",
+    "8": "a2m8-artho",
+    "9": "a2m9-interrogatorio",
+    "10": "a2m10-chuva",
+    "11": "a2m11-enterro",
+    "12": "a2m12-noite"
+  },
+  "totalPartes": 12,
+  "inicio": "a2m1-abertura",
+  "proximoCapitulo": {
+    "numero": 3,
+    "titulo": ""
+  },
+  "fundoFim": "cemiterio-noite",
+  "musicaFim": null,
+  "resumo": [
+    {
+      "flag": "gesto_par:olhos",
+      "texto": "Você fechou os olhos de {par}."
+    },
+    {
+      "flag": "gesto_par:capa",
+      "texto": "Você cobriu {par} com a sua capa."
+    },
+    {
+      "flag": "gesto_par:prece",
+      "texto": "Você rezou a Sólem por {par}."
+    },
+    {
+      "flag": "salvou_hulda",
+      "texto": "Você tirou Vó Hulda da casa em chamas."
+    },
+    {
+      "flag": "salvou_tobias",
+      "texto": "Você tirou Tobias da padaria."
+    },
+    {
+      "flag": "emboscada",
+      "texto": "Você emboscou a sentinela na passagem."
+    },
+    {
+      "flag": "finta_bashmu",
+      "texto": "Você enganou Bashmu com uma finta."
+    },
+    {
+      "flag": "venceu_bashmu",
+      "texto": "Você venceu Bashmu."
+    },
+    {
+      "flag": "centelha_artho",
+      "texto": "A Centelha da Forja curou Artho."
+    },
+    {
+      "flag": "interrogou_kusarikku",
+      "texto": "Kusarikku falou de Girtab, Ummu e Kusar."
+    },
+    {
+      "flag": "prisioneiros:executados",
+      "texto": "Você acabou com os prisioneiros."
+    },
+    {
+      "flag": "prisioneiros:julgados",
+      "texto": "Você deixou Fülmun julgar os prisioneiros."
+    },
+    {
+      "flag": "prisioneiros:libertados",
+      "texto": "Você libertou os prisioneiros."
+    },
+    {
+      "flag": "fim_ato2",
+      "texto": "Você cantou para os mortos e prometeu: nunca mais."
+    }
+  ],
+  "cenas": [
+    {
+      "id": "a2m1-abertura",
+      "musica": null,
+      "falas": [
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "abertura"
+          }
+        },
+        {
+          "quem": "bashmu",
+          "texto": "Onde está o fugitivo?",
+          "fundo": "praca-fulmun",
+          "corte": true,
+          "visual": "escurecido",
+          "ambiente": {
+            "som": "fogo-loop",
+            "ganho": 0.3
+          },
+          "ocasional": {
+            "som": "madeira-desabando",
+            "ganho": 0.4,
+            "min": 9000,
+            "max": 16000
+          }
+        },
+        {
+          "texto": "Ninguém responde."
+        },
+        {
+          "quem": "artho",
+          "texto": "Não encontrarão aqui aquilo que procuram."
+        },
+        {
+          "quem": "bashmu",
+          "texto": "Um traidor foge do império, deixa rastro até esta aldeia… e você quer que eu acredite que ninguém aqui sabe de nada?"
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "imagem",
+            "cena": "cena-invasao-sombra",
+            "ms": 3000,
+            "sons": [
+              {
+                "som": "flecha",
+                "atraso": 400
+              },
+              {
+                "som": "flecha",
+                "atraso": 1400
+              }
+            ]
+          }
+        },
+        {
+          "quem": "bashmu",
+          "texto": "Posso repetir a pergunta quantas vezes forem necessárias."
+        },
+        {
+          "quem": "artho",
+          "texto": "…",
+          "expressao": "ferido",
+          "rotulo": "Artho não responde"
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "preto",
+            "ms": 2000,
+            "som": "grito-abafado"
+          }
+        },
+        {
+          "quem": "bashmu",
+          "texto": "Velho teimoso.",
+          "expressao": "riso"
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "imagem",
+            "cena": "cena-invasao-aylin",
+            "ms": 4000
+          }
+        },
+        {
+          "quem": "mae-aylin",
+          "texto": "Não! Ela é só uma criança!"
+        },
+        {
+          "quem": "bashmu",
+          "texto": "Talvez você se lembre de alguma coisa quando for a vez dela."
+        },
+        {
+          "texto": "Pela primeira vez, o medo no rosto de Artho não é pela própria vida."
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "preto",
+            "ms": 1400,
+            "fica": true
+          }
+        }
+      ],
+      "seguir": {
+        "fim": true
+      }
+    },
+    {
+      "id": "a2m2-templo",
+      "fundo": "cena-par-caida",
+      "musica": "lamento@0*0.45",
+      "falas": [
+        {
+          "texto": "Você não sabe quanto tempo ficou ao lado de {par}.",
+          "bustoHeroi": "choque",
+          "ambiente": {
+            "som": "fogo-loop",
+            "ganho": 0.18
+          }
+        },
+        {
+          "texto": "Chamou-{par:a|o}. Primeiro baixo. Depois, com desespero. Nenhuma resposta veio.",
+          "bustoHeroi": "choque"
+        },
+        {
+          "texto": "Vozes ao longe. Gritos. Ainda há gente em perigo.",
+          "bustoHeroi": "determinado",
+          "som": "grito-abafado"
+        }
+      ],
+      "escolhas": [
+        {
+          "texto": "Fechar os olhos {par:dela|dele}.",
+          "efeitos": {
+            "flag": "gesto_par:olhos"
+          },
+          "vai_para": "a2m2-seguir"
+        },
+        {
+          "texto": "Cobri-{par:la|lo} com a sua capa.",
+          "efeitos": {
+            "flag": "gesto_par:capa"
+          },
+          "vai_para": "a2m2-seguir"
+        },
+        {
+          "texto": "Rezar a Sólem por {par:ela|ele}.",
+          "efeitos": {
+            "flag": "gesto_par:prece"
+          },
+          "vai_para": "a2m2-seguir"
+        }
+      ]
+    },
+    {
+      "id": "a2m2-seguir",
+      "fundo": "cena-par-caida",
+      "falas": [
+        {
+          "texto": "Você aperta a sua relíquia e segue em direção às vozes.",
+          "bustoHeroi": "determinado"
+        }
+      ],
+      "seguir": {
+        "fim": true
+      }
+    },
+    {
+      "id": "a2m4-vitoria",
+      "fundo": "cena-invasao-fogo",
+      "visual": "escurecido",
+      "musica": "invasao*0.5",
+      "falas": [
+        {
+          "texto": "A arma obedece aos seus movimentos como se sempre tivesse sido sua.",
+          "bustoHeroi": "determinado",
+          "ambiente": {
+            "som": "fogo-loop",
+            "ganho": 0.35
+          },
+          "efeitos": {
+            "bestiario": {
+              "id": "sentinela-karuun",
+              "sabe": true
+            }
+          }
+        }
+      ],
+      "seguir": {
+        "fim": true
+      }
+    },
+    {
+      "id": "a2m5-praca",
+      "fundo": "praca-fulmun",
+      "musica": null,
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "bashmu",
+          "sprite": "bashmu",
+          "x": 0.46,
+          "y": 0.74,
+          "altura": 0.15
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "kusarikku",
+          "x": 0.38,
+          "y": 0.76,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "lahmu",
+          "sprite": "img/batalha/inimigos/lahmu.png",
+          "quadroBatalha": 0,
+          "x": 0.16,
+          "y": 0.3,
+          "altura": 0.13
+        },
+        {
+          "id": "lahamu",
+          "sprite": "img/batalha/inimigos/lahamu.png",
+          "quadroBatalha": 0,
+          "x": 0.88,
+          "y": 0.27,
+          "altura": 0.13,
+          "espelhar": true
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Você vê Artho caído. E Aylin, sozinha, diante de Bashmu.",
+          "bustoHeroi": "raiva",
+          "ambiente": {
+            "som": "multidao",
+            "ganho": 0.35
+          },
+          "ocasional": {
+            "som": "madeira-desabando",
+            "ganho": 0.3,
+            "min": 9000,
+            "max": 16000
+          },
+          "efeitos": {
+            "bestiario": {
+              "id": "karuun"
+            },
+            "conhecer": [
+              "mae-aylin"
+            ]
+          }
+        },
+        {
+          "quem": "heroi",
+          "texto": "Afaste-se dela.",
+          "expressao": "raiva"
+        },
+        {
+          "quem": "kusarikku",
+          "texto": "Olha só. Um filhote saindo da toca.",
+          "expressao": "riso"
+        },
+        {
+          "quem": "bashmu",
+          "texto": "Kusarikku. Resolva.",
+          "som": "rugido"
+        }
+      ],
+      "seguir": {
+        "batalha": "a2-kusarikku",
+        "vitoria": "a2m5-vitoria",
+        "texto": "Lutar"
+      }
+    },
+    {
+      "id": "a2m5-vitoria",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "bashmu",
+          "sprite": "bashmu",
+          "x": 0.46,
+          "y": 0.74,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "lahmu",
+          "sprite": "img/batalha/inimigos/lahmu.png",
+          "quadroBatalha": 0,
+          "x": 0.16,
+          "y": 0.3,
+          "altura": 0.13
+        },
+        {
+          "id": "lahamu",
+          "sprite": "img/batalha/inimigos/lahamu.png",
+          "quadroBatalha": 0,
+          "x": 0.88,
+          "y": 0.27,
+          "altura": 0.13,
+          "espelhar": true
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Kusarikku cai.",
+          "ambiente": {
+            "som": "multidao",
+            "ganho": 0.3
+          },
+          "efeitos": {
+            "bestiario": {
+              "id": "kusarikku",
+              "sabe": true
+            }
+          }
+        }
+      ],
+      "seguir": {
+        "fim": true
+      }
+    },
+    {
+      "id": "a2m6-arqueiros",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "bashmu",
+          "sprite": "bashmu",
+          "x": 0.46,
+          "y": 0.74,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "lahmu",
+          "sprite": "img/batalha/inimigos/lahmu.png",
+          "quadroBatalha": 0,
+          "x": 0.16,
+          "y": 0.3,
+          "altura": 0.13
+        },
+        {
+          "id": "lahamu",
+          "sprite": "img/batalha/inimigos/lahamu.png",
+          "quadroBatalha": 0,
+          "x": 0.88,
+          "y": 0.27,
+          "altura": 0.13,
+          "espelhar": true
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "quem": "lahamu",
+          "texto": "Derruba {o|a}!",
+          "som": "flecha",
+          "ambiente": {
+            "som": "multidao",
+            "ganho": 0.3
+          }
+        }
+      ],
+      "seguir": {
+        "batalha": "a2-arqueiros",
+        "vitoria": "a2m6-vitoria",
+        "texto": "Lutar"
+      }
+    },
+    {
+      "id": "a2m6-vitoria",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "bashmu",
+          "sprite": "bashmu",
+          "x": 0.46,
+          "y": 0.74,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Os dois tombam, inconscientes.",
+          "efeitos": {
+            "bestiario": {
+              "id": "lahmu",
+              "sabe": true
+            },
+            "condicional": [
+              {
+                "requer": {},
+                "efeitos": {
+                  "bestiario": {
+                    "id": "lahamu",
+                    "sabe": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "seguir": {
+        "fim": true
+      }
+    },
+    {
+      "id": "a2m7-bashmu",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "bashmu",
+          "sprite": "bashmu",
+          "x": 0.46,
+          "y": 0.74,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Bashmu empurra Aylin para longe. A mãe corre e a abraça.",
+          "ambiente": {
+            "som": "multidao",
+            "ganho": 0.25
+          }
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "mover",
+            "id": "aylin",
+            "x": 0.6,
+            "y": 0.72,
+            "ms": 1400
+          }
+        },
+        {
+          "quem": "bashmu",
+          "texto": "Você não sabe com quem está lidando, {garoto|garota}."
+        },
+        {
+          "texto": "Você não responde. A imagem de {par} ainda está diante dos seus olhos.",
+          "bustoHeroi": "determinado"
+        }
+      ],
+      "seguir": {
+        "batalha": "a2-bashmu",
+        "vitoria": "a2m7-vitoria",
+        "texto": "Lutar"
+      }
+    },
+    {
+      "id": "a2m7-vitoria",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "imagem",
+            "cena": "cena-bashmu-queda",
+            "ms": 3000,
+            "sons": [
+              {
+                "som": "espada-corte",
+                "atraso": 1200
+              }
+            ]
+          }
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "preto",
+            "ms": 1500,
+            "silencio": true
+          }
+        },
+        {
+          "texto": "O silêncio que se segue é tão repentino que você ouve a própria respiração.",
+          "efeitos": {
+            "flag": "venceu_bashmu",
+            "bestiario": {
+              "id": "bashmu",
+              "sabe": true
+            }
+          },
+          "ambiente": null
+        }
+      ],
+      "seguir": {
+        "fim": true
+      }
+    },
+    {
+      "id": "a2m8-artho",
+      "fundo": "praca-fulmun",
+      "musica": null,
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "kusarikku",
+          "x": 0.38,
+          "y": 0.76,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Você corre até Artho.",
+          "bustoHeroi": "choque"
+        },
+        {
+          "quem": "artho",
+          "texto": "{nome}…",
+          "expressao": "ferido"
+        },
+        {
+          "quem": "heroi",
+          "texto": "Não fale. Por favor.",
+          "expressao": "dor"
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "imagem",
+            "cena": "cena-cura-artho",
+            "ms": 1200,
+            "fica": true
+          }
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "cura"
+          }
+        },
+        {
+          "texto": "A luz de Sólem responde à sua fé. E, junto com ela, algo mais antigo: a Forja.",
+          "requer": {
+            "classe": "paladino"
+          }
+        },
+        {
+          "texto": "A luz atravessa o cajado sem pedir licença. Não é nenhuma magia que você conheça.",
+          "requer": {
+            "classe": "arcanista"
+          }
+        },
+        {
+          "texto": "Uma luz quente brota das suas mãos, como nas profundezas do templo. Você não sabe o que está fazendo. Só não quer que ele morra.",
+          "requer": {
+            "classe": [
+              "guerreiro",
+              "ladino",
+              "monge"
+            ]
+          }
+        },
+        {
+          "texto": "E você sente: o poder da Forja conhece este homem. Como se o reconhecesse."
+        },
+        {
+          "quem": "artho",
+          "texto": "Esta luz… eu já a vi antes.",
+          "expressao": "ferido",
+          "efeitos": {
+            "flag": "centelha_artho"
+          }
+        },
+        {
+          "quem": "aylin",
+          "texto": "Atrás de você!",
+          "expressao": "espanto",
+          "fundo": "praca-fulmun",
+          "corte": true
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "reacao"
+          }
+        },
+        {
+          "texto": "Você se vira no último instante e intercepta o golpe. Um segundo movimento acerta o pulso dele, e o machado voa longe.",
+          "requer": {
+            "flag": "reacao_kusarikku:sucesso"
+          },
+          "som": "espada-corte"
+        },
+        {
+          "texto": "O golpe te acerta de raspão, mas a sua resposta vem mais rápida.",
+          "requer": {
+            "flag": "reacao_kusarikku:falha"
+          },
+          "som": "espada-corte"
+        }
+      ],
+      "seguir": {
+        "fim": true
+      }
+    },
+    {
+      "id": "a2m9-interrogatorio",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "kusarikku",
+          "x": 0.38,
+          "y": 0.76,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "quem": "heroi",
+          "texto": "Quem mais veio com vocês?",
+          "expressao": "raiva"
+        },
+        {
+          "quem": "kusarikku",
+          "texto": "Vai sonhando, filhote.",
+          "expressao": "raiva"
+        }
+      ],
+      "escolhas": [
+        {
+          "texto": "Encostar a lâmina no rosto dele.",
+          "teste": {
+            "pericia": "intimidacao",
+            "cd": 12
+          },
+          "sucesso": "a2m9-intimidou",
+          "falha": "a2m9-intimidou-falhou"
+        },
+        {
+          "texto": "“Você ainda pode sair vivo daqui.”",
+          "teste": {
+            "pericia": "diplomacia",
+            "cd": 14
+          },
+          "sucesso": "a2m9-negociou",
+          "falha": "a2m9-negociou-falhou"
+        },
+        {
+          "texto": "“Você tem medo de quem mandou vocês. Não de mim.”",
+          "teste": {
+            "pericia": "intuicao",
+            "cd": 12
+          },
+          "sucesso": "a2m9-leu",
+          "falha": "a2m9-leu-falhou"
+        }
+      ]
+    },
+    {
+      "id": "a2m9-intimidou",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "kusarikku",
+          "x": 0.38,
+          "y": 0.76,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "aoEntrar": {
+        "flag": "tom_interrogatorio:intimidou"
+      },
+      "falas": [
+        {
+          "texto": "Ele engole em seco. Fala na hora."
+        }
+      ],
+      "seguir": {
+        "vai_para": "a2m9-informacao"
+      }
+    },
+    {
+      "id": "a2m9-intimidou-falhou",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "kusarikku",
+          "x": 0.38,
+          "y": 0.76,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "aoEntrar": {
+        "flag": "tom_interrogatorio:intimidou-falhou"
+      },
+      "falas": [
+        {
+          "texto": "Ele cospe no chão. Depois de uma pausa, fala."
+        }
+      ],
+      "seguir": {
+        "vai_para": "a2m9-informacao"
+      }
+    },
+    {
+      "id": "a2m9-negociou",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "kusarikku",
+          "x": 0.38,
+          "y": 0.76,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "aoEntrar": {
+        "flag": "tom_interrogatorio:negociou"
+      },
+      "falas": [
+        {
+          "texto": "Ele estreita os olhos, desconfiado. Mas fala."
+        }
+      ],
+      "seguir": {
+        "vai_para": "a2m9-informacao"
+      }
+    },
+    {
+      "id": "a2m9-negociou-falhou",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "kusarikku",
+          "x": 0.38,
+          "y": 0.76,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "aoEntrar": {
+        "flag": "tom_interrogatorio:negociou-falhou"
+      },
+      "falas": [
+        {
+          "texto": "Ele ri. Mas fala, para ganhar tempo."
+        }
+      ],
+      "seguir": {
+        "vai_para": "a2m9-informacao"
+      }
+    },
+    {
+      "id": "a2m9-leu",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "kusarikku",
+          "x": 0.38,
+          "y": 0.76,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "aoEntrar": {
+        "flag": "tom_interrogatorio:leu"
+      },
+      "falas": [
+        {
+          "texto": "Ele arregala os olhos. E fala."
+        }
+      ],
+      "seguir": {
+        "vai_para": "a2m9-informacao"
+      }
+    },
+    {
+      "id": "a2m9-leu-falhou",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "kusarikku",
+          "x": 0.38,
+          "y": 0.76,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "aoEntrar": {
+        "flag": "tom_interrogatorio:leu-falhou"
+      },
+      "falas": [
+        {
+          "texto": "Ele desvia o olhar. Mas fala."
+        }
+      ],
+      "seguir": {
+        "vai_para": "a2m9-informacao"
+      }
+    },
+    {
+      "id": "a2m9-informacao",
+      "fundo": "praca-fulmun",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "sprites/artho-caido.png",
+          "x": 0.3,
+          "y": 0.86,
+          "altura": 0.09
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "kusarikku",
+          "x": 0.38,
+          "y": 0.76,
+          "altura": 0.15
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "quem": "kusarikku",
+          "texto": "Girtab. Ele lidera outro grupo, com Ummu e Kusar. Três de nós… Devem estar no pântano.",
+          "expressao": "medo"
+        },
+        {
+          "quem": "heroi",
+          "texto": "E esse fugitivo?"
+        },
+        {
+          "quem": "kusarikku",
+          "texto": "Um traidor do império. Fugiu, e o Alto General Ušumgal o quer de volta. É tudo o que eu sei. Juro pelas escamas.",
+          "expressao": "medo",
+          "efeitos": {
+            "flag": "interrogou_kusarikku"
+          }
+        }
+      ],
+      "seguir": {
+        "fim": true
+      }
+    },
+    {
+      "id": "a2m10-chuva",
+      "fundo": "praca-fulmun-chuva",
+      "musica": null,
+      "visual": "chuva",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "artho",
+          "x": 0.3,
+          "y": 0.8,
+          "altura": 0.12
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "img/batalha/inimigos/kusarikku.png",
+          "quadroBatalha": 4,
+          "x": 0.44,
+          "y": 0.86,
+          "altura": 0.14
+        },
+        {
+          "id": "lahmu",
+          "sprite": "img/batalha/inimigos/lahmu.png",
+          "quadroBatalha": 4,
+          "x": 0.36,
+          "y": 0.88,
+          "altura": 0.12
+        },
+        {
+          "id": "lahamu",
+          "sprite": "img/batalha/inimigos/lahamu.png",
+          "quadroBatalha": 4,
+          "x": 0.51,
+          "y": 0.88,
+          "altura": 0.12
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Kusarikku e os arqueiros estão aos seus pés. A aldeia inteira olha para você.",
+          "ambiente": {
+            "som": "chuva",
+            "ganho": 0.6
+          }
+        }
+      ],
+      "escolhas": [
+        {
+          "texto": "“Acabar com isso.”",
+          "efeitos": {
+            "flag": "prisioneiros:executados"
+          },
+          "vai_para": "a2m10-executados"
+        },
+        {
+          "texto": "“Amarrem os três. Fülmun decide o destino deles.”",
+          "efeitos": {
+            "flag": "prisioneiros:julgados"
+          },
+          "vai_para": "a2m10-julgados"
+        },
+        {
+          "texto": "“Vão embora. E digam a quem mandou vocês que Fülmun tem quem a defenda.”",
+          "efeitos": {
+            "flag": "prisioneiros:libertados"
+          },
+          "vai_para": "a2m10-libertados"
+        }
+      ]
+    },
+    {
+      "id": "a2m10-executados",
+      "fundo": "praca-fulmun-chuva",
+      "visual": "chuva",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "artho",
+          "x": 0.3,
+          "y": 0.8,
+          "altura": 0.12
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "img/batalha/inimigos/kusarikku.png",
+          "quadroBatalha": 4,
+          "x": 0.44,
+          "y": 0.86,
+          "altura": 0.14
+        },
+        {
+          "id": "lahmu",
+          "sprite": "img/batalha/inimigos/lahmu.png",
+          "quadroBatalha": 4,
+          "x": 0.36,
+          "y": 0.88,
+          "altura": 0.12
+        },
+        {
+          "id": "lahamu",
+          "sprite": "img/batalha/inimigos/lahamu.png",
+          "quadroBatalha": 4,
+          "x": 0.51,
+          "y": 0.88,
+          "altura": 0.12
+        }
+      ],
+      "falas": [
+        {
+          "quem": "kusarikku",
+          "texto": "Não! Espere—",
+          "expressao": "medo"
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "preto",
+            "ms": 3000,
+            "fundo": "praca-fulmun-chuva"
+          }
+        },
+        {
+          "texto": "Quando tudo termina, as primeiras gotas já viraram tempestade.",
+          "ambienteGanho": 0.9
+        },
+        {
+          "texto": "Artho não diz nada. Só fecha os olhos."
+        }
+      ],
+      "seguir": {
+        "vai_para": "a2m10-mae"
+      }
+    },
+    {
+      "id": "a2m10-julgados",
+      "fundo": "praca-fulmun-chuva",
+      "visual": "chuva",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "artho",
+          "x": 0.3,
+          "y": 0.8,
+          "altura": 0.12
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "img/batalha/inimigos/kusarikku.png",
+          "quadroBatalha": 4,
+          "x": 0.44,
+          "y": 0.86,
+          "altura": 0.14
+        },
+        {
+          "id": "lahmu",
+          "sprite": "img/batalha/inimigos/lahmu.png",
+          "quadroBatalha": 4,
+          "x": 0.36,
+          "y": 0.88,
+          "altura": 0.12
+        },
+        {
+          "id": "lahamu",
+          "sprite": "img/batalha/inimigos/lahamu.png",
+          "quadroBatalha": 4,
+          "x": 0.51,
+          "y": 0.88,
+          "altura": 0.12
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Kobanu e Gerulf amarram os prisioneiros."
+        },
+        {
+          "quem": "kusarikku",
+          "texto": "Vocês vão se arrepender disso.",
+          "expressao": "raiva"
+        }
+      ],
+      "seguir": {
+        "vai_para": "a2m10-mae"
+      }
+    },
+    {
+      "id": "a2m10-libertados",
+      "fundo": "praca-fulmun-chuva",
+      "visual": "chuva",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "artho",
+          "x": 0.3,
+          "y": 0.8,
+          "altura": 0.12
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        },
+        {
+          "id": "kusarikku",
+          "sprite": "img/batalha/inimigos/kusarikku.png",
+          "quadroBatalha": 4,
+          "x": 0.44,
+          "y": 0.86,
+          "altura": 0.14
+        },
+        {
+          "id": "lahmu",
+          "sprite": "img/batalha/inimigos/lahmu.png",
+          "quadroBatalha": 4,
+          "x": 0.36,
+          "y": 0.88,
+          "altura": 0.12
+        },
+        {
+          "id": "lahamu",
+          "sprite": "img/batalha/inimigos/lahamu.png",
+          "quadroBatalha": 4,
+          "x": 0.51,
+          "y": 0.88,
+          "altura": 0.12
+        }
+      ],
+      "falas": [
+        {
+          "texto": "Os três fogem para a escuridão."
+        },
+        {
+          "quem": "lahamu",
+          "texto": "Vamos dizer."
+        }
+      ],
+      "seguir": {
+        "vai_para": "a2m10-mae"
+      }
+    },
+    {
+      "id": "a2m10-mae",
+      "fundo": "praca-fulmun-chuva",
+      "visual": "chuva",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "artho",
+          "x": 0.3,
+          "y": 0.8,
+          "altura": 0.12
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.62,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.5,
+          "y": 0.8,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.6,
+          "y": 0.8
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.66,
+          "y": 0.83
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.72,
+          "y": 0.8
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.78,
+          "y": 0.83
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.84,
+          "y": 0.8
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.9,
+          "y": 0.83,
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.55,
+          "y": 0.84,
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        }
+      ],
+      "falas": [
+        {
+          "quem": "mae-aylin",
+          "texto": "{nome}… onde está {par}?",
+          "musica": "lamento@0*0.5"
+        },
+        {
+          "texto": "Você não consegue dizer. Ela entende pelo seu rosto.",
+          "bustoHeroi": "dor"
+        },
+        {
+          "quem": "aylin",
+          "texto": "…",
+          "expressao": "chorando",
+          "rotulo": "Aylin"
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "mover",
+            "id": "aylin",
+            "x": 0.6,
+            "y": 0.71,
+            "ms": 1400
+          }
+        },
+        {
+          "quem": "mae-aylin",
+          "texto": "Você {par:a|o} cobriu… obrigada.",
+          "expressao": "luto",
+          "requer": {
+            "flag": "gesto_par:capa"
+          }
+        },
+        {
+          "quem": "mae-aylin",
+          "texto": "Você fechou os olhos {par:dela|dele}…",
+          "expressao": "luto",
+          "requer": {
+            "flag": "gesto_par:olhos"
+          }
+        },
+        {
+          "quem": "mae-aylin",
+          "texto": "Você rezou por {par:ela|ele}…",
+          "expressao": "luto",
+          "requer": {
+            "flag": "gesto_par:prece"
+          }
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "imagem",
+            "cena": "cena-juramento-chuva",
+            "ms": 1400,
+            "fica": true,
+            "som": "trovao"
+          }
+        },
+        {
+          "texto": "A água escorre pelo seu rosto e lava as suas mãos, mas não apaga o que você viu. Nem o que você fez."
+        },
+        {
+          "quem": "heroi",
+          "texto": "Nunca mais. Enquanto eu puder lutar, não vou deixar inocentes sofrerem sem que alguém os defenda.",
+          "expressao": "determinado"
+        },
+        {
+          "texto": "E, embora os invasores tenham caído, ninguém em Fülmun sente que venceu."
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "preto",
+            "ms": 1400,
+            "fica": true
+          }
+        }
+      ],
+      "seguir": {
+        "fim": true
+      }
+    },
+    {
+      "id": "a2m11-enterro",
+      "fundo": "cemiterio-dia",
+      "musica": "lamento*0.55",
+      "figurantes": [
+        {
+          "id": "artho",
+          "sprite": "artho",
+          "x": 0.5,
+          "y": 0.72
+        },
+        {
+          "id": "mae-aylin",
+          "sprite": "mae-aylin",
+          "x": 0.4,
+          "y": 0.7
+        },
+        {
+          "id": "aylin",
+          "sprite": "aylin",
+          "x": 0.86,
+          "y": 0.82,
+          "altura": 0.1
+        },
+        {
+          "id": "osric",
+          "sprite": "osric",
+          "x": 0.58,
+          "y": 0.75
+        },
+        {
+          "id": "kobanu",
+          "sprite": "kobanu",
+          "x": 0.64,
+          "y": 0.73
+        },
+        {
+          "id": "selene",
+          "sprite": "selene",
+          "x": 0.7,
+          "y": 0.76
+        },
+        {
+          "id": "dagna",
+          "sprite": "dagna",
+          "x": 0.3,
+          "y": 0.75
+        },
+        {
+          "id": "gerulf",
+          "sprite": "gerulf",
+          "x": 0.24,
+          "y": 0.73
+        },
+        {
+          "id": "vo-hulda",
+          "sprite": "vo-hulda",
+          "x": 0.34,
+          "y": 0.78
+        },
+        {
+          "id": "tobias",
+          "sprite": "tobias",
+          "x": 0.76,
+          "y": 0.74
+        }
+      ],
+      "falas": [
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "cartao",
+            "texto": "No dia seguinte."
+          }
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "imagem",
+            "cena": "cena-enterro",
+            "ms": 4000
+          },
+          "ambiente": {
+            "som": "chuva-fina",
+            "ganho": 0.45
+          }
+        },
+        {
+          "quem": "artho",
+          "texto": "Hoje nos despedimos daqueles cuja presença tornou nossas vidas melhores. Não há palavras capazes de preencher o vazio que deixaram.",
+          "expressao": "ferido"
+        },
+        {
+          "quem": "artho",
+          "texto": "A luz de Sólem não nos promete uma vida sem sofrimento. Ela nos ensina a caminhar mesmo quando a escuridão parece não ter fim.",
+          "expressao": "ferido"
+        },
+        {
+          "quem": "pensamento",
+          "texto": "Você fica afastad{o|a}. Se tivesse chegado antes, talvez {par} ainda estivesse aqui."
+        },
+        {
+          "quem": "vo-hulda",
+          "texto": "Se não fosse você, eu estaria debaixo daquelas cinzas.",
+          "requer": {
+            "flag": "salvou_hulda"
+          }
+        },
+        {
+          "quem": "vo-hulda",
+          "texto": "Kobanu me tirou de lá pelos fundos. Por pouco…",
+          "rotulo": "Vó Hulda, com um pano na testa",
+          "requer": {
+            "semFlag": "salvou_hulda"
+          }
+        },
+        {
+          "quem": "tobias",
+          "texto": "Vou assar pão para você pelo resto da vida. É uma ameaça.",
+          "requer": {
+            "flag": "salvou_tobias"
+          }
+        },
+        {
+          "quem": "tobias",
+          "texto": "A padaria se foi. Mas eu ainda estou aqui.",
+          "rotulo": "Tobias, com o braço enfaixado",
+          "requer": {
+            "semFlag": "salvou_tobias"
+          }
+        },
+        {
+          "quem": "osric",
+          "texto": "Viu o que {ele|ela} fez com os draconatos?",
+          "rotulo": "Osric, em voz baixa",
+          "requer": {
+            "flag": "prisioneiros:executados"
+          }
+        },
+        {
+          "quem": "dagna",
+          "texto": "Depois do enterro, a aldeia decide o que fazer com os três.",
+          "requer": {
+            "flag": "prisioneiros:julgados"
+          }
+        },
+        {
+          "quem": "dagna",
+          "texto": "Espero que você saiba o que fez, deixando aqueles três irem.",
+          "requer": {
+            "flag": "prisioneiros:libertados"
+          }
+        },
+        {
+          "quem": "mae-aylin",
+          "texto": "…",
+          "expressao": "luto",
+          "rotulo": "{mae}, ajoelhada no túmulo de {par}"
+        },
+        {
+          "texto": "Uma mão pequena segura a sua. É Aylin."
+        },
+        {
+          "quem": "aylin",
+          "texto": "Você não precisa ficar aí sozinh{o|a}.",
+          "expressao": "chorando"
+        },
+        {
+          "quem": "heroi",
+          "texto": "Eu devia ter voltado antes.",
+          "expressao": "dor"
+        },
+        {
+          "quem": "aylin",
+          "texto": "Eu também queria que fosse diferente. Mas você voltou. Tem gente viva porque você voltou.",
+          "expressao": "chorando"
+        },
+        {
+          "texto": "Ela te leva até os outros. Pela primeira vez desde a batalha, você divide o silêncio com quem também perdeu alguém."
+        }
+      ],
+      "seguir": {
+        "fim": true
+      }
+    },
+    {
+      "id": "a2m12-noite",
+      "fundo": "cemiterio-noite",
+      "musica": null,
+      "falas": [
+        {
+          "texto": "À noite, você volta sozinh{o|a} aos túmulos. Não sabe como se despedir. Então, em voz baixa, começa a cantar.",
+          "ambiente": {
+            "som": "vento-sopro",
+            "ganho": 0.3
+          }
+        },
+        {
+          "texto": "",
+          "acao": {
+            "tipo": "cancao"
+          }
+        },
+        {
+          "texto": "A última nota desaparece no vento."
+        },
+        {
+          "quem": "heroi",
+          "texto": "Eu prometo.",
+          "expressao": "determinado",
+          "efeitos": {
+            "flag": "fim_ato2"
+          }
+        }
+      ],
+      "seguir": {
+        "fim": true
+      }
+    }
+  ]
+}

@@ -155,6 +155,25 @@ export interface Campanha {
   poderes?: string[];
   /** Fase 6G: PM atuais (null = cheios). */
   pmAtual?: number | null;
+  // ---- Fase 8 (versaoSave 9) ----
+  /** Ato II: o momento atual ("invasao", "ruas", "praca"…), o mesmo de `parte` (1 a 12) em texto. */
+  momento?: string;
+  /**
+   * Ato II: o ponto de volta da batalha em andamento (o Continuar do game over recomeça a batalha com os
+   * PV e PM de quando ela começou). Apagado na vitória.
+   */
+  checkpoint?: CheckpointBatalha | null;
+}
+
+/** Fase 8: o começo de uma batalha do Ato II (ver Campanha.checkpoint). */
+export interface CheckpointBatalha {
+  batalha: string;
+  vitoria: string;
+  derrota: string;
+  retorno?: 'capitulo' | 'mapa';
+  pv: number | null;
+  pm: number | null;
+  flags: string[];
 }
 
 export type ParteCapitulo = 'fullmun' | 'templo';

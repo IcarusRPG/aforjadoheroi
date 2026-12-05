@@ -13,7 +13,7 @@
 export type IdSlot = 'auto' | 'manual1' | 'manual2';
 export const SLOTS: readonly IdSlot[] = ['auto', 'manual1', 'manual2'];
 /** 5 = Fase 4B (slots). A campanha dentro do save segue a migração da Fase 4. */
-export const VERSAO_SAVE = 8;
+export const VERSAO_SAVE = 9;
 const FORMATO_SAVE = 'forja-do-heroi-save';
 const FORMATO_COPIA = 'forja-do-heroi-saves';
 const CHAVE_TMP = 'fdg.save.tmp';

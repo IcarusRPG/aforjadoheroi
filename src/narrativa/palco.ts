@@ -19,7 +19,7 @@ import { botao, esperar, h } from '../core/ui';
 import { tocouBustoArtho } from '../segredos/ligar';
 import RETRATOS from '../data/retratos.json';
 import { efeitoMemoria, type ModoMemoria } from './memoria';
-import { atende, cenaGlobal, interpolar, type Cena, type Efeitos, type Escolha, type Fala, type Seguir } from './capitulo';
+import { atende, cenaGlobal, interpolar, type AcaoFala, type Cena, type Efeitos, type Escolha, type Fala, type Figurante, type Seguir } from './capitulo';
 import { mostrarRolagem } from './rolagem';
 import { turbo } from '../core/turbo';
 import { avisarPv } from '../core/numeros';
@@ -83,6 +83,25 @@ export function aplicarEfeitos(e: Efeitos | undefined): void {
   verificarCompendio();
   verificarCaderno();
 }
+
+/**
+ * Fase 8: as ações de tela das falas (`acao`). Quem implementa se registra aqui (src/ato2/acoes.ts); o
+ * palco só chama e espera. `ctx` dá acesso ao palco: o elemento, a troca de fundo, os figurantes e se a
+ * cena ainda é a mesma (o jogador pode sair no meio).
+ */
+export interface ContextoAcao {
+  el: HTMLElement;
+  trocarFundo(id: string, lento?: boolean, corte?: boolean): void;
+  figurante(id: string): HTMLElement | null;
+  /** A cena mudou ou o palco foi destruído: a ação deve parar. */
+  cancelada(): boolean;
+  /** Esconde (ou mostra) a caixa de fala e os bustos durante a ação. */
+  esconderPainel(sim: boolean): void;
+  tremer(leve?: boolean): void;
+}
+type FnAcao = (a: AcaoFala, ctx: ContextoAcao) => Promise<void>;
+const ACOES = new Map<string, FnAcao>();
+export function registrarAcao(tipo: string, fn: FnAcao): void { ACOES.set(tipo, fn); }
 
 export interface DestinoBatalha { batalha: string; vitoria: string; derrota: string; cenaOrigem: string | null }
 
@@ -160,8 +179,9 @@ export function criarPalco(o: OpcoesPalco): Palco {
   const ameaca = h('aside', { class: 'cena-ameaca', hidden: true, 'aria-live': 'polite' });
   const brilho = h('div', { class: 'cena-brilho-alcapao', 'aria-hidden': 'true' });
   const flash = h('div', { class: 'cena-flash', 'aria-hidden': 'true' });
+  const figurantes = h('div', { class: 'cena-figurantes', 'aria-hidden': 'true' });
   const el = h('div', { class: `palco-cena${o.sobreMapa ? ' sobre-mapa' : ''}` },
-    fundoA, fundoB, brilho, h('div', { class: 'cena-veu' }), ameaca, painel, flash);
+    fundoA, fundoB, figurantes, brilho, h('div', { class: 'cena-veu' }), ameaca, painel, flash);
 
   let destruido = false;
   let cena: Cena | null = null;
@@ -222,6 +242,7 @@ export function criarPalco(o: OpcoesPalco): Palco {
         return;
       }
       outro.classList.add('visivel');
+      requestAnimationFrame(ajustarFigurantes);
       visivel.classList.remove('visivel');
     });
   }
@@ -587,6 +608,67 @@ export function criarPalco(o: OpcoesPalco): Palco {
   /** Música que entra depois de um tempo (cancelada se a cena mudar antes). */
   let timerMusica = 0;
 
+  /** Fase 8: os figurantes da cena (sprites sobre o fundo). A mesma lista na cena seguinte não pisca. */
+  let figurantesDaCena = '';
+  function montarFigurantes(lista: Figurante[] | undefined) {
+    const ativos = (lista ?? []).filter((f) => atende(f.requer));
+    const chave = JSON.stringify(ativos);
+    if (chave === figurantesDaCena) return;
+    figurantesDaCena = chave;
+    figurantes.replaceChildren(...ativos.map((f) => {
+      const caminho = f.sprite.includes('/') ? f.sprite : ASSETS.chibi(f.sprite);
+      const fig = h('div', { class: `figurante${f.quadroBatalha !== undefined ? ' figurante-batalha' : f.sprite.includes('/') ? ' figurante-imagem' : ' figurante-chibi'}`, 'data-figurante': f.id });
+      fig.style.left = `${f.x * 100}%`;
+      fig.style.top = `${f.y * 100}%`;
+      fig.style.setProperty('--altura', String(f.altura ?? 0.12));
+      if (f.espelhar) fig.classList.add('espelhado');
+      if (f.quadroBatalha !== undefined) {
+        fig.style.backgroundImage = `url("${src(caminho)}")`;
+        fig.style.setProperty('--quadro', String(f.quadroBatalha));
+      } else if (f.sprite.includes('/')) {
+        fig.append(h('img', { src: src(caminho), alt: '', draggable: 'false' }));
+      } else {
+        fig.style.backgroundImage = `url("${src(caminho)}")`;
+        fig.style.setProperty('--linha', String(f.direcao ?? 0));
+      }
+      return fig;
+    }));
+    ajustarFigurantes();
+  }
+  /**
+   * A camada dos figurantes cobre a área visível do fundo (a tela inteira no celular em pé; a imagem
+   * à esquerda, deitado): x e y são frações dessa área.
+   */
+  function ajustarFigurantes() {
+    const img = [fundoA, fundoB].find((f) => f.classList.contains('visivel')) ?? fundoA;
+    const caixa = img.getBoundingClientRect();
+    const base = el.getBoundingClientRect();
+    if (!caixa.width || !caixa.height) return;
+    Object.assign(figurantes.style, {
+      inset: 'auto',
+      left: `${caixa.left - base.left}px`,
+      top: `${caixa.top - base.top}px`,
+      width: `${caixa.width}px`,
+      height: `${caixa.height}px`,
+    });
+  }
+  const observador = typeof ResizeObserver === 'function' ? new ResizeObserver(() => ajustarFigurantes()) : null;
+  observador?.observe(el);
+  for (const f of [fundoA, fundoB]) f.addEventListener('load', () => requestAnimationFrame(ajustarFigurantes));
+  const ctxAcao: ContextoAcao = {
+    el,
+    trocarFundo: (id, lento = false, corte = false) => trocarFundo(id, lento, corte),
+    figurante: (id) => figurantes.querySelector<HTMLElement>(`[data-figurante="${id}"]`),
+    cancelada: () => destruido,
+    esconderPainel: (sim) => painel.classList.toggle('oculto-acao', sim),
+    tremer: (leve) => tremer(leve),
+  };
+  async function executarAcao(a: AcaoFala) {
+    const fn = ACOES.get(a.tipo);
+    if (!fn) { console.warn(`Ação desconhecida: ${a.tipo}`); return; }
+    await fn(a, ctxAcao);
+  }
+
   async function efeitosDaFala(f: Fala) {
     if (f.musica !== undefined) {
       window.clearTimeout(timerMusica);
@@ -652,6 +734,9 @@ export function criarPalco(o: OpcoesPalco): Palco {
     ameaca.classList.remove('entrou');
     limparEscolhas();
     trocarFundo(c.fundo);
+    montarFigurantes(c.figurantes);
+    // Fase 8: o que uma ação deixou na tela até o fim da cena (o preto do fim, o brilho da cura).
+    for (const n of el.querySelectorAll('.acao-fica')) n.remove();
     for (const k of [...el.classList]) if (k.startsWith('visual-')) el.classList.remove(k);
     if (c.visual) el.classList.add(`visual-${c.visual}`);
     el.dataset.cena = c.id;
@@ -684,6 +769,12 @@ export function criarPalco(o: OpcoesPalco): Palco {
         if (f.fundo) trocarFundo(f.fundo, !f.corte, f.corte);
         if (f.ameaca) mostrarAmeaca(f.ameaca);
         await efeitosDaFala(f);
+        // Fase 8: a ação de tela (abertura, imagem, corte para preto, cura, reação, canção); sem texto, só ela.
+        if (f.acao) {
+          await executarAcao(f.acao);
+          if (destruido || cena !== c) return;
+          if (!f.texto) continue;
+        }
         await mostrarFala(f);
         if (destruido || cena !== c) return;
       }
@@ -713,6 +804,7 @@ export function criarPalco(o: OpcoesPalco): Palco {
     bustoHeroi: () => ({ visivel: !bustoHeroi.hidden && !bustos.hidden, expressao: bustoHeroi.dataset.expressao ?? 'normal', aura: bustoHeroi.classList.contains('aura') }),
     destruir() {
       destruido = true;
+      observador?.disconnect();
       tirarPulo();
       window.removeEventListener('keydown', teclado, true);
       limparInicioCena();

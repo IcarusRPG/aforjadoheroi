@@ -12,7 +12,7 @@
       "sprite": "nyme",
       "batalha": "inimigo-nyme",
       "inimigo": "nyme",
-      "cenas": { "porta": "cena-nyme-porta", "flecha1": "cena-nyme-flecha1", "flecha2": "cena-nyme-flecha2", "espada": "cena-nyme-espada" }
+      "cenas": { "porta": "cena-nyme-porta", "flecha1": "cena-nyme-flecha1", "flecha2": "cena-nyme-flecha2", "espada": "cena-nyme-espada", "caida": "cena-nyme-caida" }
     },
     "lino": {
       "nome": "Lino",
@@ -23,7 +23,7 @@
       "sprite": "lino",
       "batalha": "inimigo-lino",
       "inimigo": "lino",
-      "cenas": { "porta": "cena-lino-porta", "flecha1": "cena-lino-flecha1", "flecha2": "cena-lino-flecha2", "espada": "cena-lino-espada" }
+      "cenas": { "porta": "cena-lino-porta", "flecha1": "cena-lino-flecha1", "flecha2": "cena-lino-flecha2", "espada": "cena-lino-espada", "caida": "cena-lino-caido" }
     }
   }
 }

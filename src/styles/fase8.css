@@ -1,0 +1,180 @@
+/* Fase 8 · Ato II: figurantes sobre o fundo e as ações de tela (src/ato2/acoes.ts). */
+
+/* ---- Figurantes: os pés em (x, y); altura em fração do palco. */
+.cena-figurantes { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.figurante {
+  position: absolute;
+  height: calc(var(--altura, 0.12) * 100%);
+  aspect-ratio: 1;
+  transform: translate(-50%, -100%);
+  background-repeat: no-repeat;
+  image-rendering: auto;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.55));
+}
+/* Chibi: folha 4 × 4 (colunas = quadros, linhas = direção); quadro parado = coluna 0. */
+.figurante-chibi { background-size: 400% 400%; background-position: 0 calc(var(--linha, 0) * 100% / 3); }
+.figurante-chibi.andando { animation: figurante-passo 0.5s steps(1) infinite; }
+@keyframes figurante-passo {
+  0% { background-position-x: 0; }
+  25% { background-position-x: 33.333%; }
+  50% { background-position-x: 66.666%; }
+  75% { background-position-x: 100%; }
+}
+/* Folha de batalha: 6 quadros na horizontal. */
+.figurante-batalha { aspect-ratio: 1.18; background-size: 600% 100%; background-position: calc(var(--quadro, 0) * 100% / 5) 0; }
+.figurante-imagem { aspect-ratio: auto; }
+.figurante-imagem img { height: 100%; width: auto; display: block; }
+.figurante.espelhado { transform: translate(-50%, -100%) scaleX(-1); }
+.figurante.sumindo { opacity: 0; transition: opacity 0.8s ease; }
+
+/* ---- Visuais do Ato II */
+.palco-cena.visual-escurecido .cena-fundo.visivel { filter: brightness(0.6) saturate(0.85) sepia(0.15); }
+.palco-cena.visual-chuva .cena-fundo.visivel { filter: brightness(0.75) saturate(0.7); }
+.palco-cena.visual-chuva::before {
+  content: '';
+  position: absolute;
+  inset: -20% 0 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(105deg, rgba(200, 215, 235, 0) 0 9px, rgba(200, 215, 235, 0.22) 9px 10px, rgba(200, 215, 235, 0) 10px 23px);
+  background-size: 140px 220px;
+  animation: a2-chuva 0.45s linear infinite;
+}
+@keyframes a2-chuva { from { background-position: 0 0; } to { background-position: -40px 220px; } }
+
+/* O painel (caixa de fala e bustos) some durante as ações. */
+.cena-painel.oculto-acao { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+
+/* ---- Camadas cheias das ações */
+.a2-cinema, .a2-imagem-camada, .a2-preto, .a2-cartao-tempo, .a2-cancao {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  background: #000;
+}
+.a2-cinema.saindo { opacity: 0; transition: opacity 0.6s ease; }
+.a2-cinema-img, .a2-imagem, .a2-cancao-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+}
+.a2-cinema-img.visivel, .a2-cancao-img.visivel { opacity: 1; }
+.a2-cinema-img.zoom { animation: a2-zoom linear forwards; }
+.a2-cinema-img.pan-esq { animation: a2-pan-esq linear forwards; }
+.a2-cinema-img.pan-dir { animation: a2-pan-dir linear forwards; }
+@keyframes a2-zoom { from { transform: scale(1); } to { transform: scale(1.08); } }
+@keyframes a2-pan-esq { from { transform: scale(1.08) translateX(2.5%); } to { transform: scale(1.08) translateX(-2.5%); } }
+@keyframes a2-pan-dir { from { transform: scale(1.08) translateX(-2.5%); } to { transform: scale(1.08) translateX(2.5%); } }
+
+.a2-fogo-luz {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 110%, rgba(255, 110, 30, 0.28), transparent 65%);
+  mix-blend-mode: screen;
+  animation: a2-fogo 2.6s ease-in-out infinite alternate;
+}
+@keyframes a2-fogo { 0% { opacity: 0.55; } 40% { opacity: 0.9; } 70% { opacity: 0.65; } 100% { opacity: 1; } }
+.a2-vinheta { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(60, 6, 0, 0.75) 100%); }
+.a2-vinheta.suave { background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.6) 100%); }
+
+.a2-brasas { position: absolute; inset: 0; pointer-events: none; }
+.a2-brasa {
+  position: absolute;
+  bottom: -10px;
+  width: var(--tam, 3px);
+  height: var(--tam, 3px);
+  border-radius: 50%;
+  background: #ffb347;
+  box-shadow: 0 0 6px 2px rgba(255, 120, 30, 0.75);
+  animation: a2-brasa linear infinite;
+}
+@keyframes a2-brasa {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate(var(--deriva, 0), -105vh); opacity: 0; }
+}
+
+.a2-cinema-legenda, .a2-cancao-verso {
+  position: absolute;
+  left: 50%;
+  bottom: max(9%, calc(env(safe-area-inset-bottom) + 4.5rem));
+  transform: translateX(-50%);
+  width: min(90%, 40rem);
+  margin: 0;
+  text-align: center;
+  font-family: var(--fonte-titulo, serif);
+  font-size: clamp(1.05rem, 2.6vw + 0.4rem, 1.7rem);
+  line-height: 1.35;
+  color: #f4e7c8;
+  text-shadow: 0 2px 8px #000, 0 0 2px #000;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.a2-cinema-legenda.visivel, .a2-cancao-verso.visivel { opacity: 1; }
+.a2-cancao-verso { font-style: italic; }
+
+.a2-pular {
+  position: absolute;
+  /* Embaixo à direita: em cima fica o botão MENU, que tapava o PULAR. */
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  right: max(0.75rem, env(safe-area-inset-right));
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.55);
+  color: #f4e7c8;
+  border: 1px solid rgba(214, 169, 74, 0.55);
+  border-radius: 6px;
+  letter-spacing: 0.12em;
+  font-size: 0.9rem;
+}
+
+/* imagem: entra em fade; com `corte`, entra de uma vez. */
+.a2-imagem-camada { opacity: 0; transition: opacity 0.5s ease; }
+.a2-imagem-camada.visivel { opacity: 1; }
+.a2-imagem-camada.corte { transition: none; }
+.a2-imagem-camada .a2-imagem { opacity: 1; animation: a2-zoom 6s linear forwards; }
+
+.a2-preto { opacity: 0; transition: opacity 0.6s ease; }
+/* O preto que fica até a próxima cena não pode tapar o Continuar: o painel passa por cima (como no visual-preto). */
+.a2-preto.acao-fica { pointer-events: none; }
+.palco-cena:has(.a2-preto.acao-fica) .cena-painel { z-index: 7; }
+.a2-preto.visivel { opacity: 1; }
+
+.a2-cartao-tempo { display: grid; place-items: center; opacity: 0; transition: opacity 0.7s ease; }
+.a2-cartao-tempo.visivel { opacity: 1; }
+.a2-cartao-tempo p { margin: 0; font-family: var(--fonte-titulo, serif); font-size: clamp(1.3rem, 3vw + 0.5rem, 2.2rem); color: #e8d6a8; letter-spacing: 0.06em; }
+
+.a2-cancao { opacity: 0; transition: opacity 0.9s ease; }
+.a2-cancao.visivel { opacity: 1; }
+.a2-cancao-img { transition-duration: 2.4s; }
+
+/* cura: brilho dourado crescendo do centro; depois fica, mais fraco. */
+.a2-cura {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 55%, rgba(255, 226, 140, 0.85), rgba(255, 190, 70, 0.35) 30%, transparent 60%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: scale(0.2);
+  transition: opacity 1.4s ease, transform 2.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.a2-cura.crescendo { opacity: 1; transform: scale(1.1); }
+.a2-cura.fica { opacity: 0.4; transition: opacity 2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .a2-cinema-img, .a2-imagem-camada .a2-imagem { animation: none !important; }
+  .palco-cena.visual-chuva::before { animation-duration: 2s; }
+}
+
+/* A canção aberta pelo Compêndio (fora do palco). */
+body > .a2-cancao { position: fixed; z-index: 1000; }

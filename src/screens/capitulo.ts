@@ -1,6 +1,7 @@
 import { verificarCaderno } from '../core/caderno';
 import { etapaDoCapitulo, garantirEtapa } from '../core/etapas';
-import { SFX_ATO1_PARTE1, SFX_CAPITULO, SFX_FASE4 } from '../core/assets';
+import { SFX_ATO1_PARTE1, SFX_ATO2, SFX_CAPITULO, SFX_FASE4 } from '../core/assets';
+import { pvMaxAtual } from '../core/progresso';
 import { cartaoAto } from '../narrativa/cartoes';
 import { audio } from '../core/audio';
 import { atualizarCampanha, getEstado, marcarFlag } from '../core/estado';
@@ -18,6 +19,8 @@ import { INIMIGOS } from '../batalha/inimigos';
 import { inimigoReal } from '../core/par';
 import { aplicarEfeitos, criarPalco, tocarMusicaDaCena } from '../narrativa/palco';
 import { abrirMenuPausa } from './pausa';
+// Fase 8: as ações de tela do Ato II (abertura, imagens, cura, reação, canção) se registram no palco.
+import { acaoAtual } from '../ato2/acoes';
 
 /**
  * Tela de capítulo: cartão de título e o palco de cena (fundo ilustrado, falas, escolhas, testes) em
@@ -60,7 +63,8 @@ export function telaCapitulo(params?: unknown): Tela {
     aoBatalha: (d) => {
       marcarFlag('lutou');
       atualizarCampanha({ cenaAntesDaBatalha: d.cenaOrigem });
-      void irPara('batalha', { batalha: d.batalha, vitoria: d.vitoria, derrota: d.derrota, retorno: 'capitulo' });
+      // Fase 8: no Ato II, a derrota volta ao começo da batalha (checkpoint), pelo game over.
+      void irPara('batalha', { batalha: d.batalha, vitoria: d.vitoria, derrota: d.derrota, retorno: 'capitulo', checkpoint: getEstado().campanha.ato >= 2 });
     },
     // Fim de uma parte (Fülmun): a próxima, com o cartão de local; fim da última: "Fim do Capítulo".
     aoFim: terminarParte,
@@ -117,6 +121,11 @@ export function telaCapitulo(params?: unknown): Tela {
       fundo: palco.fundo(),
       bustoHeroi: palco.bustoHeroi(),
       nomeFala: document.querySelector('.tela-capitulo .cena-nome')?.textContent ?? null,
+      acao: acaoAtual(),
+      figurantes: [...document.querySelectorAll<HTMLElement>('.tela-capitulo .figurante')].map((f) => f.dataset.figurante),
+      momento: getEstado().campanha.momento ?? null,
+      parte: getEstado().campanha.parte,
+      ato: getEstado().campanha.ato,
     }),
   });
 
@@ -124,7 +133,7 @@ export function telaCapitulo(params?: unknown): Tela {
     el,
     aoEntrar() {
       const ato = getEstado().campanha.ato;
-      const sons = audio.carregarEfeitos(ato >= 1 ? [...SFX_CAPITULO, ...SFX_ATO1_PARTE1] : [...SFX_CAPITULO, ...SFX_FASE4]);
+      const sons = audio.carregarEfeitos(ato >= 2 ? [...SFX_CAPITULO, ...SFX_ATO2] : ato >= 1 ? [...SFX_CAPITULO, ...SFX_ATO1_PARTE1] : [...SFX_CAPITULO, ...SFX_FASE4]);
       void (async () => {
         // Cenas, bustos, mapas e batalhas do capítulo em memória antes da primeira cena (no Ato I, também
         // os sons da Parte 1, antes do cartão do ato).
@@ -138,11 +147,12 @@ export function telaCapitulo(params?: unknown): Tela {
         if ((!c.cena || c.cena === 'inicio') && c.ato >= 1) {
           // Ato I: o cartão do ato (só na primeira parte) e a primeira cena. Sem cartão de "Parte N" (Fase 6B).
           audio.pararMusica(1200);
-          if (p && c.pvAtual === null) atualizarCampanha({ pvAtual: pvAntesDaForjaDe(p) });
+          if (p && c.pvAtual === null) atualizarCampanha({ pvAtual: c.ato >= 2 ? pvMaxAtual() : pvAntesDaForjaDe(p) });
           const parte = typeof c.parte === 'number' ? c.parte : 1;
           if (parte === 1) await cartaoAto(c.ato);
           if (saiu) return;
-          return palco.entrar(cap.inicio, 'falas');
+          // Fase 8: cada parte (momento) do Ato II começa na própria cena.
+          return palco.entrar(cap.iniciosPartes?.[parte] ?? cap.inicio, 'falas');
         }
         if (!c.cena || c.cena === 'inicio') {
           if (p && c.pvAtual === null) atualizarCampanha({ pvAtual: pvAntesDaForjaDe(p) });

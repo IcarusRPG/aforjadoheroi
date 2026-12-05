@@ -1,0 +1,95 @@
+{
+  "_sobre": "Fase 8: os tempos dos versos da canção do herói (momento 12), um bloco por voz. Cada verso aparece em fade no seu 'inicio' (segundos desde o começo da música) e some no 'fim'. Fora deles (introdução, respiros entre as estrofes e o final) a tela fica só com as imagens. Os tempos saíram das pausas da gravação (ffmpeg silencedetect): na voz masculina, 4 versos em cada um dos dois trechos cantados; na feminina, 2 versos por trecho. Para ajustar: toque a música, anote o segundo em que cada verso começa e termina e troque os números aqui (não precisa mexer em código).",
+  "m": {
+    "arquivo": "cancao-heroi-m",
+    "duracao": 38.16,
+    "versos": [
+      {
+        "inicio": 1.4,
+        "fim": 5.38,
+        "texto": "Que a noite guarde os que partiram,"
+      },
+      {
+        "inicio": 5.38,
+        "fim": 9.35,
+        "texto": "Que o sol aqueça os que ficaram,"
+      },
+      {
+        "inicio": 9.35,
+        "fim": 13.33,
+        "texto": "Se os meus caminhos se perderem,"
+      },
+      {
+        "inicio": 13.33,
+        "fim": 17.3,
+        "texto": "Que eu lembre aqueles que me amaram."
+      },
+      {
+        "inicio": 18.9,
+        "fim": 22.35,
+        "texto": "E se a tristeza for meu guia,"
+      },
+      {
+        "inicio": 22.35,
+        "fim": 25.8,
+        "texto": "E a sombra vier me acompanhar,"
+      },
+      {
+        "inicio": 25.8,
+        "fim": 29.25,
+        "texto": "Que a luz que hoje me confia"
+      },
+      {
+        "inicio": 29.25,
+        "fim": 32.7,
+        "texto": "Não deixe o meu coração parar de lutar."
+      }
+    ]
+  },
+  "f": {
+    "arquivo": "cancao-heroi-f",
+    "duracao": 43.2,
+    "versos": [
+      {
+        "inicio": 3.0,
+        "fim": 6.75,
+        "texto": "Que a noite guarde os que partiram,"
+      },
+      {
+        "inicio": 6.75,
+        "fim": 10.5,
+        "texto": "Que o sol aqueça os que ficaram,"
+      },
+      {
+        "inicio": 12.4,
+        "fim": 16.45,
+        "texto": "Se os meus caminhos se perderem,"
+      },
+      {
+        "inicio": 16.45,
+        "fim": 20.5,
+        "texto": "Que eu lembre aqueles que me amaram."
+      },
+      {
+        "inicio": 21.2,
+        "fim": 25.3,
+        "texto": "E se a tristeza for meu guia,"
+      },
+      {
+        "inicio": 25.3,
+        "fim": 29.4,
+        "texto": "E a sombra vier me acompanhar,"
+      },
+      {
+        "inicio": 30.1,
+        "fim": 35.2,
+        "texto": "Que a luz que hoje me confia"
+      },
+      {
+        "inicio": 35.2,
+        "fim": 40.3,
+        "texto": "Não deixe o meu coração parar de lutar."
+      }
+    ]
+  }
+}

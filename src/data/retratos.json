@@ -1040,6 +1040,66 @@
     "deus-irae": {
       "arquivo": "img/panteao/irae.webp",
       "olhaPara": "frente"
+    },
+    "npc-bashmu": {
+      "arquivo": "img/retratos/npc-bashmu.webp",
+      "olhaPara": "direita"
+    },
+    "npc-bashmu-raiva": {
+      "arquivo": "img/retratos/npc-bashmu-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "npc-bashmu-riso": {
+      "arquivo": "img/retratos/npc-bashmu-riso.webp",
+      "olhaPara": "direita"
+    },
+    "npc-bashmu-dor": {
+      "arquivo": "img/retratos/npc-bashmu-dor.webp",
+      "olhaPara": "direita"
+    },
+    "npc-kusarikku": {
+      "arquivo": "img/retratos/npc-kusarikku.webp",
+      "olhaPara": "direita"
+    },
+    "npc-kusarikku-raiva": {
+      "arquivo": "img/retratos/npc-kusarikku-raiva.webp",
+      "olhaPara": "direita"
+    },
+    "npc-kusarikku-riso": {
+      "arquivo": "img/retratos/npc-kusarikku-riso.webp",
+      "olhaPara": "direita"
+    },
+    "npc-kusarikku-medo": {
+      "arquivo": "img/retratos/npc-kusarikku-medo.webp",
+      "olhaPara": "direita"
+    },
+    "npc-lahmu": {
+      "arquivo": "img/retratos/npc-lahmu.webp",
+      "olhaPara": "direita"
+    },
+    "npc-lahamu": {
+      "arquivo": "img/retratos/npc-lahamu.webp",
+      "olhaPara": "direita"
+    },
+    "npc-artho-ferido": {
+      "arquivo": "img/retratos/npc-artho-ferido.webp",
+      "olhaPara": "direita"
+    },
+    "npc-aylin-medo": {
+      "arquivo": "img/retratos/npc-aylin-medo.webp",
+      "olhaPara": "direita"
+    },
+    "npc-aylin-espanto": {
+      "arquivo": "img/retratos/npc-aylin-espanto.webp",
+      "olhaPara": "direita"
+    },
+    "npc-mae-aylin": {
+      "arquivo": "img/retratos/npc-mae-aylin.webp",
+      "olhaPara": "direita"
+    },
+    "npc-mae-aylin-luto": {
+      "arquivo": "img/retratos/npc-mae-aylin-luto.webp",
+      "olhaPara": "direita"
     }
   }
 }
