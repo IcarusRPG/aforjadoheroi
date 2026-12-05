@@ -44,6 +44,11 @@
     { "arquivo": "src/data/textos.json", "trecho": "Tarefa pronta para entregar", "motivo": "a tarefa" },
     { "arquivo": "src/data/tutorial.json", "trecho": "O jogo salva sozinho", "motivo": "o jogo" },
     { "arquivo": "src/data/tutorial.json", "trecho": "está se defendendo", "motivo": "o par; gerúndio" },
-    { "arquivo": "src/screens/lateral.ts", "trecho": "Você toma impulso para pular", "motivo": "\"impulso\" é substantivo" }
+    { "arquivo": "src/screens/lateral.ts", "trecho": "Você toma impulso para pular", "motivo": "\"impulso\" é substantivo" },
+    { "arquivo": "src/data/capitulos/ato2.json", "trecho": "E Aylin, sozinha, diante de Bashmu", "motivo": "Aylin" },
+    { "arquivo": "src/data/capitulos/ato2.json", "trecho": "O silêncio que se segue é tão repentino", "motivo": "o silêncio" },
+    { "arquivo": "src/data/capitulos/ato2.json", "trecho": "Você ainda pode sair vivo daqui", "motivo": "o herói fala com Kusarikku" },
+    { "arquivo": "src/data/compendio.json", "trecho": "fica desequilibrado. É a hora de atacar", "motivo": "Kusarikku (Bestiário)" },
+    { "arquivo": "src/data/compendio.json", "trecho": "Sozinho, erra mais", "motivo": "Lahmu (Bestiário)" }
   ]
 }

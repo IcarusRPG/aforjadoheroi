@@ -10,7 +10,12 @@ import { textos } from './textos';
 import { avisar } from './toasts';
 import { dica } from './tutorial';
 import { avisarPv } from './numeros';
-import { flexionar } from './genero';
+import { flexionar as flexionarGenero } from './genero';
+import PERSONAGENS_ATO2 from '../data/personagens/ato2.json';
+
+/** Fase 8: {mae} (o nome da mãe de Aylin) também vale nos nomes do Compêndio e das falas. */
+const NOME_MAE = (PERSONAGENS_ATO2 as unknown as { personagens: Record<string, { nome: string }> }).personagens['mae-aylin'].nome;
+const flexionar = (t: string, g?: Parameters<typeof flexionarGenero>[1]) => flexionarGenero(t.replace(/\{mae\}/g, NOME_MAE), g);
 
 /**
  * Progresso da Fase 4: relações, relógio do atraso, inventário e Reais, missões e Compêndio.

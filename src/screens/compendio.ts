@@ -6,6 +6,7 @@ import { getEstado, temFlag } from '../core/estado';
 import { ITENS_FORJA, SELO_VINCULADA, TEXTO_RELIQUIA, classe3 } from '../regras/nivel3';
 import { ICONE_ITEM } from './inventario';
 import { tocarVideoForja } from './videoForja';
+import { tocarCancao } from '../ato2/acoes';
 import {
   COMPENDIO_DADOS, marcarCompendioVisto, nivelRelacao, nomeNivel, paragrafosLiberados, relacao, type FichaBestiario, type FichaPersonagem, type IdNivel,
 } from '../core/progresso';
@@ -193,6 +194,16 @@ export function abrirCompendio(aba: 'personagens' | 'bestiario' | 'vozes' | 'ben
         h('p', { class: 'item-detalhe-selo' }, SELO_VINCULADA),
       ]));
     }));
+    // Fase 8: a Centelha da Forja (a cura de Artho, momento 8). Aconteceu uma vez; não é um poder da ficha.
+    if (temFlag('centelha_artho')) {
+      const img = h('img', { class: 'ci-img', src: src(ICONE_ITEM('centelha-forja')), alt: '', draggable: 'false' });
+      const c = item('Centelha da Forja', 'Um eco', img, false, () => abrirFicha([
+        h('img', { class: 'item-detalhe-icone', src: src(ICONE_ITEM('centelha-forja', 256)), alt: '', draggable: 'false' }),
+        h('h3', { class: 'compendio-reliquia-nome', 'data-reliquia': 'centelha-forja' }, 'Centelha da Forja'),
+        h('p', {}, 'Um eco da Forja que reconheceu Artho. Aconteceu uma vez.'),
+      ]));
+      lista.append(c);
+    }
   }
   /** Fase 6G: "O renascimento" (rever o vídeo da Forja). */
   function memorias() {
@@ -203,6 +214,14 @@ export function abrirCompendio(aba: 'personagens' | 'bestiario' | 'vozes' | 'ben
     // Síncrono dentro do toque (o som no celular).
     b.addEventListener('click', () => { void tocarVideoForja(); });
     lista.replaceChildren(b);
+    // Fase 8: "A canção" (o fim do Ato II), de novo com os versos.
+    if (temFlag('fim_ato2')) {
+      const c = item('A canção', 'Fülmun', h('img', { class: 'ci-img', src: src(ASSETS.cena('cena-cancao-3')), alt: '', draggable: 'false' }), false);
+      c.dataset.memoria = 'cancao';
+      // Síncrono dentro do toque (o som no celular).
+      c.addEventListener('click', () => { void tocarCancao(document.body); });
+      lista.append(c);
+    }
   }
 
   const forjado = temFlag('forjado') && !!classe3(getEstado().personagem?.classe ?? null);

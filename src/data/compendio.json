@@ -82,6 +82,13 @@
         { "gatilho": { "flag": "perguntou_forja" }, "texto": "Aprendeu o ofício com o pai, nas montanhas. Trabalha para lavradores e viajantes." },
         { "gatilho": { "nivel": "leal" }, "texto": "Guarda uma lâmina pequena separada, na prateleira de cima. “Para quando você precisar.”" }
       ]
+    },
+    {
+      "id": "mae-aylin", "nome": "{mae}", "raca": "Humana", "papel": "Mãe de Aylin",
+      "paragrafos": [
+        { "texto": "Mãe de Aylin. Na praça, se pôs entre a filha e Bashmu sem arma nenhuma." },
+        { "gatilho": { "flag": "fim_ato2" }, "texto": "No enterro, ficou ajoelhada no túmulo de {par}." }
+      ]
     }
   ],
   "bestiario": [
@@ -94,6 +101,36 @@
       "id": "ratazana", "nome": "Ratazana", "tipo": "Fauna, Lacaio", "imagem": { "tipo": "sprite", "id": "ratazana" },
       "texto": "Ratazanas do tamanho de um gato, que roem a colheita de Fülmun.",
       "sabe": "Fracas e covardes. Fogem quando se machucam."
+    },
+    {
+      "id": "karuun", "nome": "Ka'Ruun", "tipo": "Draconatos, Escamas Rubras", "imagem": { "tipo": "sprite", "id": "sentinela-karuun" },
+      "texto": "Draconatos, os Filhos dos Dragões. Entre eles, quanto mais adornos no corpo, mais alto o posto. As Escamas Rubras quase não têm nenhum.",
+      "sabe": "Servem a um império distante. Vieram a Fülmun atrás de um fugitivo."
+    },
+    {
+      "id": "sentinela-karuun", "nome": "Sentinela Ka'Ruun", "tipo": "Ka'Ruun, Escamas Rubras", "imagem": { "tipo": "sprite", "id": "sentinela-karuun" },
+      "texto": "Vigia de lança. Guarda as passagens enquanto o bando saqueia.",
+      "sabe": "Atento à frente, descuidado às costas. Pego de surpresa, defende pior."
+    },
+    {
+      "id": "kusarikku", "nome": "Kusarikku", "tipo": "Ka'Ruun, Escamas Rubras", "imagem": { "tipo": "sprite", "id": "kusarikku" },
+      "texto": "O machado de Bashmu. Provoca antes de bater, e bate com força.",
+      "sabe": "Depois do Golpe Esmagador, fica desequilibrado. É a hora de atacar."
+    },
+    {
+      "id": "lahmu", "nome": "Lahmu", "tipo": "Ka'Ruun, Escamas Rubras", "imagem": { "tipo": "sprite", "id": "lahmu" },
+      "texto": "Arqueiro dos telhados. Atira de longe e nunca desce.",
+      "sabe": "Sozinho, erra mais. Junto com Lahamu, cobre os ângulos."
+    },
+    {
+      "id": "lahamu", "nome": "Lahamu", "tipo": "Ka'Ruun, Escamas Rubras", "imagem": { "tipo": "sprite", "id": "lahamu" },
+      "texto": "Arqueira dos telhados, parceira de Lahmu. A mais rápida dos dois.",
+      "sabe": "Surpreendida, perde o fôlego e o tiro."
+    },
+    {
+      "id": "bashmu", "nome": "Bashmu", "tipo": "Ka'Ruun, líder das Escamas Rubras", "imagem": { "tipo": "sprite", "id": "bashmu" },
+      "texto": "Líder das Escamas Rubras. Grande, cruel e paciente com a dor dos outros.",
+      "sabe": "Antes do sopro de fogo, enche o peito. Uma finta bem feita o desequilibra."
     }
   ],
   "vozes": [
