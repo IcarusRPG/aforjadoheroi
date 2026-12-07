@@ -14,7 +14,8 @@ import { h } from './ui';
  * - Os textos ficam em src/data/tutorial.json (id, gatilho, texto, alvo na tela).
  */
 
-interface Dica { id: string; gatilho: string; texto: string; alvo?: string; suprimida?: boolean }
+/** `sempre`: aparece mesmo com o tutorial desligado; quem chama garante que é uma vez só (ex.: flag da jornada). */
+interface Dica { id: string; gatilho: string; texto: string; alvo?: string; suprimida?: boolean; sempre?: boolean }
 const LISTA = DICAS as Dica[];
 const T = () => textos.tutorial;
 
@@ -55,7 +56,7 @@ export const dicaAberta = (): string | null => aberta?.d.id ?? null;
  */
 export function dica(id: string): Promise<void> {
   const d = LISTA.find((x) => x.id === id);
-  if (!d || d.suprimida || !tutorialLigado() || dicaVista(id)) return Promise.resolve();
+  if (!d || d.suprimida || (!d.sempre && (!tutorialLigado() || dicaVista(id)))) return Promise.resolve();
   if (aberta?.d.id === id || fila.some((f) => f.d.id === id)) return new Promise((ok) => fila.push({ d, ok }));
   return new Promise((ok) => {
     fila.push({ d, ok });
@@ -84,7 +85,7 @@ function proxima() {
   if (aberta) return;
   const item = fila.shift();
   if (!item) return;
-  if (!tutorialLigado() || dicaVista(item.d.id)) { item.ok(); return proxima(); }
+  if (!item.d.sempre && (!tutorialLigado() || dicaVista(item.d.id))) { item.ok(); return proxima(); }
   atualizarConfig({ dicasVistas: [...vistas(), item.d.id] });
   mostrar(item.d, item.ok);
 }

@@ -45,6 +45,12 @@
     "suprimida": true
   },
   {
+    "id": "missoes-opcionais",
+    "gatilho": "Primeira vez com o controle na vila (flag dica_missoes, uma vez por jornada)",
+    "texto": "**Dica:** Moradores com **!** sobre a cabeça têm um pedido para você. São missões opcionais: ajudam a aldeia, fortalecem a relação com quem você ajuda e podem render recompensas.",
+    "sempre": true
+  },
+  {
     "id": "relogio",
     "gatilho": "Entrar no mapa de Fülmun",
     "texto": "Este é o relógio do atraso. Cada tarefa feita custa tempo, e Artho vai notar.",

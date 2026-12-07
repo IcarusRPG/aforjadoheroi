@@ -13,7 +13,7 @@
  },
  "largura": 2400,
  "altura": 1351,
- "inicio": {"x": 431, "y": 1252, "direcao": "cima"},
+ "inicio": {"x": 482, "y": 1255, "direcao": "baixo"},
  "alturasDeTela": 2.0,
   "escalaPersonagens": 1.28,
  "versao": 2,

@@ -765,10 +765,40 @@ export function telaMapa(params?: unknown): Tela {
 
   function dicasDoMapa() {
     if (saiu || ocupado || ajudaAberta) return;
+    // Fase 8A: a dica das missões opcionais, na primeira vez com o controle na vila (uma vez por jornada).
+    // Nos testes (?test=1), só com &dicamissoes: os testes antigos entram na vila e já andam.
+    const q = new URLSearchParams(location.search);
+    const comDica = !q.has('test') || q.has('dicamissoes');
+    if (idMapa === 'fullmun' && comDica && !getEstado().campanha.flags.includes('dica_missoes')) dicaMissoes();
     void dicaTutorial('menu');
     if (idMapa === 'fullmun') void dicaTutorial('salvar');
     if (objetosVisiveis().some((o) => !o.semIcone && !o.acao)) void dicaTutorial('item-mapa');
   }
+
+  /** A dica do ! com um ! pequeno pulsando sobre o morador com missão mais próximo, enquanto ela está aberta. */
+  function dicaMissoes() {
+    if (!motor) return;
+    marcarFlag('dica_missoes');
+    const h0 = motor.posicao();
+    let alvo: NpcMapa | null = null;
+    for (const { npc, s } of sprites.values()) {
+      if (!s.visible || marcadorDe(npc.id) !== '!') continue;
+      if (!alvo || Math.hypot(npc.x - h0.x, npc.y - h0.y) < Math.hypot(alvo.x - h0.x, alvo.y - h0.y)) alvo = npc;
+    }
+    let pulso: import('phaser').GameObjects.Text | null = null;
+    if (alvo) {
+      const cena = motor.cena;
+      const tam = Math.round(alturaBalao(0.9));
+      pulso = cena.add.text(alvo.x, alvo.y - 50 * escala - alturaBalao(1.25), '!', {
+        fontFamily: 'Georgia, serif', fontStyle: 'bold', fontSize: `${tam}px`, color: '#ffd36b', stroke: '#3a2408', strokeThickness: Math.max(2, tam / 6),
+      }).setOrigin(0.5, 1).setDepth(100_000);
+      pulso.setData('npc', alvo.id);
+      if (!animacoesReduzidas()) cena.tweens.add({ targets: pulso, scale: 1.35, alpha: 0.65, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+    pulsoMissao = pulso;
+    void dicaTutorial('missoes-opcionais').then(() => { pulso?.destroy(); if (pulsoMissao === pulso) pulsoMissao = null; });
+  }
+  let pulsoMissao: import('phaser').GameObjects.Text | null = null;
 
   /* ------------------------------------------------------------ vigia (herói preso ou sem controle) */
 
@@ -964,6 +994,7 @@ export function telaMapa(params?: unknown): Tela {
         tela: 'mapa',
         mapa: idMapa,
         pronto: motor !== null,
+        pulsoMissao: (pulsoMissao?.getData('npc') as string | undefined) ?? null,
         heroi: motor?.posicao() ?? null,
         camera: motor ? { x: Math.round(motor.cena.cameras.main.scrollX), y: Math.round(motor.cena.cameras.main.scrollY) } : null,
         cameraInfo: motor ? { x: motor.cena.cameras.main.worldView.x, y: motor.cena.cameras.main.worldView.y, w: motor.cena.cameras.main.worldView.width, h: motor.cena.cameras.main.worldView.height, zoom: motor.cena.cameras.main.zoom } : null,
