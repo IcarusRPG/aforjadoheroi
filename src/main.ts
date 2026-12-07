@@ -31,6 +31,7 @@ import './styles/fase8.css';
 import './styles/fase8a-vozes.css';
 import './styles/fase8-combate.css';
 import './styles/fase8-ruas.css';
+import './styles/fase8b.css';
 
 import { instalarProtecoes } from './core/carregar';
 import { definirConstrutorLocal, iniciarEstado, marcarAnimacoes } from './core/estado';

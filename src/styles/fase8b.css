@@ -1,0 +1,17 @@
+/*
+ * Fase 8B · imagens de cena sem o mundo por baixo e a praça com ilustrações.
+ *
+ * Enquanto um palco mostra uma imagem de cena (src/narrativa/palco.ts marca `mundo-oculto` no <html>),
+ * a camada do mundo some inteira: o canvas do mapa (sprites, partículas, balões e "!") e o HUD. A caixa de
+ * diálogo e o MENU continuam por cima.
+ */
+.mundo-oculto :is(.tela-mapa, .tela-lateral, .tela-salao, .tela-sonho) canvas,
+.mundo-oculto :is(.mapa-hud, .mapa-dica, .seta-destino, .indicador-borda, .joystick, .btn-interagir,
+  .lateral-pv, .lateral-busto, .lateral-nome-laje, .lateral-aviso, .lateral-luz-porta, .ruas-calor, .sonho-hud, .sonho-pular),
+.mundo-oculto :is(.tela-mapa, .tela-lateral) > .camada-numeros {
+  visibility: hidden !important;
+}
+/* Com uma imagem, o palco é opaco: no celular deitado, o lado do diálogo fica escuro, nunca com o mapa. */
+.palco-cena.com-imagem { background: #050403; }
+/* Os figurantes só ficam sobre o painel da cena (a praça com sprites), nunca sobre uma ilustração. */
+.palco-cena.sem-figurantes .cena-figurantes { visibility: hidden; }

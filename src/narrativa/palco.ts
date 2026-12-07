@@ -148,6 +148,23 @@ export function precisaEspelhar(caminho: string, lado: 'npc' | 'heroi'): boolean
   return !!o && o !== 'frente' && o !== BUSTOS.lados[lado];
 }
 
+/**
+ * Fase 8B: enquanto um palco mostra uma imagem de cena (o fundo ilustrado ou uma camada de ação), o mundo
+ * por baixo some inteiro: o canvas do mapa (sprites, partículas, balões, "!") e o HUD. A classe
+ * `mundo-oculto` no <html> vale enquanto houver pelo menos um palco assim (src/styles/fase8b.css).
+ */
+const PALCOS_COM_IMAGEM = new Set<HTMLElement>();
+function marcarMundo(el: HTMLElement, comImagem: boolean): void {
+  if (comImagem) PALCOS_COM_IMAGEM.add(el); else PALCOS_COM_IMAGEM.delete(el);
+  // Um palco que saiu da página sem passar pelo destruir() não segura o mundo escondido.
+  for (const outro of PALCOS_COM_IMAGEM) if (outro !== el && !outro.isConnected) PALCOS_COM_IMAGEM.delete(outro);
+  document.documentElement.classList.toggle('mundo-oculto', PALCOS_COM_IMAGEM.size > 0);
+}
+/** Para os testes e o MODO DEV: o mundo está escondido por uma imagem de cena? */
+export const mundoOculto = (): boolean => PALCOS_COM_IMAGEM.size > 0;
+/** As camadas das ações de tela (src/ato2/acoes.ts) que cobrem tudo com uma imagem ou com o preto. */
+const CAMADAS_IMAGEM = '.a2-cinema, .a2-imagem-camada, .a2-preto, .a2-cartao-tempo, .a2-cancao';
+
 export function criarPalco(o: OpcoesPalco): Palco {
   const p = getEstado().personagem;
   const fundoA = h('img', { class: 'cena-fundo visivel', alt: '', draggable: 'false' });
@@ -219,8 +236,24 @@ export function criarPalco(o: OpcoesPalco): Palco {
    * cena mudar de novo antes de a imagem chegar, ela é descartada.
    */
   let pedidoFundo = 0;
+  /** O fundo que está de fato na tela (o pedido pode ainda estar carregando). */
+  let fundoVisivel = '';
+  /**
+   * Fase 8B: os figurantes só aparecem sobre o painel da cena (`cena.fundo`, a praça com sprites). Sobre
+   * qualquer ilustração (a cura de Artho, o juramento na chuva) eles somem, e o mundo por baixo também.
+   */
+  function atualizarCamadas() {
+    if (destruido) return;
+    const semFundo = el.classList.contains('sem-fundo');
+    const sobrePainel = !semFundo && !!fundoVisivel && fundoVisivel === cena?.fundo;
+    el.classList.toggle('sem-figurantes', !sobrePainel);
+    const comImagem = (!semFundo && !!fundoAtual) || !!el.querySelector(CAMADAS_IMAGEM);
+    el.classList.toggle('com-imagem', comImagem);
+    marcarMundo(el, comImagem);
+  }
   function trocarFundo(id: string | undefined, lento = false, corte = false) {
     el.classList.toggle('sem-fundo', !id);
+    atualizarCamadas();
     if (!id || id === fundoAtual) return;
     const primeira = !fundoAtual;
     fundoAtual = id;
@@ -228,6 +261,8 @@ export function criarPalco(o: OpcoesPalco): Palco {
     const url = src(ASSETS.cena(id));
     void imagemPronta(url).then((ok) => {
       if (!ok || pedido !== pedidoFundo || destruido) return;
+      fundoVisivel = id;
+      atualizarCamadas();
       const [visivel, outro] = fundoA.classList.contains('visivel') ? [fundoA, fundoB] : [fundoB, fundoA];
       outro.src = url;
       outro.dataset.cena = id;
@@ -654,6 +689,9 @@ export function criarPalco(o: OpcoesPalco): Palco {
   }
   const observador = typeof ResizeObserver === 'function' ? new ResizeObserver(() => ajustarFigurantes()) : null;
   observador?.observe(el);
+  // As camadas das ações entram e saem como filhas do palco: o mundo some e volta junto com elas.
+  const camadas = typeof MutationObserver === 'function' ? new MutationObserver(() => atualizarCamadas()) : null;
+  camadas?.observe(el, { childList: true });
   for (const f of [fundoA, fundoB]) f.addEventListener('load', () => requestAnimationFrame(ajustarFigurantes));
   const ctxAcao: ContextoAcao = {
     el,
@@ -805,6 +843,8 @@ export function criarPalco(o: OpcoesPalco): Palco {
     destruir() {
       destruido = true;
       observador?.disconnect();
+      camadas?.disconnect();
+      marcarMundo(el, false);
       tirarPulo();
       window.removeEventListener('keydown', teclado, true);
       limparInicioCena();

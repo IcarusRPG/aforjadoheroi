@@ -17,7 +17,7 @@ import TEXTOS from '../data/textos.json';
 import NPCS from '../data/npcs.json';
 import { INIMIGOS } from '../batalha/inimigos';
 import { inimigoReal } from '../core/par';
-import { aplicarEfeitos, criarPalco, tocarMusicaDaCena } from '../narrativa/palco';
+import { aplicarEfeitos, criarPalco, mundoOculto, tocarMusicaDaCena } from '../narrativa/palco';
 import { abrirMenuPausa } from './pausa';
 // Fase 8: as ações de tela do Ato II (abertura, imagens, cura, reação, canção) se registram no palco.
 import { acaoAtual } from '../ato2/acoes';
@@ -123,6 +123,10 @@ export function telaCapitulo(params?: unknown): Tela {
       nomeFala: document.querySelector('.tela-capitulo .cena-nome')?.textContent ?? null,
       acao: acaoAtual(),
       figurantes: [...document.querySelectorAll<HTMLElement>('.tela-capitulo .figurante')].map((f) => f.dataset.figurante),
+      // Fase 8B: os figurantes que estão de fato na tela (sobre uma ilustração, nenhum) e o mundo escondido.
+      figurantesVisiveis: [...document.querySelectorAll<HTMLElement>('.tela-capitulo .figurante')]
+        .filter((f) => getComputedStyle(f).visibility === 'visible' && f.getBoundingClientRect().width > 0).map((f) => f.dataset.figurante),
+      mundoOculto: mundoOculto(),
       momento: getEstado().campanha.momento ?? null,
       parte: getEstado().campanha.parte,
       ato: getEstado().campanha.ato,
