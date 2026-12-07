@@ -139,8 +139,7 @@
   {"id": "arbusto-grande", "x": 990, "y": 1250, "espelhar": true},
   {"id": "arbusto-grande", "x": 1450, "y": 1000},
   {"id": "arbusto-grande", "x": 2350, "y": 560, "espelhar": true},
-  {"id": "arbusto-grande", "x": 640, "y": 560},
-  {"id": "arbusto-grande", "x": 1622, "y": 440, "espelhar": true}
+  {"id": "arbusto-grande", "x": 640, "y": 560}
  ],
  "colisoesExtras": [
   {

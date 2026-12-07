@@ -712,7 +712,8 @@ export function criarMotor(o: OpcoesMotor): Promise<Motor> {
     function atualizarProfundidade() {
       if (!cenaAtual) return;
       cenario?.recortarVista();
-      cenario?.atualizarCopas([...atores.values()].map((a) => a.sprite));
+      // Copas e telhados: só o herói e os seguidores (os atores com silhueta) os deixam translúcidos.
+      cenario?.atualizarCopas([...atores.values()].filter((a) => a.silhueta).map((a) => a.sprite));
       const vista = cenaAtual.cameras.main.worldView;
       for (const r of recortes) {
         let atras = false;

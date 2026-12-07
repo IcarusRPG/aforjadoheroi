@@ -26,8 +26,10 @@ export interface TipoObjeto {
   pe: [number, number, number, number];
   /** Linha de profundidade relativa à base (normalmente 0, a própria base). */
   linhaY: number;
-  /** Árvore grande: a copa fica translúcida (60%) quando alguém passa atrás. */
+  /** Árvore grande: a copa fica translúcida (45%) quando o herói ou um seguidor passa atrás. */
   copa?: boolean;
+  /** Casa ou barraca cujo telhado cobre um caminho: fica translúcida como as copas (Fase 8A). */
+  telhado?: boolean;
   animacao?: Animacao[];
   /** Sem pé (cobre o chão, mas não bloqueia: o tapete de flores, por exemplo). */
   semColisao?: boolean;
@@ -46,6 +48,7 @@ export interface ObjetoMontado extends ObjetoCenario {
   indice: number;
   peAbs: [number, number, number, number] | null;
   profundidade: number;
+  /** Fica translúcido quando o herói ou um seguidor está atrás (copas de árvore e telhados). */
   copa: boolean;
   animacao: Animacao[];
 }
@@ -68,7 +71,7 @@ export function montarObjetos(objetos: ObjetoCenario[], tipos: Record<string, Ti
       ...o, indice,
       peAbs: peDoObjeto(o, tipos),
       profundidade: o.y + (o.linhaY ?? t?.linhaY ?? 0),
-      copa: !!t?.copa,
+      copa: !!(t?.copa || t?.telhado),
       animacao: t?.animacao ?? [],
     };
   });

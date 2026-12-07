@@ -31,9 +31,29 @@ import { etapaDoCapitulo, garantirEtapa, itensDoMapa } from '../core/etapas';
 import NPCS from '../data/npcs.json';
 import OBJETOS from '../data/objetos.json';
 import { montarMapa, type ObjetoMontado, type TipoObjeto } from '../exploracao/montagem';
+import { encontrarCaminho, linhaLivre, pesLivres, pontoLivreMaisProximo } from '../exploracao/geometria';
 import { camadaNumeros, mostrarNumero, textoDoNumero } from '../core/numeros';
 import { segredosDoMapa } from '../segredos/ligar';
 const TIPOS_OBJETOS = OBJETOS as unknown as Record<string, TipoObjeto>;
+
+/** Quem segue o herói pelo rastro (a Aylin, o par): caminho de contorno e o tempo parado (Fase 8A). */
+interface Seguidor {
+  s: import('phaser').GameObjects.Sprite;
+  dir: Direcao;
+  /** Pontos do contorno quando a reta até o rastro está bloqueada (e quando foi calculado). */
+  caminho: { x: number; y: number }[];
+  caminhoEm: number;
+  /** Tempo (ms) querendo andar sem sair do lugar. */
+  parado: number;
+  reaparecendo: boolean;
+  reaparicoes: number;
+}
+/** Preso por mais que isso (ms), o seguidor reaparece atrás do herói. */
+const SEGUIDOR_PRESO_MS = 1500;
+/** Mais longe do herói que isso (px do mapa, escala 1), o seguidor reaparece atrás dele na hora. */
+const SEGUIDOR_LONGE = 360;
+/** Velocidade do seguidor (px do mapa por segundo, escala 1). */
+const SEGUIDOR_VELOCIDADE = 156;
 
 /**
  * Exploração de um mapa da história (Fülmun, salão do templo, biblioteca): o motor do sonho com
@@ -170,8 +190,9 @@ export function telaMapa(params?: unknown): Tela {
   /** Altura de um balão de missão em px do mapa: 45% do herói, nunca menos de 28 px na tela. */
   const alturaBalao = (fator = 1) => Math.max(0.45 * 45 * escala, 28 / Math.max(0.05, motor?.pxTela() ?? 1)) * fator;
   const alturaHeroi = 45 * escala;
-  const seguidores = new Map<string, { s: import('phaser').GameObjects.Sprite; dir: Direcao }>();
+  const seguidores = new Map<string, Seguidor>();
   const rastro: { x: number; y: number }[] = [];
+  let ultimoQuadroSeguidores = 0;
   const gatilhosDentro = new Set<string>();
   const timers: number[] = [];
   let vigia = 0;
@@ -369,44 +390,109 @@ export function telaMapa(params?: unknown): Tela {
     const h0 = motor!.posicao();
     nitido(chave);
     const s = cena.add.sprite(h0.x, h0.y + 30 * escala, chave, quadro('cima')).setOrigin(0.5, 46 / 48).setDepth(h0.y + 30 * escala).setScale(escala);
-    seguidores.set(id, { s, dir: 'cima' });
+    seguidores.set(id, { s, dir: 'cima', caminho: [], caminhoEm: 0, parado: 0, reaparecendo: false, reaparicoes: 0 });
     // Quem segue o herói também ganha a silhueta quando fica coberto.
     motor!.registrarAtor(`seguidor:${id}`, s, { silhueta: true });
     rastro.length = 0;
   }
 
-  /** Seguidores andam pelo rastro do herói, ~40 px atrás, sem bloquear. */
+  /**
+   * Seguidores (Fase 8A): andam pelo rastro do herói, ~40 px atrás, com colisão. Quando a reta até o
+   * ponto do rastro passa por um obstáculo, contornam pelo caminho da malha andável (o mesmo A* do
+   * `caminharAte`). Se ficarem presos por mais de 1,5 s, ou muito longe (o herói foi teleportado),
+   * reaparecem um passo atrás do herói, com um fade curto. Vale para qualquer seguidor.
+   */
   function atualizarSeguidores() {
     if (!motor || !seguidores.size) return;
+    const agora = performance.now();
+    const dt = Math.min(50, ultimoQuadroSeguidores ? agora - ultimoQuadroSeguidores : 16);
+    ultimoQuadroSeguidores = agora;
     const hpos = motor.posicao();
     const ult = rastro[rastro.length - 1];
-    if (!ult || Math.hypot(hpos.x - ult.x, hpos.y - ult.y) > 3) rastro.push({ x: hpos.x, y: hpos.y });
+    // Um salto do herói (teleporte, volta de uma cena) invalida o rastro antigo.
+    if (ult && Math.hypot(hpos.x - ult.x, hpos.y - ult.y) > 60 * escala) rastro.length = 0;
+    if (!rastro.length || Math.hypot(hpos.x - rastro[rastro.length - 1].x, hpos.y - rastro[rastro.length - 1].y) > 3) rastro.push({ x: hpos.x, y: hpos.y });
     if (rastro.length > 200) rastro.shift();
+    const camadas = mapa.colisoes;
     let k = 0;
     for (const [id, f] of seguidores) {
       // Ponto do rastro a ~40 px (por seguidor) do herói, medido ao longo do caminho.
-      let dist = 0;
-      let alvo = rastro[0] ?? hpos;
       const atras = 40 * escala * (k + 1);
+      let dist = 0;
+      let alvo: { x: number; y: number } = hpos;
+      let curto = true;
       for (let i = rastro.length - 1; i > 0; i--) {
         dist += Math.hypot(rastro[i].x - rastro[i - 1].x, rastro[i].y - rastro[i - 1].y);
-        if (dist >= atras) { alvo = rastro[i - 1]; break; }
+        if (dist >= atras) { alvo = rastro[i - 1]; curto = false; break; }
       }
-      const dx = alvo.x - f.s.x, dy = alvo.y - f.s.y;
+      const ordem = k++;
+      if (f.reaparecendo) { f.s.setDepth(f.s.y); continue; }
+      const longe = Math.hypot(hpos.x - f.s.x, hpos.y - f.s.y);
+      if (longe > SEGUIDOR_LONGE * escala) { reaparecer(f, ordem, hpos); continue; }
+      // Rastro ainda curto (acabou de começar): anda até o herói, mas para a ~40 px dele.
+      const quer = curto ? longe > atras : Math.hypot(alvo.x - f.s.x, alvo.y - f.s.y) > 1.5;
+      const livreAqui = pesLivres(camadas, f.s.x, f.s.y);
+      let rumo = alvo;
+      if (quer && livreAqui && !linhaLivre(camadas, f.s, alvo)) {
+        // Obstáculo no meio: contorna pelo caminho da malha (recalculado a cada 0,4 s).
+        if (!f.caminho.length || agora - f.caminhoEm > 400) {
+          f.caminho = encontrarCaminho(camadas, mapa.largura, mapa.altura, { x: f.s.x, y: f.s.y }, alvo) ?? [];
+          f.caminhoEm = agora;
+        }
+        while (f.caminho.length > 1 && Math.hypot(f.caminho[0].x - f.s.x, f.caminho[0].y - f.s.y) < 2) f.caminho.shift();
+        if (f.caminho.length) rumo = f.caminho[0];
+      } else f.caminho = [];
+      const dx = rumo.x - f.s.x, dy = rumo.y - f.s.y;
       const d = Math.hypot(dx, dy);
-      if (d > 1.5) {
-        const passo = Math.min(d, 2.6 * escala);
-        f.s.x += (dx / d) * passo;
-        f.s.y += (dy / d) * passo;
+      let andou = 0;
+      if (quer && d > 0.5) {
+        // ~156 px/s (escala 1), um pouco mais rápida quando ficou para trás; independe dos quadros por segundo.
+        const vel = SEGUIDOR_VELOCIDADE * escala * (longe > atras * 1.6 ? 1.35 : 1);
+        const passo = Math.min(d, (vel * dt) / 1000);
+        let nx = f.s.x + (dx / d) * passo, ny = f.s.y + (dy / d) * passo;
+        // Com os pés livres, não entra em colisão: desliza num eixo só, ou fica.
+        if (livreAqui && !pesLivres(camadas, nx, ny)) {
+          if (pesLivres(camadas, nx, f.s.y)) ny = f.s.y;
+          else if (pesLivres(camadas, f.s.x, ny)) nx = f.s.x;
+          else { nx = f.s.x; ny = f.s.y; }
+        }
+        andou = Math.hypot(nx - f.s.x, ny - f.s.y);
+        f.s.x = nx;
+        f.s.y = ny;
         f.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'esquerda' : 'direita') : dy < 0 ? 'cima' : 'baixo';
-        f.s.anims.play(`npc-${id}-${f.dir}`, true);
-      } else {
+      }
+      if (andou > 0.05) f.s.anims.play(`npc-${id}-${f.dir}`, true);
+      else { f.s.anims.stop(); f.s.setFrame(quadro(f.dir)); }
+      f.s.setDepth(f.s.y);
+      // Presa: queria andar e quase não saiu do lugar.
+      f.parado = quer && andou < 0.1 * escala ? f.parado + dt : 0;
+      if (f.parado > SEGUIDOR_PRESO_MS) reaparecer(f, ordem, hpos);
+    }
+  }
+
+  /** Fade curto: o seguidor some e reaparece um passo atrás do herói (num ponto livre). */
+  function reaparecer(f: Seguidor, ordem: number, hpos: { x: number; y: number; direcao: Direcao }) {
+    if (!motor) return;
+    const cena = motor.cena;
+    f.parado = 0;
+    f.caminho = [];
+    f.reaparecendo = true;
+    f.reaparicoes++;
+    const [vx, vy] = ({ cima: [0, -1], baixo: [0, 1], esquerda: [-1, 0], direita: [1, 0] } as const)[hpos.direcao];
+    const passo = 30 * escala * (ordem + 1);
+    const ponto = pontoLivreMaisProximo(mapa.colisoes, mapa.largura, mapa.altura, { x: hpos.x - vx * passo, y: hpos.y - vy * passo }, 4, 240) ?? { x: hpos.x, y: hpos.y };
+    cena.tweens.add({
+      targets: f.s, alpha: 0, duration: 120, ease: 'Sine.easeIn',
+      onComplete: () => {
+        if (!f.s.active) return;
+        f.s.setPosition(ponto.x, ponto.y).setDepth(ponto.y);
+        f.dir = hpos.direcao;
         f.s.anims.stop();
         f.s.setFrame(quadro(f.dir));
-      }
-      f.s.setDepth(f.s.y);
-      k++;
-    }
+        rastro.length = 0;
+        cena.tweens.add({ targets: f.s, alpha: 1, duration: 180, ease: 'Sine.easeOut', onComplete: () => { f.reaparecendo = false; } });
+      },
+    });
   }
 
   /** Balão curto sobre um seguidor ou morador, sem parar o jogo. */
@@ -982,6 +1068,15 @@ export function telaMapa(params?: unknown): Tela {
         window.setTimeout(() => interagir(alvo), 60);
         return true;
       },
+      /** Põe um seguidor num ponto (testes do contorno e do reaparecer, Fase 8A). */
+      moverSeguidor: (id: string, x: number, y: number) => {
+        const sg = seguidores.get(id);
+        if (!sg) return false;
+        sg.s.setPosition(x, y).setDepth(y);
+        sg.caminho = [];
+        sg.parado = 0;
+        return true;
+      },
       /** Remonta marcadores, itens e interações depois de mudar o save por fora (testes). */
       refresh: () => atualizar(),
       completeMissao: (id: string) => {
@@ -1002,7 +1097,15 @@ export function telaMapa(params?: unknown): Tela {
         proximo: motor?.proximo() ?? null,
         npcs: npcsVisiveis().map((n) => ({ id: n.id, marcador: marcadorDe(n.id) })),
         objetos: objetosVisiveis().map((o) => o.id),
-        seguidores: [...seguidores.entries()].map(([id, f]) => ({ id, x: Math.round(f.s.x), y: Math.round(f.s.y) })),
+        seguidores: [...seguidores.entries()].map(([id, f]) => ({
+          id, x: Math.round(f.s.x), y: Math.round(f.s.y), alfa: Math.round(f.s.alpha * 100) / 100,
+          parado: Math.round(f.parado), reaparicoes: f.reaparicoes, contornando: f.caminho.length > 0,
+          coberto: motor ? Math.round(motor.cobertura(f.s) * 100) / 100 : 0,
+        })),
+        /** Copas e telhados translúcidos agora (ou ainda voltando ao normal), com o alfa atual. */
+        copas: motor?.cenario ? motor.cenario.sprites.filter((c) => c.o.copa && (c.translucido || c.img.alpha < 1)).map((c) => ({
+          id: c.o.id, x: c.o.x, y: c.o.y, alfa: Math.round(c.img.alpha * 100) / 100, translucido: c.translucido,
+        })) : [],
         palco: palco !== null,
         cena: palco?.cenaAtual()?.id ?? null,
         escolhas: palco?.escolhasVisiveis() ?? [],

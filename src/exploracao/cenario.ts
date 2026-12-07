@@ -5,8 +5,8 @@ import type { Ponto } from './tipos';
 
 /**
  * Objetos do cenário (Fase 5): cada objeto é um sprite do atlas, ancorado no centro da base e ordenado
- * junto com os personagens pela linha de profundidade (y-sort de verdade). Árvores com copa ficam
- * translúcidas (60%) quando alguém passa atrás. As animações (fumaça, fogo, lanternas, varal, copas e
+ * junto com os personagens pela linha de profundidade (y-sort de verdade). Copas de árvore e telhados
+ * ficam translúcidos (45%, em 0,2 s) quando o herói ou um seguidor passa atrás. As animações (fumaça, fogo, lanternas, varal, copas e
  * riacho) são feitas por código e desligam com "Animações reduzidas".
  */
 
@@ -19,7 +19,7 @@ export interface OpcoesCenario {
   agua?: Ponto[][];
 }
 
-export interface SpriteCenario { o: ObjetoMontado; img: Phaser.GameObjects.Image; partes?: Phaser.GameObjects.Image[]; translucido: boolean }
+export interface SpriteCenario { o: ObjetoMontado; img: Phaser.GameObjects.Image; partes?: Phaser.GameObjects.Image[]; translucido: boolean; tweenAlfa?: Phaser.Tweens.Tween }
 
 /**
  * Objetos rasteiros (canteiros, plantações, degraus, pedras baixas): não cobrem ninguém, então vão todos
@@ -29,7 +29,9 @@ const RASTEIROS = /^(canteiro|abobora|repolho|verduras|degraus|feno|cocho)/;
 /** Margem (px do mapa) além da câmera em que os objetos continuam desenhados. */
 const MARGEM_VISTA = 260;
 
-const ALFA_COPA = 0.6;
+/** Opacidade de uma copa ou telhado com alguém atrás, e a duração da transição (Fase 8A). */
+export const ALFA_COPA = 0.45;
+const MS_COPA = 200;
 
 export class Cenario {
   readonly sprites: SpriteCenario[] = [];
@@ -138,7 +140,7 @@ export class Cenario {
     return this.sprites.filter((s) => s.o.profundidade > y && (mesmoForaDaVista || s.img.visible || !!s.partes) && Phaser.Geom.Intersects.RectangleToRectangle(b, s.img.getBounds()));
   }
 
-  /** Copas a 60% enquanto alguém (herói, seguidor, morador perto) está atrás delas. */
+  /** Copas e telhados a 45% enquanto alguém de `atores` (o herói e os seguidores) está atrás deles. */
   atualizarCopas(atores: Phaser.GameObjects.Sprite[]) {
     for (const s of this.sprites) {
       if (!s.o.copa) continue;
@@ -154,7 +156,9 @@ export class Cenario {
       }
       if (atras !== s.translucido) {
         s.translucido = atras;
-        this.cena.tweens.add({ targets: [s.img, ...(s.partes ?? [])], alpha: atras ? ALFA_COPA : 1, duration: 150, ease: 'Sine.easeOut' });
+        // Só o tween do alfa é trocado (o balanço da copa continua).
+        s.tweenAlfa?.stop();
+        s.tweenAlfa = this.cena.tweens.add({ targets: [s.img, ...(s.partes ?? [])], alpha: atras ? ALFA_COPA : 1, duration: MS_COPA, ease: 'Sine.easeOut' });
       }
     }
   }
@@ -284,7 +288,8 @@ export class Cenario {
     this.extras = [];
     for (const s of this.sprites) {
       this.cena.tweens.killTweensOf(s.img);
-      s.img.setAngle(0);
+      s.tweenAlfa = undefined;
+      s.img.setAngle(0).setAlpha(s.translucido ? ALFA_COPA : 1);
       s.partes?.forEach((p) => p.destroy());
       s.partes = undefined;
       s.img.setVisible(true);

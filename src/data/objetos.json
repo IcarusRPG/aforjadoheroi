@@ -4,6 +4,7 @@
   "altura": 332,
   "pe": [-148, -100, 138, 0],
   "linhaY": 0,
+  "telhado": true,
   "animacao": [
    {
     "tipo": "fumaca",
@@ -23,6 +24,7 @@
   "altura": 368,
   "pe": [-135, -110, 136, 0],
   "linhaY": 0,
+  "telhado": true,
   "animacao": [
    {
     "tipo": "fumaca",
@@ -42,6 +44,7 @@
   "altura": 219,
   "pe": [-96, -66, 100, 0],
   "linhaY": 0,
+  "telhado": true,
   "animacao": [
    {
     "tipo": "fumaca",
@@ -60,13 +63,15 @@
   "largura": 352,
   "altura": 326,
   "pe": [-126, -98, 117, 0],
-  "linhaY": 0
+  "linhaY": 0,
+  "telhado": true
  },
  "padaria": {
   "largura": 498,
   "altura": 456,
   "pe": [-206, -137, 213, 0],
   "linhaY": 0,
+  "telhado": true,
   "animacao": [
    {
     "tipo": "fumaca",
@@ -92,6 +97,7 @@
   "altura": 459,
   "pe": [-225, -139, 224, -1],
   "linhaY": -1,
+  "telhado": true,
   "animacao": [
    {
     "tipo": "fumaca",
@@ -117,6 +123,7 @@
   "altura": 427,
   "pe": [-198, -128, 196, 0],
   "linhaY": 0,
+  "telhado": true,
   "animacao": [
    {
     "tipo": "fumaca",
@@ -129,13 +136,15 @@
   "largura": 190,
   "altura": 140,
   "pe": [-82, -42, 80, 0],
-  "linhaY": 0
+  "linhaY": 0,
+  "telhado": true
  },
  "barraca-vermelha": {
   "largura": 181,
   "altura": 155,
   "pe": [-74, -53, 67, 0],
   "linhaY": 0,
+  "telhado": true,
   "animacao": [
    {
     "tipo": "lanterna",
@@ -150,6 +159,7 @@
   "altura": 157,
   "pe": [-75, -53, 73, 0],
   "linhaY": 0,
+  "telhado": true,
   "animacao": [
    {
     "tipo": "lanterna",
@@ -164,6 +174,7 @@
   "altura": 157,
   "pe": [-64, -53, 64, 0],
   "linhaY": 0,
+  "telhado": true,
   "animacao": [
    {
     "tipo": "lanterna",
@@ -178,6 +189,7 @@
   "altura": 153,
   "pe": [-68, -52, 68, 0],
   "linhaY": 0,
+  "telhado": true,
   "animacao": [
    {
     "tipo": "lanterna",
