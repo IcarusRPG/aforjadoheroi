@@ -1,6 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { irAteMenu } from './ajudantes';
-import { f, falaCompleta, fecharBencao, naCena, proximo, semear, st, textoFala } from './fase6-ajuda';
+import { f, naCena, semear, st } from './fase6-ajuda';
+import { ateFala, entrar, noAto2, semSprites } from './fase8b-ajuda';
 
 /*
  * Fase 8B · 1: nenhuma imagem de cena mostra o mundo por cima ou por baixo.
@@ -9,48 +10,6 @@ import { f, falaCompleta, fecharBencao, naCena, proximo, semear, st, textoFala }
  * - Por cima de um mapa, enquanto uma imagem de cena está na tela, o canvas e o HUD somem (`mundo-oculto`)
  *   e o palco é opaco (celular deitado: o lado do diálogo fica escuro, nunca com o mapa).
  */
-
-const GUERREIRO = {
-  classe: 'guerreiro', nivel: 3, viuVideoForja: true,
-  atributosFinais: { FOR: 3, DES: 1, CON: 2, INT: 0, SAB: 1, CAR: 0 },
-  nivel3: { pericias: ['atletismo', 'iniciativa', 'intimidacao', 'vontade'], poderes: ['golpe-pesado', 'golpe-devastador'], atributo: null, presenca: null, voto: null },
-  equipado: { corpo: 'couraca-vigilia', maoPrincipal: 'reliquia-montante', maoSecundaria: 'ocupada' },
-};
-const BASE = ['fim_capitulo_02', 'par_caiu', 'forjado', 'fim_ato_1'];
-const MOM = ['invasao', 'templo', 'ruas', 'passagem', 'praca', 'arqueiros', 'bashmu', 'luz', 'interrogatorio', 'chuva', 'enterro', 'cancao'];
-
-export function noAto2(page: Page, parte: number, cena: string, flags: string[] = [], heroi: Record<string, unknown> = GUERREIRO, extra: Record<string, unknown> = {}) {
-  return semear(page, {
-    ato: 2, parte, momento: MOM[parte - 1], cena, modo: 'falas', local: { tela: 'capitulo' }, divindade: 'mentis',
-    flags: [...BASE, ...flags], pvAtual: 30, pmAtual: 9, ...extra,
-  }, { heroi });
-}
-export async function entrar(page: Page, url = './?test=1') {
-  await irAteMenu(page, url);
-  await page.getByRole('button', { name: 'Continuar' }).click();
-}
-/** Bênção, rolagem ou ação de tela por cima: espera ou fecha (sem tocar, que pularia falas). */
-export async function desimpedir(page: Page): Promise<boolean> {
-  await fecharBencao(page);
-  const rol = page.locator('.rolagem-seguir');
-  if (await rol.count()) { await rol.click().catch(() => undefined); await page.waitForTimeout(300); return true; }
-  if ((await st(page)).acao) { await page.waitForTimeout(250); return true; }
-  return false;
-}
-export async function ateFala(page: Page, trecho: string, passos = 120) {
-  for (let i = 0; i < passos; i++) {
-    if (await desimpedir(page)) continue;
-    await falaCompleta(page);
-    if (await desimpedir(page)) continue;
-    if ((await textoFala(page)).includes(trecho)) return;
-    await proximo(page);
-  }
-  throw new Error(`fala não apareceu: ${trecho}`);
-}
-/** Nenhum sprite à vista: nenhum figurante visível (os que existem estão escondidos). */
-export async function semSprites(page: Page) {
-  await expect.poll(async () => (await st(page)).figurantesVisiveis, { timeout: 10_000 }).toEqual([]);
-}
 
 test.beforeEach(({}, info) => { test.skip(info.project.name !== 'pixel-7' && !info.tags.includes('@layout'), 'só no pixel-7'); });
 

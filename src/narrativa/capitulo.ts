@@ -93,6 +93,11 @@ export interface Fala {
   efeitos?: Efeitos;
   /** Troca o fundo da cena nesta fala (com fade lento). */
   fundo?: string;
+  /**
+   * Fase 8B: troca a ilustração da cena nesta fala (crossfade de 0,6 s, zoom lento). `null` volta ao painel
+   * da cena (`cena.fundo`). Se a imagem não existir, o trecho fica no painel (com os figurantes).
+   */
+  ilustracao?: string | null;
   /** Mostra o cartão de ameaça (src/data/ameacas.json). */
   ameaca?: string;
   /** Falas do mesmo grupo aparecem no máximo `limite` vezes por cena (ex.: as boas ações do sermão). */
@@ -237,7 +242,16 @@ export interface Cena {
   rotas?: { requer?: Condicao; vai_para: string }[];
   /** Fase 8: sprites parados sobre o fundo (ver Figurante). */
   figurantes?: Figurante[];
+  /**
+   * Fase 8B: a ilustração da cena, no lugar do painel (`fundo`, que fica só para as transições e como
+   * fallback). Cada fala pode trocar com `ilustracao`.
+   */
+  ilustracao?: string;
+  /** Fase 8B: efeito desenhado por código por cima da imagem: brasas subindo (praça em chamas) ou garoa fina. */
+  efeito?: EfeitoCena;
 }
+
+export type EfeitoCena = 'brasas' | 'garoa';
 
 export interface Capitulo {
   id: string;

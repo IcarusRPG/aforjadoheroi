@@ -11,7 +11,7 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 
 | | Total |
 |---|---|
-| Textos lidos | 2202 |
+| Textos lidos | 2203 |
 | Flexões (lista 1) | 126 |
 | Flexões com par proibido (ERRO) | 0 |
 | Textos sem flexão com suspeita (lista 2) | 56 |
@@ -135,31 +135,31 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/capitulos/ato2.json:267**
   - herói: Rezar a Sólem por ela.
   - heroína: Rezar a Sólem por ele.
-- **src/data/capitulos/ato2.json:679** (lahamu)
-  - herói: Derruba o!
-  - heroína: Derruba a!
-- **src/data/capitulos/ato2.json:899** (bashmu)
+- **src/data/capitulos/ato2.json:684** (lahamu)
+  - herói: Derruba-o!
+  - heroína: Derruba-a!
+- **src/data/capitulos/ato2.json:906** (bashmu)
   - herói: Você não sabe com quem está lidando, garoto.
   - heroína: Você não sabe com quem está lidando, garota.
-- **src/data/capitulos/ato2.json:2558** (mae-aylin)
+- **src/data/capitulos/ato2.json:2588** (mae-aylin)
   - herói: Você a cobriu… obrigada.
   - heroína: Você o cobriu… obrigada.
-- **src/data/capitulos/ato2.json:2566** (mae-aylin)
+- **src/data/capitulos/ato2.json:2596** (mae-aylin)
   - herói: Você fechou os olhos dela…
   - heroína: Você fechou os olhos dele…
-- **src/data/capitulos/ato2.json:2574** (mae-aylin)
+- **src/data/capitulos/ato2.json:2604** (mae-aylin)
   - herói: Você rezou por ela…
   - heroína: Você rezou por ele…
-- **src/data/capitulos/ato2.json:2713** (pensamento)
+- **src/data/capitulos/ato2.json:2743** (pensamento)
   - herói: Você fica afastado. Se tivesse chegado antes, talvez Nyme ainda estivesse aqui.
   - heroína: Você fica afastada. Se tivesse chegado antes, talvez Lino ainda estivesse aqui.
-- **src/data/capitulos/ato2.json:2747** (osric)
+- **src/data/capitulos/ato2.json:2777** (osric)
   - herói: Viu o que ele fez com os draconatos?
   - heroína: Viu o que ela fez com os draconatos?
-- **src/data/capitulos/ato2.json:2778** (aylin)
+- **src/data/capitulos/ato2.json:2808** (aylin)
   - herói: Você não precisa ficar aí sozinho.
   - heroína: Você não precisa ficar aí sozinha.
-- **src/data/capitulos/ato2.json:2805**
+- **src/data/capitulos/ato2.json:2835**
   - herói: À noite, você volta sozinho aos túmulos. Não sabe como se despedir. Então, em voz baixa, começa a cantar.
   - heroína: À noite, você volta sozinha aos túmulos. Não sabe como se despedir. Então, em voz baixa, começa a cantar.
 - **src/data/capitulos/cap01.json:29**
@@ -180,49 +180,49 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/capitulos/cap01.json:192**
   - herói: A Nyme deu a vida pela vila.
   - heroína: O Lino deu a vida pela vila.
-- **src/data/capitulos/cap01.json:352**
+- **src/data/capitulos/cap01.json:341**
   - herói: A voz grave de Artho ecoa na sua cabeça: “Por que você está atrasado?” Você quase se vê de joelhos, esfregando o piso do templo como castigo.
   - heroína: A voz grave de Artho ecoa na sua cabeça: “Por que você está atrasada?” Você quase se vê de joelhos, esfregando o piso do templo como castigo.
-- **src/data/capitulos/cap01.json:364**
+- **src/data/capitulos/cap01.json:353**
   - herói: Distraído, você tropeça, quase cai… e recupera o ritmo.
   - heroína: Distraída, você tropeça, quase cai… e recupera o ritmo.
-- **src/data/capitulos/cap01.json:566**
+- **src/data/capitulos/cap01.json:555**
   - herói: Você se levanta devagar, coberto de lama, e vai até a Aylin.
   - heroína: Você se levanta devagar, coberta de lama, e vai até a Aylin.
-- **src/data/capitulos/cap01.json:582** (aylin)
+- **src/data/capitulos/cap01.json:571** (aylin)
   - herói: Você tá todo sujo de lama… e sangrando! A Nyme vai brigar com você.
   - heroína: Você tá toda suja de lama… e sangrando! O Lino vai brigar com você.
-- **src/data/capitulos/cap01.json:589** (aylin)
+- **src/data/capitulos/cap01.json:578** (aylin)
   - herói: Mas mesmo assim, não vou deixar a Nyme ficar muito perto de você!
   - heroína: Mas mesmo assim, não vou deixar o Lino ficar muito perto de você!
-- **src/data/capitulos/cap01.json:795**
+- **src/data/capitulos/cap01.json:784**
   - herói: O suor escorre pelo rosto, mas a pressa passou. Sim, você está atrasado. Muito atrasado. Mas hoje você tem um bom motivo.
   - heroína: O suor escorre pelo rosto, mas a pressa passou. Sim, você está atrasada. Muito atrasada. Mas hoje você tem um bom motivo.
-- **src/data/capitulos/cap01.json:855** (vo-hulda)
+- **src/data/capitulos/cap01.json:844** (vo-hulda)
   - herói: Ai, menino… o vento de madrugada levou três peças do meu varal. Um lençol, um lenço… e a camisa do meu velho. Você acha pra mim?
   - heroína: Ai, menina… o vento de madrugada levou três peças do meu varal. Um lençol, um lenço… e a camisa do meu velho. Você acha pra mim?
-- **src/data/capitulos/cap01.json:884** (vo-hulda)
+- **src/data/capitulos/cap01.json:873** (vo-hulda)
   - herói: Um lençol, um lenço e a camisa, menino. O vento não leva longe, não.
   - heroína: Um lençol, um lenço e a camisa, menina. O vento não leva longe, não.
-- **src/data/capitulos/cap01.json:924** (vo-hulda)
+- **src/data/capitulos/cap01.json:913** (vo-hulda)
   - herói: Você é um bom menino. Ele ia gostar de você.
   - heroína: Você é uma boa menina. Ele ia gostar de você.
-- **src/data/capitulos/cap01.json:1078** (osric)
+- **src/data/capitulos/cap01.json:1067** (osric)
   - herói: Thaelion! Atrasado de novo, não é? Se quiser, eu peso esse atraso pra você: duas horas, certinhas!
   - heroína: Liraen! Atrasada de novo, não é? Se quiser, eu peso esse atraso pra você: duas horas, certinhas!
-- **src/data/capitulos/cap01.json:1282** (kobanu)
+- **src/data/capitulos/cap01.json:1271** (kobanu)
   - herói: Correndo como sempre, garoto! Cuidado pra não tropeçar nas minhas abóboras!
   - heroína: Correndo como sempre, garota! Cuidado pra não tropeçar nas minhas abóboras!
-- **src/data/capitulos/cap01.json:1447** (kobanu)
+- **src/data/capitulos/cap01.json:1436** (kobanu)
   - herói: Você tentou, garoto. Isso conta.
   - heroína: Você tentou, garota. Isso conta.
-- **src/data/capitulos/cap01.json:1762** (dagna)
+- **src/data/capitulos/cap01.json:1751** (dagna)
   - herói: Pés não cortam, menino. Um dia você vai precisar de mais que uma bicuda.
   - heroína: Pés não cortam, menina. Um dia você vai precisar de mais que uma bicuda.
-- **src/data/capitulos/cap01.json:1792**
+- **src/data/capitulos/cap01.json:1781**
   - herói: “Meus pés bastam, obrigado.”
   - heroína: “Meus pés bastam, obrigada.”
-- **src/data/capitulos/cap01.json:1867** (aylin)
+- **src/data/capitulos/cap01.json:1856** (aylin)
   - herói: Obrigada de novo, Thaelion. E não esquece: a Nyme fica longe de você!
   - heroína: Obrigada de novo, Liraen. E não esquece: o Lino fica longe de você!
 - **src/data/capitulos/cap02.json:21**
@@ -469,11 +469,11 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - Sólem, Justar, Ardor, Expiria, Eternus, Mentis, Irae. Você reconhece todos.
 - **src/data/capitulos/ato1.json:715** — OK: o sol · _sozinho_
   - No fim do corredor, uma porta imensa, entalhada com padrões sagrados. No centro, um sol dourado brilha sozinho, como se esperasse por você.
-- **src/data/capitulos/ato2.json:420** — OK: Aylin · _sozinha, Você vê Artho_
+- **src/data/capitulos/ato2.json:422** — OK: Aylin · _sozinha, Você vê Artho_
   - Você vê Artho caído. E Aylin, sozinha, diante de Bashmu.
-- **src/data/capitulos/ato2.json:1009** — OK: o silêncio · _tão repentino_
+- **src/data/capitulos/ato2.json:1016** — OK: o silêncio · _tão repentino_
   - O silêncio que se segue é tão repentino que você ouve a própria respiração.
-- **src/data/capitulos/ato2.json:1303** — OK: o herói fala com Kusarikku · _vivo_
+- **src/data/capitulos/ato2.json:1314** — OK: o herói fala com Kusarikku · _vivo_
   - “Você ainda pode sair vivo daqui.”
 - **src/data/capitulos/cap01.json:33** — OK: "a salvo" é invariável · _está a salvo_
   - A Aylin está a salvo.
@@ -483,18 +483,18 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - A Aylin está a salvo.
 - **src/data/capitulos/cap01.json:122** — OK: "algo" · _Você notou algo_
   - Você notou algo estranho no trinco do chiqueiro.
-- **src/data/capitulos/cap01.json:202** (pensamento) — OK: gerúndio, sem gênero (pensamento do sonho) · _estou sonhando_
-  - Eu sei que estou sonhando. Sempre sei. E, mesmo assim, nunca consigo acordar antes do fim.
-- **src/data/capitulos/cap01.json:471** — OK: a cor · _vivo_
+- **src/data/capitulos/cap01.json:460** — OK: a cor · _vivo_
   - O Mirtilo não recua. Os pelos das costas se eriçam, os olhos acendem em vermelho vivo e o vapor escapa do focinho.
-- **src/data/capitulos/cap01.json:474** — OK: o Mirtilo · _está furioso_
+- **src/data/capitulos/cap01.json:463** — OK: o Mirtilo · _está furioso_
   - Agora ele está furioso.
-- **src/data/capitulos/cap01.json:781** — OK: um NPC (ele) · _fica em silêncio_
+- **src/data/capitulos/cap01.json:770** — OK: um NPC (ele) · _fica em silêncio_
   - Ele olha em volta, desconfiado, e fica em silêncio.
-- **src/data/capitulos/cap01.json:1038** — OK: "pelo" é preposição · _Você sobe pelo_
+- **src/data/capitulos/cap01.json:1027** — OK: "pelo" é preposição · _Você sobe pelo_
   - Você sobe pelo barril e alcança a camisa.
-- **src/data/capitulos/cap01.json:1321** — OK: o Kobanu · _fica em silêncio_
+- **src/data/capitulos/cap01.json:1310** — OK: o Kobanu · _fica em silêncio_
   - Kobanu fica em silêncio e baixa o chapéu.
+- **src/data/capitulos/cap01.json:1933** (pensamento) — OK: gerúndio, sem gênero (pensamento do sonho) · _estou sonhando_
+  - Eu sei que estou sonhando. Sempre sei. E, mesmo assim, nunca consigo acordar antes do fim.
 - **src/data/capitulos/cap02.json:266** — OK: o Artho · _velho_
   - O velho Artho está ali, a barba grisalha descendo pelo peito, apoiado no cajado.
 - **src/data/capitulos/cap02.json:664** — OK: piada: o herói finge ser o Artho · _sou o Artho_

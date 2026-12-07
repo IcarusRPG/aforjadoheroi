@@ -127,6 +127,9 @@ export function telaCapitulo(params?: unknown): Tela {
       figurantesVisiveis: [...document.querySelectorAll<HTMLElement>('.tela-capitulo .figurante')]
         .filter((f) => getComputedStyle(f).visibility === 'visible' && f.getBoundingClientRect().width > 0).map((f) => f.dataset.figurante),
       mundoOculto: mundoOculto(),
+      ilustracao: palco.ilustracao(),
+      efeito: palco.efeito(),
+      ilustracoesFaltando: palco.ilustracoesFaltando(),
       momento: getEstado().campanha.momento ?? null,
       parte: getEstado().campanha.parte,
       ato: getEstado().campanha.ato,

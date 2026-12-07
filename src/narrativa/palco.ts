@@ -19,7 +19,8 @@ import { botao, esperar, h } from '../core/ui';
 import { tocouBustoArtho } from '../segredos/ligar';
 import RETRATOS from '../data/retratos.json';
 import { efeitoMemoria, type ModoMemoria } from './memoria';
-import { atende, cenaGlobal, interpolar, type AcaoFala, type Cena, type Efeitos, type Escolha, type Fala, type Figurante, type Seguir } from './capitulo';
+import { atende, cenaGlobal, interpolar, type AcaoFala, type Cena, type EfeitoCena, type Efeitos, type Escolha, type Fala, type Figurante, type Seguir } from './capitulo';
+import { camadaEfeito } from './efeitos';
 import { mostrarRolagem } from './rolagem';
 import { turbo } from '../core/turbo';
 import { avisarPv } from '../core/numeros';
@@ -91,7 +92,8 @@ export function aplicarEfeitos(e: Efeitos | undefined): void {
  */
 export interface ContextoAcao {
   el: HTMLElement;
-  trocarFundo(id: string, lento?: boolean, corte?: boolean): void;
+  /** `ilustracao`: a imagem vira a ilustração da cena (zoom lento, sem figurantes). */
+  trocarFundo(id: string, lento?: boolean, corte?: boolean, ilustracao?: boolean): void;
   figurante(id: string): HTMLElement | null;
   /** A cena mudou ou o palco foi destruído: a ação deve parar. */
   cancelada(): boolean;
@@ -126,6 +128,10 @@ export interface Palco {
   digitando(): boolean;
   escolhasVisiveis(): string[];
   fundo(): string;
+  /** Fase 8B: a ilustração na tela (null: o painel ou nenhuma), o efeito por cima e as que faltaram. */
+  ilustracao(): string | null;
+  efeito(): EfeitoCena | null;
+  ilustracoesFaltando(): string[];
   bustoHeroi(): { visivel: boolean; expressao: string; aura: boolean };
   destruir(): void;
 }
@@ -197,8 +203,10 @@ export function criarPalco(o: OpcoesPalco): Palco {
   const brilho = h('div', { class: 'cena-brilho-alcapao', 'aria-hidden': 'true' });
   const flash = h('div', { class: 'cena-flash', 'aria-hidden': 'true' });
   const figurantes = h('div', { class: 'cena-figurantes', 'aria-hidden': 'true' });
+  /** Fase 8B: o efeito desenhado por cima da imagem (brasas, garoa). */
+  const efeitoEl = h('div', { class: 'cena-efeito', 'aria-hidden': 'true' });
   const el = h('div', { class: `palco-cena${o.sobreMapa ? ' sobre-mapa' : ''}` },
-    fundoA, fundoB, figurantes, brilho, h('div', { class: 'cena-veu' }), ameaca, painel, flash);
+    fundoA, fundoB, figurantes, efeitoEl, brilho, h('div', { class: 'cena-veu' }), ameaca, painel, flash);
 
   let destruido = false;
   let cena: Cena | null = null;
@@ -245,13 +253,19 @@ export function criarPalco(o: OpcoesPalco): Palco {
   function atualizarCamadas() {
     if (destruido) return;
     const semFundo = el.classList.contains('sem-fundo');
-    const sobrePainel = !semFundo && !!fundoVisivel && fundoVisivel === cena?.fundo;
+    // Uma ilustração pedida (e que existe) já esconde os figurantes, antes mesmo de a imagem carregar.
+    const ilustrando = !!ilustracaoPedida && !faltando.has(ilustracaoPedida);
+    const sobrePainel = !semFundo && !!fundoVisivel && fundoVisivel === cena?.fundo && !ilustrando;
     el.classList.toggle('sem-figurantes', !sobrePainel);
     const comImagem = (!semFundo && !!fundoAtual) || !!el.querySelector(CAMADAS_IMAGEM);
     el.classList.toggle('com-imagem', comImagem);
     marcarMundo(el, comImagem);
   }
-  function trocarFundo(id: string | undefined, lento = false, corte = false) {
+  /** Fase 8B: ilustrações que não existem (o trecho fica no painel); a ilustração pedida por último. */
+  const faltando = new Set<string>();
+  let ilustracaoPedida: string | null = null;
+  function trocarFundo(id: string | undefined, lento = false, corte = false, o: { ilustracao?: boolean; alternativa?: string } = {}) {
+    if (id && o.ilustracao && faltando.has(id)) return trocarFundo(o.alternativa, lento, corte);
     el.classList.toggle('sem-fundo', !id);
     atualizarCamadas();
     if (!id || id === fundoAtual) return;
@@ -260,19 +274,29 @@ export function criarPalco(o: OpcoesPalco): Palco {
     const pedido = ++pedidoFundo;
     const url = src(ASSETS.cena(id));
     void imagemPronta(url).then((ok) => {
-      if (!ok || pedido !== pedidoFundo || destruido) return;
+      if (pedido !== pedidoFundo || destruido) return;
+      if (!ok) {
+        // Fallback (Fase 8B): sem a ilustração, o trecho continua no painel da cena, como antes.
+        if (o.ilustracao) { faltando.add(id); fundoAtual = ''; if (o.alternativa) trocarFundo(o.alternativa, lento, corte); }
+        return;
+      }
       fundoVisivel = id;
       atualizarCamadas();
       const [visivel, outro] = fundoA.classList.contains('visivel') ? [fundoA, fundoB] : [fundoB, fundoA];
       outro.src = url;
       outro.dataset.cena = id;
-      outro.classList.toggle('lento', lento && !corte);
+      outro.classList.toggle('lento', lento && !corte && !o.ilustracao);
+      // Ilustração: crossfade de 0,6 s e o zoom lento (1,0 → 1,06) recomeçando nesta imagem.
+      outro.classList.remove('ilustracao');
+      void outro.offsetWidth;
+      outro.classList.toggle('ilustracao', !!o.ilustracao);
       // Corte seco: as duas imagens trocam sem transição (a anterior some na hora).
       fundoA.classList.toggle('corte', corte);
       fundoB.classList.toggle('corte', corte);
       if (primeira && !visivel.getAttribute('src')) {
         visivel.src = url;
         visivel.dataset.cena = id;
+        visivel.classList.toggle('ilustracao', !!o.ilustracao);
         visivel.classList.add('visivel');
         return;
       }
@@ -280,6 +304,24 @@ export function criarPalco(o: OpcoesPalco): Palco {
       requestAnimationFrame(ajustarFigurantes);
       visivel.classList.remove('visivel');
     });
+  }
+
+  /** Fase 8B: mostra a ilustração (ou volta ao painel da cena, com `null`); sem a imagem, fica no painel. */
+  function mostrarIlustracao(id: string | null | undefined, c: Cena) {
+    ilustracaoPedida = id ?? null;
+    if (!id) return trocarFundo(c.fundo, true);
+    trocarFundo(id, false, false, { ilustracao: true, alternativa: c.fundo });
+  }
+
+  /** O efeito por cima da imagem; o mesmo efeito na cena seguinte continua sem recomeçar. */
+  let efeitoAtual: EfeitoCena | null = null;
+  function mostrarEfeito(e: EfeitoCena | null | undefined) {
+    const novo = e ?? null;
+    if (novo === efeitoAtual) return;
+    efeitoAtual = novo;
+    const camada = camadaEfeito(novo);
+    efeitoEl.replaceChildren(...(camada ? [camada] : []));
+    efeitoEl.dataset.efeito = novo ?? '';
   }
 
   function quemFala(f: Fala): { nome: string | null; classe: string } {
@@ -695,7 +737,10 @@ export function criarPalco(o: OpcoesPalco): Palco {
   for (const f of [fundoA, fundoB]) f.addEventListener('load', () => requestAnimationFrame(ajustarFigurantes));
   const ctxAcao: ContextoAcao = {
     el,
-    trocarFundo: (id, lento = false, corte = false) => trocarFundo(id, lento, corte),
+    trocarFundo: (id, lento = false, corte = false, ilustracao = false) => {
+      ilustracaoPedida = ilustracao ? id : null;
+      trocarFundo(id, lento, corte, { ilustracao, alternativa: cena?.fundo });
+    },
     figurante: (id) => figurantes.querySelector<HTMLElement>(`[data-figurante="${id}"]`),
     cancelada: () => destruido,
     esconderPainel: (sim) => painel.classList.toggle('oculto-acao', sim),
@@ -771,7 +816,13 @@ export function criarPalco(o: OpcoesPalco): Palco {
     ameaca.hidden = true;
     ameaca.classList.remove('entrou');
     limparEscolhas();
-    trocarFundo(c.fundo);
+    // Fase 8B: a ilustração da cena entra no lugar do painel (no modo escolhas, a da última fala que trocou).
+    const ilustracaoInicial = modo === 'escolhas'
+      ? [...c.falas].reverse().find((f) => f.ilustracao !== undefined && atende(f.requer))?.ilustracao ?? c.ilustracao
+      : c.ilustracao;
+    if (ilustracaoInicial) mostrarIlustracao(ilustracaoInicial, c);
+    else { ilustracaoPedida = null; trocarFundo(c.fundo); }
+    mostrarEfeito(c.efeito);
     montarFigurantes(c.figurantes);
     // Fase 8: o que uma ação deixou na tela até o fim da cena (o preto do fim, o brilho da cura).
     for (const n of el.querySelectorAll('.acao-fica')) n.remove();
@@ -804,7 +855,8 @@ export function criarPalco(o: OpcoesPalco): Palco {
           if (f.limite && grupos[f.grupo] > f.limite) continue;
         }
         aplicarEfeitos(f.efeitos);
-        if (f.fundo) trocarFundo(f.fundo, !f.corte, f.corte);
+        if (f.fundo) { ilustracaoPedida = null; trocarFundo(f.fundo, !f.corte, f.corte); }
+        if (f.ilustracao !== undefined) mostrarIlustracao(f.ilustracao, c);
         if (f.ameaca) mostrarAmeaca(f.ameaca);
         await efeitosDaFala(f);
         // Fase 8: a ação de tela (abertura, imagem, corte para preto, cura, reação, canção); sem texto, só ela.
@@ -838,6 +890,9 @@ export function criarPalco(o: OpcoesPalco): Palco {
     digitando: () => digitando,
     escolhasVisiveis: () => [...escolhas.querySelectorAll('.cena-escolha')].map((b) => b.querySelector('.escolha-texto')?.textContent ?? b.textContent ?? ''),
     fundo: () => fundoAtual,
+    ilustracao: () => (ilustracaoPedida && fundoVisivel === ilustracaoPedida ? ilustracaoPedida : null),
+    efeito: () => efeitoAtual,
+    ilustracoesFaltando: () => [...faltando],
     /** Busto do herói na tela: visível e a expressão ("normal", "choque"…), e a aura. */
     bustoHeroi: () => ({ visivel: !bustoHeroi.hidden && !bustos.hidden, expressao: bustoHeroi.dataset.expressao ?? 'normal', aura: bustoHeroi.classList.contains('aura') }),
     destruir() {

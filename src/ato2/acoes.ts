@@ -11,6 +11,7 @@ import { perguntarReacao } from '../core/reacao';
 import { rolar, rolarD20 } from '../core/dados';
 import { PERICIAS, bonusPericia } from '../core/pericias';
 import TEMPOS from '../data/ato2/cancao-tempos.json';
+import { brasas } from '../narrativa/efeitos';
 
 /**
  * Fase 8 · as ações de tela do Ato II (a chave `acao` das falas em src/data/capitulos/ato2.json):
@@ -40,21 +41,6 @@ async function esperarAte(ms: number, parar: () => boolean): Promise<void> {
     if (parar()) return;
     await esperar(Math.min(80, fim - performance.now()));
   }
-}
-
-/** Brasas subindo (partículas em CSS); com animações reduzidas, poucas e lentas. */
-function brasas(n = animacoesReduzidas() ? 6 : 26): HTMLElement {
-  const camada = h('div', { class: 'a2-brasas', 'aria-hidden': 'true' });
-  for (let i = 0; i < n; i++) {
-    const b = h('span', { class: 'a2-brasa' });
-    b.style.left = `${Math.random() * 100}%`;
-    b.style.animationDelay = `${-Math.random() * 6}s`;
-    b.style.animationDuration = `${4 + Math.random() * 4}s`;
-    b.style.setProperty('--deriva', `${(Math.random() - 0.5) * 80}px`);
-    b.style.setProperty('--tam', `${2 + Math.random() * 4}px`);
-    camada.append(b);
-  }
-  return camada;
 }
 
 let estadoAcao: { tipo: string; passo?: number; legenda?: string; imagem?: string; verso?: string | null; pular?: boolean } | null = null;
@@ -122,7 +108,7 @@ registrarAcao('imagem', async (a, ctx) => {
   await esperarAte(dur(ms), () => ctx.cancelada());
   timers.forEach((t) => window.clearTimeout(t));
   // `fica`: a imagem vira o fundo da cena (a cura de Artho, o juramento na chuva).
-  if (a.fica) ctx.trocarFundo(cena, false, true);
+  if (a.fica) ctx.trocarFundo(cena, false, true, true);
   camada.classList.remove('visivel');
   await esperar(dur(500));
   camada.remove();

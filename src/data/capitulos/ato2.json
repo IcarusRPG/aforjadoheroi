@@ -313,6 +313,8 @@
     {
       "id": "a2m5-praca",
       "fundo": "praca-fulmun",
+      "ilustracao": "cena-praca-chegada",
+      "efeito": "brasas",
       "musica": null,
       "figurantes": [
         {
@@ -446,6 +448,7 @@
         {
           "quem": "kusarikku",
           "texto": "Olha só. Um filhote saindo da toca.",
+          "ilustracao": "cena-praca-kusarikku",
           "expressao": "riso"
         },
         {
@@ -579,6 +582,8 @@
     {
       "id": "a2m6-arqueiros",
       "fundo": "praca-fulmun",
+      "ilustracao": "cena-praca-arqueiros",
+      "efeito": "brasas",
       "figurantes": [
         {
           "id": "artho",
@@ -676,7 +681,7 @@
       "falas": [
         {
           "quem": "lahamu",
-          "texto": "Derruba {o|a}!",
+          "texto": "Derruba-{o|a}!",
           "som": "flecha",
           "ambiente": {
             "som": "multidao",
@@ -799,6 +804,8 @@
     {
       "id": "a2m7-bashmu",
       "fundo": "praca-fulmun",
+      "ilustracao": "cena-praca-bashmu",
+      "efeito": "brasas",
       "figurantes": [
         {
           "id": "artho",
@@ -1024,6 +1031,7 @@
     {
       "id": "a2m8-artho",
       "fundo": "praca-fulmun",
+      "efeito": "brasas",
       "musica": null,
       "figurantes": [
         {
@@ -1168,9 +1176,8 @@
         {
           "quem": "aylin",
           "texto": "Atrás de você!",
-          "expressao": "espanto",
-          "fundo": "praca-fulmun",
-          "corte": true
+          "ilustracao": "cena-praca-alerta",
+          "expressao": "espanto"
         },
         {
           "texto": "",
@@ -1180,6 +1187,7 @@
         },
         {
           "texto": "Você se vira no último instante e intercepta o golpe. Um segundo movimento acerta o pulso dele, e o machado voa longe.",
+          "ilustracao": "cena-praca-desarme",
           "requer": {
             "flag": "reacao_kusarikku:sucesso"
           },
@@ -1187,6 +1195,7 @@
         },
         {
           "texto": "O golpe te acerta de raspão, mas a sua resposta vem mais rápida.",
+          "ilustracao": "cena-praca-desarme",
           "requer": {
             "flag": "reacao_kusarikku:falha"
           },
@@ -1200,6 +1209,8 @@
     {
       "id": "a2m9-interrogatorio",
       "fundo": "praca-fulmun",
+      "ilustracao": "cena-praca-interrogatorio",
+      "efeito": "brasas",
       "figurantes": [
         {
           "id": "artho",
@@ -1322,6 +1333,8 @@
     {
       "id": "a2m9-intimidou",
       "fundo": "praca-fulmun",
+      "ilustracao": "cena-praca-interrogatorio",
+      "efeito": "brasas",
       "figurantes": [
         {
           "id": "artho",
@@ -1414,6 +1427,8 @@
     {
       "id": "a2m9-intimidou-falhou",
       "fundo": "praca-fulmun",
+      "ilustracao": "cena-praca-interrogatorio",
+      "efeito": "brasas",
       "figurantes": [
         {
           "id": "artho",
@@ -1506,6 +1521,8 @@
     {
       "id": "a2m9-negociou",
       "fundo": "praca-fulmun",
+      "ilustracao": "cena-praca-interrogatorio",
+      "efeito": "brasas",
       "figurantes": [
         {
           "id": "artho",
@@ -1598,6 +1615,8 @@
     {
       "id": "a2m9-negociou-falhou",
       "fundo": "praca-fulmun",
+      "ilustracao": "cena-praca-interrogatorio",
+      "efeito": "brasas",
       "figurantes": [
         {
           "id": "artho",
@@ -1690,6 +1709,8 @@
     {
       "id": "a2m9-leu",
       "fundo": "praca-fulmun",
+      "ilustracao": "cena-praca-interrogatorio",
+      "efeito": "brasas",
       "figurantes": [
         {
           "id": "artho",
@@ -1782,6 +1803,8 @@
     {
       "id": "a2m9-leu-falhou",
       "fundo": "praca-fulmun",
+      "ilustracao": "cena-praca-interrogatorio",
+      "efeito": "brasas",
       "figurantes": [
         {
           "id": "artho",
@@ -1874,6 +1897,8 @@
     {
       "id": "a2m9-informacao",
       "fundo": "praca-fulmun",
+      "ilustracao": "cena-praca-interrogatorio",
+      "efeito": "brasas",
       "figurantes": [
         {
           "id": "artho",
@@ -1977,6 +2002,7 @@
     {
       "id": "a2m10-chuva",
       "fundo": "praca-fulmun-chuva",
+      "ilustracao": "cena-praca-prisioneiros",
       "musica": null,
       "visual": "chuva",
       "figurantes": [
@@ -2109,6 +2135,7 @@
     {
       "id": "a2m10-executados",
       "fundo": "praca-fulmun-chuva",
+      "ilustracao": "cena-praca-prisioneiros",
       "visual": "chuva",
       "figurantes": [
         {
@@ -2233,6 +2260,7 @@
     {
       "id": "a2m10-julgados",
       "fundo": "praca-fulmun-chuva",
+      "ilustracao": "cena-praca-julgados",
       "visual": "chuva",
       "figurantes": [
         {
@@ -2345,6 +2373,7 @@
     {
       "id": "a2m10-libertados",
       "fundo": "praca-fulmun-chuva",
+      "ilustracao": "cena-praca-libertados",
       "visual": "chuva",
       "figurantes": [
         {
@@ -2456,6 +2485,7 @@
     {
       "id": "a2m10-mae",
       "fundo": "praca-fulmun-chuva",
+      "ilustracao": "cena-chuva-eliz",
       "visual": "chuva",
       "figurantes": [
         {
