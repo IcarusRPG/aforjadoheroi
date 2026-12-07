@@ -24,7 +24,11 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = process.argv[2] || process.env.FDG_DIR || 'C:\\Users\\AdamPauloCarrijoNeve\\Documents\\FdG';
+// `--so <seção>` roda só uma seção (bustos, cenas, ruas, batalha, sprites, icone, musicas, praca8b).
+const ARGS = process.argv.slice(2);
+const iSo = ARGS.indexOf('--so');
+const SO = iSo >= 0 ? ARGS.splice(iSo, 2)[1] : null;
+const SRC = ARGS[0] || process.env.FDG_DIR || 'C:\\Users\\AdamPauloCarrijoNeve\\Documents\\FdG';
 const OUT = path.join(ROOT, 'public', 'assets');
 const ALTURA = 887;
 const XF = 24;
@@ -201,11 +205,26 @@ async function musicas() {
   }
 }
 
-console.log('Bustos'); await bustos();
-console.log('Cenas e fundos'); await cenas();
-console.log('Ruas em chamas'); await ruas();
-console.log('Batalha'); await batalha();
-console.log('Sprites'); await sprites();
-console.log('Ícone'); await icone();
-console.log('Músicas'); await musicas();
+/* ---------- Fase 8B: as cenas ilustradas da praça e o busto da Éliz com medo ---------- */
+// Mesmo tratamento das cenas do Ato II (WebP q82) e dos bustos (WebP q85, 768 px). A que faltar fica no
+// fallback do jogo: aquele trecho continua com o painel da praça e os sprites.
+const CENAS_PRACA = [
+  'cena-praca-chegada', 'cena-praca-kusarikku', 'cena-praca-arqueiros', 'cena-praca-bashmu', 'cena-praca-alerta',
+  'cena-praca-desarme', 'cena-praca-interrogatorio', 'cena-praca-prisioneiros', 'cena-praca-julgados',
+  'cena-praca-libertados', 'cena-chuva-eliz',
+];
+async function praca8b() {
+  for (const c of CENAS_PRACA) await webp(img('cenas', `${c}.png`), path.join(OUT, 'img', 'cenas', `${c}.webp`), { qualidade: 82 });
+  await webp(img('portraits', 'npc-mae-aylin-medo.png'), path.join(OUT, 'img', 'retratos', 'npc-mae-aylin-medo.webp'), { largura: 768 });
+}
+
+const SECOES = {
+  bustos: ['Bustos', bustos], cenas: ['Cenas e fundos', cenas], ruas: ['Ruas em chamas', ruas], batalha: ['Batalha', batalha],
+  sprites: ['Sprites', sprites], icone: ['Ícone', icone], musicas: ['Músicas', musicas], praca8b: ['Praça ilustrada (Fase 8B)', praca8b],
+};
+for (const [id, [titulo, fn]] of Object.entries(SECOES)) {
+  if (SO && SO !== id) continue;
+  console.log(titulo);
+  await fn();
+}
 console.log(faltando.length ? `\nFaltaram (com fallback):\n  ${faltando.join('\n  ')}` : '\nNada faltou.');

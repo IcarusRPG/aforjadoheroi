@@ -1100,6 +1100,10 @@
     "npc-mae-aylin-luto": {
       "arquivo": "img/retratos/npc-mae-aylin-luto.webp",
       "olhaPara": "direita"
+    },
+    "npc-mae-aylin-medo": {
+      "arquivo": "img/retratos/npc-mae-aylin-medo.webp",
+      "olhaPara": "direita"
     }
   }
 }
