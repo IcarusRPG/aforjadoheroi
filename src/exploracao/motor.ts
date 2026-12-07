@@ -7,6 +7,7 @@ import { caixaDoContorno, mascaraRecorte } from './recorte';
 import { Cenario } from './cenario';
 import type { ObjetoMontado } from './montagem';
 import { DIRECOES, type DadosMapa, type Direcao } from './tipos';
+import { direcaoDoVetor, ehOposta, HistereseDirecao } from './direcao';
 
 /**
  * Motor de exploração reutilizável (Phaser 3): mapa de fundo, herói andando em 4 direções, colisões por
@@ -142,6 +143,9 @@ export function criarMotor(o: OpcoesMotor): Promise<Motor> {
     let fatorZoom = 1;
     let bloqueado = false;
     let direcao: Direcao = mapa.inicio.direcao;
+    const histerese = new HistereseDirecao();
+    /** O herói andava pelo controle no quadro anterior (saindo do parado, a direção vale na hora). */
+    let andandoAntes = false;
     let proximo: string | null = null;
     const dentroDe = new Set<string>();
     let debugLigado = o.debugInicial;
@@ -350,7 +354,7 @@ export function criarMotor(o: OpcoesMotor): Promise<Motor> {
             const dx = x - heroi.x;
             const dy = y - heroi.y;
             if (Math.hypot(dx, dy) < 2) return ok();
-            direcao = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'esquerda' : 'direita') : dy < 0 ? 'cima' : 'baixo';
+            direcao = direcaoDoVetor(dx, dy);
             movendoPorScript = true;
             animar(true);
             this.tweens.add({
@@ -371,7 +375,7 @@ export function criarMotor(o: OpcoesMotor): Promise<Motor> {
                 const dy = p.y - heroi.y;
                 const dist = Math.hypot(dx, dy);
                 if (dist < 1) return ok();
-                direcao = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'esquerda' : 'direita') : dy < 0 ? 'cima' : 'baixo';
+                direcao = direcaoDoVetor(dx, dy);
                 heroi.anims.timeScale = 1;
                 animar(true);
                 this.tweens.add({ targets: heroi, x: p.x, y: p.y, duration: (dist / velocidade) * 1000, ease: 'Linear', onComplete: () => ok() });
@@ -498,7 +502,10 @@ export function criarMotor(o: OpcoesMotor): Promise<Motor> {
           const v = o.entrada();
           const forca = Math.hypot(v.x, v.y);
           if (forca > 0.05) {
-            direcao = Math.abs(v.x) > Math.abs(v.y) ? (v.x < 0 ? 'esquerda' : 'direita') : v.y < 0 ? 'cima' : 'baixo';
+            // Fase 8A: prioridade horizontal (lado se |x| ≥ 0,6·|y|) e histerese de 120 ms (src/exploracao/direcao.ts).
+            const alvo = direcaoDoVetor(v.x, v.y);
+            direcao = histerese.passo(direcao, alvo, performance.now(), !andandoAntes || ehOposta(direcao, alvo));
+            andandoAntes = true;
             const dx = v.x * velocidade * dt;
             const dy = v.y * velocidade * dt;
             const camadas = mapa.colisoes;
@@ -509,9 +516,10 @@ export function criarMotor(o: OpcoesMotor): Promise<Motor> {
             animar(true);
             heroi.anims.timeScale = Math.max(0.6, forca);
           } else {
+            andandoAntes = false;
             animar(false);
           }
-        }
+        } else andandoAntes = false;
         heroi.setDepth(heroi.y);
         atualizarProfundidade();
         avaliarAreas();

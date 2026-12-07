@@ -87,6 +87,37 @@ function separarVistas(img, tira = false) {
   };
 }
 
+/** Espelho horizontal de uma vista. */
+function espelhar(v) {
+  const r = nova(v.w, v.h);
+  for (let y = 0; y < v.h; y++) for (let x = 0; x < v.w; x++) {
+    const a = idx(v, x, y), b = idx(r, v.w - 1 - x, y);
+    for (let c = 0; c < 4; c++) r.d[b + c] = v.d[a + c];
+  }
+  return r;
+}
+
+/** Diferença entre duas vistas centradas na horizontal e alinhadas pelos pés (opacidade e cor). */
+function diferenca(a, b) {
+  const w = Math.max(a.w, b.w), h = Math.max(a.h, b.h);
+  const px = (v, x, y) => {
+    const vx = x - Math.floor((w - v.w) / 2), vy = y - (h - v.h);
+    if (vx < 0 || vy < 0 || vx >= v.w || vy >= v.h) return null;
+    const i = idx(v, vx, vy);
+    return v.d[i + 3] ? i : null;
+  };
+  let d = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = px(a, x, y), j = px(b, x, y);
+    if ((i === null) !== (j === null)) d += 255;
+    else if (i !== null) d += (Math.abs(a.d[i] - b.d[j]) + Math.abs(a.d[i + 1] - b.d[j + 1]) + Math.abs(a.d[i + 2] - b.d[j + 2])) / 3;
+  }
+  return d;
+}
+
+/** A vista "direita" olha para o mesmo lado que a "esquerda" (parece mais com ela do que com o espelho dela)? */
+const olhaParaOMesmoLado = (esquerda, direita) => diferenca(esquerda, direita) < diferenca(espelhar(esquerda), direita);
+
 /** 5–7. Monta os 4 quadros de uma direção. */
 function quadrosDaDirecao(v, direcao) {
   const ox = Math.floor((QUADRO - v.w) / 2);
@@ -150,6 +181,13 @@ async function processar(arquivo) {
   const ordem = ORDEM_ESPECIAL[nome] ?? (tira ? ORDEM_TIRA : ORDEM_PADRAO);
   const recortar = separarVistas(img, tira);
   const brutas = DIRECOES.map((d) => recortar(ordem[d][0], ordem[d][1], nome));
+  // Fase 8A: em 15 tiras de classe (Araké m/f e Ayoran f) a vista "direita" veio desenhada olhando para a
+  // ESQUERDA (uma cópia da esquerda): andando para a direita, o herói andava de costas. Se a direita se
+  // parece mais com a esquerda do que com o espelho dela, a direita passa a ser o espelho da esquerda.
+  if (olhaParaOMesmoLado(brutas[1], brutas[2])) {
+    brutas[2] = espelhar(brutas[1]);
+    avisos.push(`${nome}: a vista "direita" olhava para a esquerda; usei o espelho da esquerda`);
+  }
   // 3. Escala única: a vista mais alta fica com 46 px (e nenhuma passa da largura do quadro).
   const altMax = Math.max(...brutas.map((v) => v.h));
   const largMax = Math.max(...brutas.map((v) => v.w));

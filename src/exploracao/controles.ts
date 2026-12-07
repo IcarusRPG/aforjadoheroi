@@ -21,6 +21,9 @@ export interface OpcoesControles {
   teclaPular?: string;
 }
 
+/** Raio (0 a 1) do centro do joystick que não anda. */
+export const ZONA_MORTA = 0.15;
+
 const TECLAS: Record<string, [number, number]> = {
   ArrowUp: [0, -1], KeyW: [0, -1],
   ArrowDown: [0, 1], KeyS: [0, 1],
@@ -131,7 +134,8 @@ export class Controles {
     let dy = (e.clientY - (r.top + raio)) / raio;
     const d = Math.hypot(dx, dy);
     if (d > 1) { dx /= d; dy /= d; }
-    this.joy = d < 0.18 ? { x: 0, y: 0 } : { x: dx, y: dy };
+    // Fase 8A: zona morta de 15% no centro (o herói não "treme" de direção com o dedo parado).
+    this.joy = d < ZONA_MORTA ? { x: 0, y: 0 } : { x: dx, y: dy };
     this.pino.style.transform = `translate(${dx * raio * 0.55}px, ${dy * raio * 0.55}px)`;
   }
 

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { claramenteHorizontal, HistereseDirecao } from './direcao';
 import { cantosLaje, centroLaje, colunas, ehQuebrada, lajeEm, linhas, type GradeLajes } from './grade';
 
 export type { GradeLajes } from './grade';
@@ -200,6 +201,8 @@ export function criarMotorLateral(o: OpcoesLateral): Promise<MotorLateral> {
         const heroi = this.add.sprite(o.inicio.x, o.inicio.y, 'heroi', 0).setOrigin(0.5, 0.98);
         let x = o.inicio.x, y = o.inicio.y, z = 0, vz = 0, vx = 0;
         let direcao: 'esquerda' | 'direita' | 'frente' = 'frente';
+        const histerese = new HistereseDirecao<'esquerda' | 'direita' | 'frente'>();
+        let ultimoLado: 'esquerda' | 'direita' = 'direita';
         let bloqueado = false;
         let fatorVel = 1;
         let fatorPulo = 1;
@@ -448,8 +451,15 @@ export function criarMotorLateral(o: OpcoesLateral): Promise<MotorLateral> {
               z += vz * dt;
               if (z <= 0) { z = 0; vz = 0; }
             }
-            if (Math.abs(e.x) > 0.05 && !noAr) direcao = e.x < 0 ? 'esquerda' : 'direita';
-            else if (!noAr && Math.abs(e.y) < 0.05) direcao = 'frente';
+            // Fase 8A: andando, sempre de lado (a frente só parado; as costas nunca). A troca de lado é na
+            // hora saindo da frente ou com o movimento claramente horizontal (|x| ≥ 0,6·|y|); quase na
+            // vertical (o dedo perto do meio do joystick), só depois de 120 ms, para não piscar.
+            if (Math.abs(e.x) > 0.05 && !noAr) {
+              const alvo = e.x < 0 ? 'esquerda' : 'direita';
+              direcao = histerese.passo(direcao, alvo, performance.now(), direcao === 'frente' || claramenteHorizontal(e.x, e.y));
+            } else if (!noAr && Math.abs(e.y) < 0.05) { direcao = 'frente'; histerese.zerar(); }
+            else if (!noAr && direcao === 'frente') direcao = ultimoLado; // só na vertical: de lado também
+            if (direcao !== 'frente') ultimoLado = direcao;
           }
           const minX = Math.max(lim[0] + 40, parede ?? -Infinity);
           // Fase 6D: tentou passar da parede invisível (o alcapão conta as batidas).
