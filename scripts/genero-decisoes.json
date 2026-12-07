@@ -49,6 +49,7 @@
     { "arquivo": "src/data/capitulos/ato2.json", "trecho": "O silêncio que se segue é tão repentino", "motivo": "o silêncio" },
     { "arquivo": "src/data/capitulos/ato2.json", "trecho": "Você ainda pode sair vivo daqui", "motivo": "o herói fala com Kusarikku" },
     { "arquivo": "src/data/compendio.json", "trecho": "fica desequilibrado. É a hora de atacar", "motivo": "Kusarikku (Bestiário)" },
-    { "arquivo": "src/data/compendio.json", "trecho": "Sozinho, erra mais", "motivo": "Lahmu (Bestiário)" }
+    { "arquivo": "src/data/compendio.json", "trecho": "Sozinho, erra mais", "motivo": "Lahmu (Bestiário)" },
+    { "arquivo": "src/data/capitulos/cap01.json", "trecho": "Eu sei que estou sonhando", "motivo": "gerúndio, sem gênero (pensamento do sonho)" }
   ]
 }

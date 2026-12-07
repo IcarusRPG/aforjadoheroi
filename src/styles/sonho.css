@@ -17,19 +17,20 @@
 .tela-sonho.pronto .sonho-palco { opacity: 1; }
 .sonho-palco canvas { display: block; touch-action: none; }
 
-.sonho-carregando {
+/* Fase 8A: o branco da intro (sem "Você adormece…") se desfaz no mapa do sonho. */
+.sonho-branco {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  font-family: var(--fonte-titulo);
-  font-size: clamp(1rem, 3.5vw, 1.4rem);
-  letter-spacing: 0.08em;
-  color: var(--marmore-suave);
+  z-index: 5;
+  background: #fffaf0;
   pointer-events: none;
-  transition: opacity 0.8s ease;
+  transition: opacity 1.2s ease;
 }
-.tela-sonho.pronto .sonho-carregando { opacity: 0; }
+.tela-sonho.pronto .sonho-branco { opacity: 0; }
+/* Os pensamentos do herói na chegada, por cima do mapa parado. */
+.sonho-falas { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.tela-sonho.com-palco .sonho-falas { pointer-events: auto; }
+.tela-sonho.com-palco .joystick, .tela-sonho.com-palco .btn-interagir, .tela-sonho.com-palco .sonho-hud { opacity: 0; pointer-events: none; }
 
 /* ---------- HUD ---------- */
 .sonho-hud {

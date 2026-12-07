@@ -162,10 +162,10 @@ export function telaIntroFullmun(): Tela {
     if (saindo) return;
     saindo = true;
     limparTimers();
-    // Fade lento para o branco e o sonho.
+    // Fade para o branco (~1,2 s) e o sonho, que se desfaz do branco para o mapa.
     clarao.classList.add('visivel');
-    audio.pararMusica(1600);
-    await esperar(2200);
+    audio.pararMusica(1200);
+    await esperar(1300);
     audio.volumeRelativo(1);
     void irPara('sonho', undefined, { som: false, duracao: 0 });
   }

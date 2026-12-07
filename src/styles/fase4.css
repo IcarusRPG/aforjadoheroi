@@ -249,7 +249,7 @@
 .intro-fullmun-busto[hidden] { display: none; }
 .intro-fullmun-pular { position: absolute; z-index: 3; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
 /* Fim da intro: fade lento para o branco do sonho. */
-.intro-fullmun-preto { position: absolute; inset: 0; z-index: 4; background: #fffaf0; opacity: 0; pointer-events: none; transition: opacity 2s ease; }
+.intro-fullmun-preto { position: absolute; inset: 0; z-index: 4; background: #fffaf0; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
 .intro-fullmun-preto.visivel { opacity: 1; }
 /* Celular (retrato ou paisagem baixa): busto em cima do texto, menor; coluna de até 34 caracteres. */
 @media (max-width: 700px), (max-height: 520px) {

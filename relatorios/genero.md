@@ -11,11 +11,11 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 
 | | Total |
 |---|---|
-| Textos lidos | 2188 |
+| Textos lidos | 2202 |
 | Flexões (lista 1) | 126 |
 | Flexões com par proibido (ERRO) | 0 |
-| Textos sem flexão com suspeita (lista 2) | 55 |
-| — conferidos e OK | 35 |
+| Textos sem flexão com suspeita (lista 2) | 56 |
+| — conferidos e OK | 36 |
 | — **REVISAR** | 20 |
 | **Correções feitas nesta revisão** | 11 |
 
@@ -49,7 +49,7 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - Filho das Águas
 - **src/data/textos.json:249** — **REVISAR** · _está sendo forjado_
   - O {ato} está sendo forjado.
-- **src/data/textos.json:632** — **REVISAR** · _Estava jogando_
+- **src/data/textos.json:631** — **REVISAR** · _Estava jogando_
   - Estava jogando à meia-noite.
 - **src/regras/nivel3.ts:135** — **REVISAR** · _Escolhido_
   - Escolhido uma vez aqui; você diz qual atributo.
@@ -78,13 +78,13 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 
 ## Lista 1: cada flexão, nas duas versões
 
-- **src/data/caderno.json:100**
+- **src/data/caderno.json:101**
   - herói: Salvei a Aylin de um porco azul. Atrasado de novo, mas valeu a pena.
   - heroína: Salvei a Aylin de um porco azul. Atrasada de novo, mas valeu a pena.
-- **src/data/caderno.json:104**
+- **src/data/caderno.json:105**
   - herói: "Quando você estiver pronto." Pronto pra quê, Artho?
   - heroína: "Quando você estiver pronta." Pronta pra quê, Artho?
-- **src/data/caderno.json:109**
+- **src/data/caderno.json:110**
   - herói: Sólem. Eu fui ouvido.
   - heroína: Sólem. Eu fui ouvida.
 - **src/data/capitulos/ato1.json:30**
@@ -124,14 +124,14 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - herói: Ah, meu menino… Deixe a velha aqui, vá! Leve isto.
   - heroína: Ah, minha menina… Deixe a velha aqui, vá! Leve isto.
 - **src/data/capitulos/ato2.json:242**
-  - herói: Chamou a. Primeiro baixo. Depois, com desespero. Nenhuma resposta veio.
-  - heroína: Chamou o. Primeiro baixo. Depois, com desespero. Nenhuma resposta veio.
+  - herói: Chamou-a. Primeiro baixo. Depois, com desespero. Nenhuma resposta veio.
+  - heroína: Chamou-o. Primeiro baixo. Depois, com desespero. Nenhuma resposta veio.
 - **src/data/capitulos/ato2.json:253**
   - herói: Fechar os olhos dela.
   - heroína: Fechar os olhos dele.
 - **src/data/capitulos/ato2.json:260**
-  - herói: Cobrir a com a sua capa.
-  - heroína: Cobrir o com a sua capa.
+  - herói: Cobri-la com a sua capa.
+  - heroína: Cobri-lo com a sua capa.
 - **src/data/capitulos/ato2.json:267**
   - herói: Rezar a Sólem por ela.
   - heroína: Rezar a Sólem por ele.
@@ -180,49 +180,49 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/capitulos/cap01.json:192**
   - herói: A Nyme deu a vida pela vila.
   - heroína: O Lino deu a vida pela vila.
-- **src/data/capitulos/cap01.json:341**
+- **src/data/capitulos/cap01.json:352**
   - herói: A voz grave de Artho ecoa na sua cabeça: “Por que você está atrasado?” Você quase se vê de joelhos, esfregando o piso do templo como castigo.
   - heroína: A voz grave de Artho ecoa na sua cabeça: “Por que você está atrasada?” Você quase se vê de joelhos, esfregando o piso do templo como castigo.
-- **src/data/capitulos/cap01.json:353**
+- **src/data/capitulos/cap01.json:364**
   - herói: Distraído, você tropeça, quase cai… e recupera o ritmo.
   - heroína: Distraída, você tropeça, quase cai… e recupera o ritmo.
-- **src/data/capitulos/cap01.json:555**
+- **src/data/capitulos/cap01.json:566**
   - herói: Você se levanta devagar, coberto de lama, e vai até a Aylin.
   - heroína: Você se levanta devagar, coberta de lama, e vai até a Aylin.
-- **src/data/capitulos/cap01.json:571** (aylin)
+- **src/data/capitulos/cap01.json:582** (aylin)
   - herói: Você tá todo sujo de lama… e sangrando! A Nyme vai brigar com você.
   - heroína: Você tá toda suja de lama… e sangrando! O Lino vai brigar com você.
-- **src/data/capitulos/cap01.json:578** (aylin)
+- **src/data/capitulos/cap01.json:589** (aylin)
   - herói: Mas mesmo assim, não vou deixar a Nyme ficar muito perto de você!
   - heroína: Mas mesmo assim, não vou deixar o Lino ficar muito perto de você!
-- **src/data/capitulos/cap01.json:784**
+- **src/data/capitulos/cap01.json:795**
   - herói: O suor escorre pelo rosto, mas a pressa passou. Sim, você está atrasado. Muito atrasado. Mas hoje você tem um bom motivo.
   - heroína: O suor escorre pelo rosto, mas a pressa passou. Sim, você está atrasada. Muito atrasada. Mas hoje você tem um bom motivo.
-- **src/data/capitulos/cap01.json:844** (vo-hulda)
+- **src/data/capitulos/cap01.json:855** (vo-hulda)
   - herói: Ai, menino… o vento de madrugada levou três peças do meu varal. Um lençol, um lenço… e a camisa do meu velho. Você acha pra mim?
   - heroína: Ai, menina… o vento de madrugada levou três peças do meu varal. Um lençol, um lenço… e a camisa do meu velho. Você acha pra mim?
-- **src/data/capitulos/cap01.json:873** (vo-hulda)
+- **src/data/capitulos/cap01.json:884** (vo-hulda)
   - herói: Um lençol, um lenço e a camisa, menino. O vento não leva longe, não.
   - heroína: Um lençol, um lenço e a camisa, menina. O vento não leva longe, não.
-- **src/data/capitulos/cap01.json:913** (vo-hulda)
+- **src/data/capitulos/cap01.json:924** (vo-hulda)
   - herói: Você é um bom menino. Ele ia gostar de você.
   - heroína: Você é uma boa menina. Ele ia gostar de você.
-- **src/data/capitulos/cap01.json:1067** (osric)
+- **src/data/capitulos/cap01.json:1078** (osric)
   - herói: Thaelion! Atrasado de novo, não é? Se quiser, eu peso esse atraso pra você: duas horas, certinhas!
   - heroína: Liraen! Atrasada de novo, não é? Se quiser, eu peso esse atraso pra você: duas horas, certinhas!
-- **src/data/capitulos/cap01.json:1271** (kobanu)
+- **src/data/capitulos/cap01.json:1282** (kobanu)
   - herói: Correndo como sempre, garoto! Cuidado pra não tropeçar nas minhas abóboras!
   - heroína: Correndo como sempre, garota! Cuidado pra não tropeçar nas minhas abóboras!
-- **src/data/capitulos/cap01.json:1436** (kobanu)
+- **src/data/capitulos/cap01.json:1447** (kobanu)
   - herói: Você tentou, garoto. Isso conta.
   - heroína: Você tentou, garota. Isso conta.
-- **src/data/capitulos/cap01.json:1751** (dagna)
+- **src/data/capitulos/cap01.json:1762** (dagna)
   - herói: Pés não cortam, menino. Um dia você vai precisar de mais que uma bicuda.
   - heroína: Pés não cortam, menina. Um dia você vai precisar de mais que uma bicuda.
-- **src/data/capitulos/cap01.json:1781**
+- **src/data/capitulos/cap01.json:1792**
   - herói: “Meus pés bastam, obrigado.”
   - heroína: “Meus pés bastam, obrigada.”
-- **src/data/capitulos/cap01.json:1856** (aylin)
+- **src/data/capitulos/cap01.json:1867** (aylin)
   - herói: Obrigada de novo, Thaelion. E não esquece: a Nyme fica longe de você!
   - heroína: Obrigada de novo, Liraen. E não esquece: o Lino fica longe de você!
 - **src/data/capitulos/cap02.json:21**
@@ -384,55 +384,55 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/textos.json:220**
   - herói: Você aprendeu, mesmo ferido.
   - heroína: Você aprendeu, mesmo ferida.
-- **src/data/textos.json:262**
+- **src/data/textos.json:261**
   - herói: O escolhido…
   - heroína: A escolhida…
-- **src/data/textos.json:299**
+- **src/data/textos.json:298**
   - herói: Você está atrasado. De novo.
   - heroína: Você está atrasada. De novo.
-- **src/data/textos.json:423**
+- **src/data/textos.json:422**
   - herói: Atrasado
   - heroína: Atrasada
-- **src/data/textos.json:424**
+- **src/data/textos.json:423**
   - herói: Muito atrasado
   - heroína: Muito atrasada
-- **src/data/textos.json:425**
+- **src/data/textos.json:424**
   - herói: Atrasadíssimo
   - heroína: Atrasadíssima
-- **src/data/textos.json:468**
+- **src/data/textos.json:467**
   - herói: Você não nasceu em **Fülmun**. Ainda bebê, foi acolhido por Bran e Liessa, guardas da vila, que lhe deram um lar e um nome: **Thaelion**.
   - heroína: Você não nasceu em **Fülmun**. Ainda bebê, foi acolhida por Bran e Liessa, guardas da vila, que lhe deram um lar e um nome: **Liraen**.
-- **src/data/textos.json:470**
+- **src/data/textos.json:469**
   - herói: Em **Fülmun**, você é conhecido por duas coisas: chegar sempre atrasado… e fazer perguntas demais.
   - heroína: Em **Fülmun**, você é conhecida por duas coisas: chegar sempre atrasada… e fazer perguntas demais.
-- **src/data/textos.json:472**
+- **src/data/textos.json:471**
   - herói: E há **Nyme**. Meia-elfa, guarda da vila, sua melhor amiga desde que vocês dois aprenderam a segurar uma espada.
   - heroína: E há **Lino**. Meio-elfo, guarda do templo, seu melhor amigo desde que vocês dois aprenderam a segurar uma espada.
-- **src/data/textos.json:478**
+- **src/data/textos.json:477**
   - herói: Mesmo atrasado, você nunca deixa de saudar o sol de **Sólem**.
   - heroína: Mesmo atrasada, você nunca deixa de saudar o sol de **Sólem**.
-- **src/data/textos.json:552**
+- **src/data/textos.json:551**
   - herói: Cada tarefa concluída **custa tempo**. Você já está atrasado, e Artho vai perceber. Ajudar a vila ou chegar mais cedo: a escolha é sua.
   - heroína: Cada tarefa concluída **custa tempo**. Você já está atrasada, e Artho vai perceber. Ajudar a vila ou chegar mais cedo: a escolha é sua.
-- **src/data/textos.json:609**
+- **src/data/textos.json:608**
   - herói: Escolhido de Alétris
   - heroína: Escolhida de Alétris
-- **src/data/textos.json:631**
+- **src/data/textos.json:630**
   - herói: Ficou três minutos parado, só olhando.
   - heroína: Ficou três minutos parada, só olhando.
-- **src/data/textos.json:633**
+- **src/data/textos.json:632**
   - herói: Deu ao herói o nome de Alétris.
   - heroína: Deu à heroína o nome de Alétris.
-- **src/data/tutorial.json:109**
+- **src/data/tutorial.json:115**
   - herói: Primeiro turno no treino com a Nyme
   - heroína: Primeiro turno no treino com o Lino
-- **src/data/tutorial.json:110**
+- **src/data/tutorial.json:116**
   - herói: Rasteira é uma manobra: sua Luta contra a Fortitude dela. Se ela cair, o treino acaba.
   - heroína: Rasteira é uma manobra: sua Luta contra a Fortitude dele. Se ele cair, o treino acaba.
-- **src/data/tutorial.json:115**
+- **src/data/tutorial.json:121**
   - herói: A Nyme se defende no treino
   - heroína: O Lino se defende no treino
-- **src/data/tutorial.json:116**
+- **src/data/tutorial.json:122**
   - herói: Ela está se defendendo. A Rasteira não olha a Defesa…
   - heroína: Ele está se defendendo. A Rasteira não olha a Defesa…
 - **src/ato2/resumo.ts:19**
@@ -459,9 +459,9 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 
 ## Lista 2: textos sem flexão já conferidos (OK)
 
-- **src/data/caderno.json:106** — OK: fala do Artho · _Sozinho_
+- **src/data/caderno.json:107** — OK: fala do Artho · _Sozinho_
   - Artho me deu uma tocha e trancou o alçapão. Ele ficou lá em cima. Sozinho.
-- **src/data/caderno.json:108** — OK: as tochas · _sozinhas_
+- **src/data/caderno.json:109** — OK: as tochas · _sozinhas_
   - A tocha apagou. Eu continuei. As tochas acenderam sozinhas, como se alguém soubesse que eu viria.
 - **src/data/capitulos/ato1.json:267** — OK: o musgo · _velho_
   - Os degraus terminam num túnel úmido. Cheiro de terra e de musgo velho. A tocha estala na sua mão.
@@ -483,15 +483,17 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - A Aylin está a salvo.
 - **src/data/capitulos/cap01.json:122** — OK: "algo" · _Você notou algo_
   - Você notou algo estranho no trinco do chiqueiro.
-- **src/data/capitulos/cap01.json:460** — OK: a cor · _vivo_
+- **src/data/capitulos/cap01.json:202** (pensamento) — OK: gerúndio, sem gênero (pensamento do sonho) · _estou sonhando_
+  - Eu sei que estou sonhando. Sempre sei. E, mesmo assim, nunca consigo acordar antes do fim.
+- **src/data/capitulos/cap01.json:471** — OK: a cor · _vivo_
   - O Mirtilo não recua. Os pelos das costas se eriçam, os olhos acendem em vermelho vivo e o vapor escapa do focinho.
-- **src/data/capitulos/cap01.json:463** — OK: o Mirtilo · _está furioso_
+- **src/data/capitulos/cap01.json:474** — OK: o Mirtilo · _está furioso_
   - Agora ele está furioso.
-- **src/data/capitulos/cap01.json:770** — OK: um NPC (ele) · _fica em silêncio_
+- **src/data/capitulos/cap01.json:781** — OK: um NPC (ele) · _fica em silêncio_
   - Ele olha em volta, desconfiado, e fica em silêncio.
-- **src/data/capitulos/cap01.json:1027** — OK: "pelo" é preposição · _Você sobe pelo_
+- **src/data/capitulos/cap01.json:1038** — OK: "pelo" é preposição · _Você sobe pelo_
   - Você sobe pelo barril e alcança a camisa.
-- **src/data/capitulos/cap01.json:1310** — OK: o Kobanu · _fica em silêncio_
+- **src/data/capitulos/cap01.json:1321** — OK: o Kobanu · _fica em silêncio_
   - Kobanu fica em silêncio e baixa o chapéu.
 - **src/data/capitulos/cap02.json:266** — OK: o Artho · _velho_
   - O velho Artho está ali, a barba grisalha descendo pelo peito, apoiado no cajado.
@@ -519,13 +521,13 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - Você pode gastar uma ação de movimento e 1 PM. Seus aliados adjacentes recebem +1 na Defesa, ou +2 se você estiver empunhando um escudo (inclusive o Escudo Acoplado). Este poder é sustentado: para mantê-lo, você deve gastar 1 PM no início de cada um de seus turnos. Se não pagar, ou se ficar inconsciente, o efeito termina.
 - **src/data/textos.json:74** — OK: interjeição · _Pronto_
   - Pronto: as dicas vão aparecer de novo.
-- **src/data/textos.json:344** — OK: o Mirtilo · _está furioso_
+- **src/data/textos.json:343** — OK: o Mirtilo · _está furioso_
   - Ele está furioso demais.
-- **src/data/textos.json:469** — OK: o Artho · _velho_
+- **src/data/textos.json:468** — OK: o Artho · _velho_
   - Hoje eles servem longe, na cidade de Vön Bicken. Quem cuida de você é **Artho**, o velho clérigo do Templo de **Sólem**. Avô de consideração, mestre de verdade.
-- **src/data/textos.json:548** — OK: a tarefa · _pronta_
+- **src/data/textos.json:547** — OK: a tarefa · _pronta_
   - Tarefa pronta para entregar. Volte e fale com a pessoa.
-- **src/data/tutorial.json:80** — OK: o jogo · _sozinho_
+- **src/data/tutorial.json:86** — OK: o jogo · _sozinho_
   - O jogo salva sozinho, mas você também tem 2 espaços de save manual no menu.
 - **src/screens/lateral.ts:564** — OK: "impulso" é substantivo · _Você toma impulso_
   - Você toma impulso para pular o buraco.

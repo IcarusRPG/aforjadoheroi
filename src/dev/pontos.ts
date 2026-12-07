@@ -169,7 +169,9 @@ export function montarJogo(heroi: HeroiDev, ponto: PontoInicio, aj: AjustesDev):
 /** Começa aqui: grava o jogo de teste no slot DEV e vai para a tela do ponto. */
 export function comecarNoPonto(heroi: HeroiDev, ponto: PontoInicio, aj: AjustesDev): void {
   const { personagem, campanha } = montarJogo(heroi, ponto, aj);
-  substituirJogo({ personagem, sonho: { concluido: true, ouvidas: ['solem', 'justar', 'irae'] }, campanha });
+  // Fase 8A: o ponto do sonho começa do zero (sem vozes ouvidas), direto no mapa e com os pensamentos.
+  const sonho = ponto.tela === 'sonho' ? { concluido: false, ouvidas: [] } : { concluido: true, ouvidas: ['solem', 'justar', 'irae'] };
+  substituirJogo({ personagem, sonho, campanha });
   pedirForja(ponto.forja ?? null);
   if (ponto.batalha) { void irPara('batalha', { ...ponto.batalha }, { duracao: 500 }); return; }
   void irPara(ponto.tela ?? telaDaCampanha(), undefined, { duracao: 500 });

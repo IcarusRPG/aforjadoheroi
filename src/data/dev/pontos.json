@@ -17,6 +17,10 @@
   ],
   "pontos": [
     {
+      "id": "sonho", "grupo": "prologo", "nome": "Sonho dos deuses (direto no mapa, com os pensamentos)", "nivel": 1, "tela": "sonho",
+      "campanha": { "ato": 0, "parte": "fullmun", "cena": "c01-quarto", "modo": "falas", "local": { "tela": "capitulo" } }
+    },
+    {
       "id": "fullmun-inicio", "grupo": "prologo", "nome": "Fülmun · O início (o quarto)", "nivel": 1,
       "campanha": { "ato": 0, "parte": "fullmun", "cena": "c01-quarto", "modo": "falas", "local": { "tela": "capitulo" } }
     },

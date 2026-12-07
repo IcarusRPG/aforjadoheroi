@@ -5,7 +5,7 @@ import { audio } from '../core/audio';
 import { ehErroDeModulo, importar, mostrarTelaDeErro } from '../core/carregar';
 import { registrarErro } from '../core/erros';
 import { definirPausador, dica } from '../core/tutorial';
-import { concluirSonho, getEstado, ouvirVoz, tremoresLigados } from '../core/estado';
+import { concluirSonho, getEstado, marcarFlag, ouvirVoz, tremoresLigados } from '../core/estado';
 import { irPara, type Tela } from '../core/telas';
 import { ehToque, fmt, textos } from '../core/textos';
 import { botao, esperar, h } from '../core/ui';
@@ -15,6 +15,7 @@ import { CaixaFala } from '../exploracao/caixaFala';
 import { Controles } from '../exploracao/controles';
 import type { EstatuaSonho } from '../exploracao/efeitosSonho';
 import { abrirOpcoes } from './opcoes';
+import { criarPalco, type Palco } from '../narrativa/palco';
 
 /**
  * O sonho dos deuses: primeira cena de exploração.
@@ -51,13 +52,15 @@ export function telaSonho(): Tela {
   const p = getEstado().personagem;
   const toque = ehToque();
   const palco = h('div', { class: 'sonho-palco' });
-  const carregando = h('p', { class: 'sonho-carregando' }, T.carregando);
+  // Fase 8A: sem a tela "Você adormece…": o branco da intro continua até o mapa estar pronto e se desfaz nele.
+  const branco = h('div', { class: 'sonho-branco', 'aria-hidden': 'true' });
+  const palcoFalas = h('div', { class: 'sonho-falas' });
   const contador = h('div', { class: 'sonho-contador', 'aria-live': 'polite' });
   const dicaSonho = h('p', { class: 'sonho-dica' }, toque ? T.dicaToque : T.dicaTeclado);
   const hud = h('div', { class: 'sonho-hud' }, contador, dicaSonho);
   const clarao = h('div', { class: 'sonho-clarao' });
   const pularClimax = h('div', { class: 'dica-pular sonho-pular' }, toque ? T.pularClimaxToque : T.pularClimax);
-  const el = h('div', { class: 'tela-sonho' }, palco, carregando, hud, pularClimax, clarao);
+  const el = h('div', { class: 'tela-sonho' }, palco, branco, hud, palcoFalas, pularClimax, clarao);
 
   let saiu = false;
   let pausado = false;
@@ -65,6 +68,9 @@ export function telaSonho(): Tela {
   let desfazerPausador = () => {};
   /** O herói está indo sozinho até o altar (depois da 7ª voz). */
   let emCaminhada = false;
+  /** Os pensamentos do herói na chegada (controles bloqueados até o fim deles). */
+  let pensando = false;
+  let falas: Palco | null = null;
   let tremoresFeitos = 0;
   let ultimoTremorCamera = false;
   let musica: string | null = null;
@@ -94,7 +100,7 @@ export function telaSonho(): Tela {
   /* ----------------------------- interação ----------------------------- */
 
   function interagir() {
-    if (!motor || pausado || emClimax || emCaminhada) return;
+    if (!motor || pausado || emClimax || emCaminhada || pensando) return;
     if (caixa.aberta) return caixa.avancar();
     const id = motor.proximo();
     const voz = id ? VOZES[id] : null;
@@ -129,8 +135,8 @@ export function telaSonho(): Tela {
   function aoProximidade(id: string | null) {
     for (const e of MAPA.estatuas) efeitos?.perto(e.id, e.id === id);
     if (id) audio.sfx('statue-glow', { ganho: 0.8 });
-    controles.mostrarInteracao(id !== null && !caixa.aberta && !emClimax && !emCaminhada);
-    if (id !== null && !caixa.aberta && !emClimax && !emCaminhada) void dica('interagir');
+    controles.mostrarInteracao(id !== null && !caixa.aberta && !emClimax && !emCaminhada && !pensando);
+    if (id !== null && !caixa.aberta && !emClimax && !emCaminhada && !pensando) void dica('interagir');
   }
 
   /** Antes das sete vozes, pisar no altar não faz nada. Com as sete, o clímax começa. */
@@ -376,6 +382,7 @@ export function telaSonho(): Tela {
         feixes: efeitos?.feixesAtivos ?? 0,
         pausado,
         caminhando: emCaminhada,
+        pensando,
         atrasDe: motor?.atrasDe() ?? null,
         sprite: spriteUsado,
         tremores: tremoresFeitos,
@@ -385,6 +392,34 @@ export function telaSonho(): Tela {
         fps: motor ? Math.round(motor.cena.game.loop.actualFps) : 0,
       }),
     };
+  }
+
+  /** As 4 falas de pensamento (cena sonho-pensamentos), com o busto do herói, por cima do mapa parado. */
+  function pensamentos(): Promise<void> {
+    return new Promise((ok) => {
+      if (!motor || saiu) return ok();
+      pensando = true;
+      motor.bloquear(true);
+      controles.habilitar(false);
+      controles.mostrarInteracao(false);
+      el.classList.add('com-palco');
+      const fechar = () => {
+        if (!pensando) return;
+        pensando = false;
+        falas?.destruir();
+        falas = null;
+        palcoFalas.replaceChildren();
+        el.classList.remove('com-palco');
+        marcarFlag('sonho_pensamentos');
+        registrar('pensamentos-fim');
+        if (!saiu) { motor?.bloquear(false); controles.habilitar(true); }
+        ok();
+      };
+      falas = criarPalco({ sobreMapa: true, aoBatalha: () => {}, aoFim: fechar, aoMapa: fechar, aoVoltar: fechar });
+      palcoFalas.append(falas.el);
+      registrar('pensamentos');
+      void falas.entrar('sonho-pensamentos', 'falas');
+    });
   }
 
   async function montar() {
@@ -442,8 +477,13 @@ export function telaSonho(): Tela {
       motor.pausar(sim);
       controles.habilitar(!sim);
     });
-    void dica('andar').then(() => dica('menu'));
     ganchosDeTeste();
+    // Fase 8A: na chegada, os pensamentos do herói (uma vez por jornada); depois, as dicas de sempre.
+    // Nos testes (?test=1), só com &pensamentos: os testes antigos entram no sonho e já andam.
+    const comPensamentos = !parametros().has('test') || parametros().has('pensamentos');
+    if (comPensamentos && !getEstado().sonho.ouvidas.length && !getEstado().campanha.flags.includes('sonho_pensamentos')) await pensamentos();
+    if (saiu) return;
+    void dica('andar').then(() => dica('menu'));
     agendarTremor();
     // Recarregou com as sete vozes e o sonho não terminou: o herói já vai sozinho até o altar.
     if (getEstado().sonho.ouvidas.length === TOTAL) void caminharAteOAltar(900);
@@ -465,6 +505,7 @@ export function telaSonho(): Tela {
       desfazerPausador();
       controles.destruir();
       caixa.destruir();
+      falas?.destruir();
       menuPausa?.remove();
       efeitos?.destruir();
       clima?.destruir();

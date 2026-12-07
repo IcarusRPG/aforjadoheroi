@@ -1923,6 +1923,17 @@
           "voltar": true
         }
       ]
+    },
+    {
+      "id": "sonho-pensamentos",
+      "_sobre": "Fase 8A: os pensamentos do herói na chegada ao sonho, por cima do mapa (src/screens/sonho.ts).",
+      "falas": [
+        { "quem": "pensamento", "bustoHeroi": "", "texto": "De novo este lugar… O mármore frio sob os pés, o céu que não termina, o silêncio que pesa mais que qualquer barulho." },
+        { "quem": "pensamento", "bustoHeroi": "", "texto": "As estátuas. Sempre as mesmas sete. Parecem esperar que eu diga alguma coisa… ou que eu finalmente entenda." },
+        { "quem": "pensamento", "bustoHeroi": "", "texto": "Eu sei que estou sonhando. Sempre sei. E, mesmo assim, nunca consigo acordar antes do fim." },
+        { "quem": "pensamento", "bustoHeroi": "", "texto": "Então que seja. Vamos ver o que vocês querem de mim desta vez." }
+      ],
+      "seguir": { "voltar": true }
     }
   ]
 }
