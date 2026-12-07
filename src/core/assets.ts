@@ -77,6 +77,8 @@ export const SFX_ATO1_PARTE1 = [
 export const SFX_ATO1 = [
   'gotejar', 'tocha', 'armadilha-estalo', 'tochas-acendendo', 'porta-antiga', 'flecha-nyme', 'vento-sopro', 'fall', 'kick',
   'dice-roll', 'dado-toc', 'step-marble', 'divine-chord', 'statue-glow', 'statue-awaken', 'coracao-menos', 'coracao-mais',
+  // Fase 8A: o acorde baixo de cada deus na sequência das sete vozes (provisórios, scripts/generate-sfx.mjs).
+  'voz-solem', 'voz-justar', 'voz-ardor', 'voz-expiria', 'voz-eternus', 'voz-mentis', 'voz-irae',
 ] as const;
 /** Fase 8: os efeitos do Ato II (provisórios gerados por scripts/generate-sfx.mjs, menos o fogo e a flecha). */
 export const SFX_ATO2 = [

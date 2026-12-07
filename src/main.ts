@@ -28,6 +28,7 @@ import './styles/fase6d.css';
 import './styles/fase6e.css';
 import './styles/fase6g.css';
 import './styles/fase8.css';
+import './styles/fase8a-vozes.css';
 import './styles/fase8-combate.css';
 import './styles/fase8-ruas.css';
 

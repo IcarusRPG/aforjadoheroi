@@ -565,6 +565,30 @@ const efeitos = {
   },
 };
 
+// Fase 8A: as sete vozes do Salão, um acorde baixo e diferente para cada deus (~3 s, ataque suave).
+// [raiz em Hz, intervalos em semitons, brilho dos parciais]
+const ACORDES_VOZES = {
+  solem: [110, [0, 7, 12, 16], 0.35],    // Lá maior aberto: luz
+  justar: [98, [0, 7, 12, 19], 0.2],     // Sol em quintas puras: equilíbrio
+  ardor: [116.54, [0, 4, 7, 11], 0.45],  // Si♭ maior com sétima: ambição
+  expiria: [87.31, [0, 3, 7, 10], 0.25], // Fá menor com sétima: o mar
+  eternus: [130.81, [0, 4, 7, 14], 0.3], // Dó com nona: profecia
+  mentis: [103.83, [0, 5, 7, 12], 0.2],  // Sol♯ suspenso: o tempo que gira
+  irae: [82.41, [0, 3, 6, 10], 0.5],     // Mi meio-diminuto: tempestade
+};
+for (const [id, [raiz, intervalos, brilho]] of Object.entries(ACORDES_VOZES)) {
+  efeitos[`voz-${id}`] = () => {
+    const b = buffer(3.2);
+    const parciais = [[1, 1], [2, brilho], [3, brilho * 0.5], [4, brilho * 0.2]];
+    for (const [k, st] of intervalos.entries()) {
+      const f = raiz * Math.pow(2, st / 12);
+      for (const desafino of [0.997, 1.003]) tom(b, { inicio: k * 0.06, freq: f * desafino, dur: 3.1 - k * 0.06, amp: 0.12, ataque: 0.45, decai: 1.1, parciais });
+    }
+    tom(b, { freq: raiz / 2, dur: 3.1, amp: 0.18, ataque: 0.3, decai: 1.2 });
+    return normalizar(b, 0.7);
+  };
+}
+
 /** Loop sem estalo: os últimos 200 ms se misturam com os primeiros (crossfade circular). */
 function loopSuave(buf) {
   const n = Math.floor(0.2 * SR);
@@ -574,7 +598,10 @@ function loopSuave(buf) {
 }
 
 await mkdir(OUT, { recursive: true });
+// `npm run sfx -- voz-solem voz-irae`: gera só os efeitos pedidos (os outros arquivos ficam como estão).
+const pedidos = process.argv.slice(2);
 for (const [nome, gerar] of Object.entries(efeitos)) {
+  if (pedidos.length && !pedidos.includes(nome)) continue;
   const dados = wav(gerar());
   await writeFile(path.join(OUT, `${nome}.wav`), dados);
   console.log(`  ${nome}.wav (${(dados.length / 1024).toFixed(1)} KB)`);

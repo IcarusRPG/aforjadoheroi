@@ -24,10 +24,11 @@ import type { Controles } from '../exploracao/controles';
 import type { Motor } from '../exploracao/motor';
 import { blocosDoChao, type DadosMapa } from '../exploracao/tipos';
 import { abrirMenuPausa } from './pausa';
+import { estadoSeteVozes, tocarSeteVozes, vozesDoSalao } from './seteVozes';
 
 /**
  * Ato I, Parte 6 · O Salão e a Forja: o mapa do Salão (motor de mapas, visto de cima) com a coluna de luz
- * do pedestal, as sete vozes ao mesmo tempo, a escolha do coração (pela estátua ou pela lista do menu),
+ * do pedestal, as sete vozes (um deus por vez, Fase 8A), a escolha do coração (pela estátua ou pela lista do menu),
  * a divindade que se apresenta e as telas da Forja: juramento, relíquia, vídeo do renascimento,
  * transformação, nível 3 (com os poderes concedidos), o inventário vestido e o "Erga-se". Termina no "Fim do Ato I".
  */
@@ -49,10 +50,9 @@ export function telaSalao(): Tela {
   const comecoDaParte = c0.cena === 'inicio' || c0.local.tela !== 'mapa';
 
   const jogoEl = h('div', { class: 'salao-jogo' });
-  const baloes = h('div', { class: 'salao-baloes', 'aria-live': 'polite' });
   const palcoEl = h('div', { class: 'lateral-palco salao-palco' });
   const forjaEl = h('div', { class: 'forja', hidden: true });
-  const el = h('div', { class: 'tela-salao' }, jogoEl, baloes, palcoEl, forjaEl);
+  const el = h('div', { class: 'tela-salao' }, jogoEl, palcoEl, forjaEl);
 
   let motor: Motor | null = null;
   let controles: Controles | null = null;
@@ -69,6 +69,8 @@ export function telaSalao(): Tela {
   let seguirTransf: (() => void) | null = null;
   let pacote: typeof import('../exploracao/pacote') | null = null;
   let efeitos: EfeitosSalao | null = null;
+  /** Fase 8A: a sequência das sete vozes está na tela (a música volta ao volume normal ao sair). */
+  let vozesAtivas = false;
 
   const feito = (id: string) => getEstado().campanha.coletados.includes(`salao:${id}`);
   const marcar = (id: string) => { if (!feito(id)) atualizarCampanha({ coletados: [...getEstado().campanha.coletados, `salao:${id}`] }); };
@@ -115,31 +117,33 @@ export function telaSalao(): Tela {
     return { x: r.left + (x - v.x) * cam.zoom * k, y: r.top + (y - v.y) * cam.zoom * k };
   }
 
+  /**
+   * Fase 8A: as sete vozes, um deus por vez (Sólem, Justar, Ardor, Expiria, Eternus, Mentis, Irae): a
+   * estátua acende com um feixe até o pedestal, a imagem do deus entra do lado dela e a frase do sonho é
+   * digitada. Depois do sétimo (ou do PULAR), as sete acendem juntas e vem a caixa de sempre.
+   */
   async function seteVozes() {
     if (!motor || feito('vozes')) return;
     marcar('vozes');
     travar(true);
     await motor.caminharAte(MAPA.pontos!.frentePedestal.x, MAPA.pontos!.frentePedestal.y);
     motor.virar('cima');
-    efeitos?.acenderTodas(true);
-    audio.sfx('divine-chord', { ganho: 0.7 });
-    // As sete frases do sonho, cada uma ao lado da sua estátua, quase juntas, sobrepondo-se um pouco.
-    baloes.replaceChildren();
-    for (const [i, e] of MAPA.estatuas.entries()) {
-      const pos = naTela(e.foco.x, e.foco.y);
-      const b = h('p', { class: `salao-balao balao-${e.id}`, 'data-deus': e.id }, VOZES_SONHO[e.id]?.mensagem ?? '');
-      b.style.left = `${pos.x}px`;
-      b.style.top = `${pos.y}px`;
-      b.style.setProperty('--cor', e.cor);
-      b.style.animationDelay = `${i * 110}ms`;
-      baloes.append(b);
-    }
-    baloes.classList.add('visiveis');
-    await esperar(3800);
-    baloes.classList.remove('visiveis');
+    if (saiu) return;
+    // A música da Forja mais baixa durante a sequência.
+    vozesAtivas = true;
+    audio.volumeRelativo(0.4);
+    await tocarSeteVozes({
+      raiz: el,
+      vozes: vozesDoSalao(),
+      aoAcender: (id) => efeitos?.vozAcesa(id),
+      aoTodas: () => { efeitos?.vozesJuntas(); audio.sfx('divine-chord', { ganho: 0.7 }); },
+      cancelada: () => saiu,
+    });
+    vozesAtivas = false;
+    audio.volumeRelativo(1);
+    if (saiu) return;
     await falar('f-vozes');
-    baloes.replaceChildren();
-    efeitos?.acenderTodas(false);
+    efeitos?.vozesFim();
     travar(false);
   }
 
@@ -391,10 +395,8 @@ export function telaSalao(): Tela {
       pronto,
       heroi: motor?.posicao() ?? null,
       proximo: motor?.proximo() ?? null,
-      baloes: [...baloes.querySelectorAll<HTMLElement>('.salao-balao')].map((b) => {
-        const r = b.getBoundingClientRect();
-        return { deus: b.dataset.deus, texto: b.textContent, x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
-      }),
+      // Fase 8A: a sequência das sete vozes (substitui os balões juntos).
+      vozes: estadoSeteVozes(),
       estatuasTela: motor ? Object.fromEntries(MAPA.estatuas.map((e) => { const q = naTela(e.foco.x, e.foco.y); return [e.id, { x: Math.round(q.x), y: Math.round(q.y) }]; })) : null,
       coluna: efeitos?.estado() ?? null,
       forja: etapaForja,
@@ -464,6 +466,7 @@ export function telaSalao(): Tela {
     },
     aoSair() {
       saiu = true;
+      if (vozesAtivas) audio.volumeRelativo(1);
       palco?.destruir();
       fecharPausa?.();
       controles?.destruir();
@@ -502,6 +505,9 @@ class EfeitosSalao {
   private base: Phaser.GameObjects.Image;
   private veu: Phaser.GameObjects.Rectangle;
   private brilhos = new Map<string, Phaser.GameObjects.Image>();
+  /** Fase 8A: o feixe fino de cada estátua até o pedestal (as sete vozes). */
+  private feixes = new Map<string, Phaser.GameObjects.Graphics>();
+  private acesas = new Set<string>();
   private timer: Phaser.Time.TimerEvent | null = null;
   private cor = 0xffd25a;
   private escolhido: string | null = null;
@@ -548,6 +554,13 @@ class EfeitosSalao {
       this.brilhos.set(e.id, cena.add.image(e.foco.x, e.foco.y, 'salao-halo').setBlendMode(Ph.BlendModes.ADD)
         .setDisplaySize(300, 360).setTint(Number.parseInt(e.cor.slice(1), 16)).setAlpha(0).setDepth(PROF_ALTO - 1));
     }
+    for (const e of estatuas) {
+      const g = cena.add.graphics().setBlendMode(Ph.BlendModes.ADD).setDepth(PROF_ALTO - 1).setAlpha(0);
+      const cor = Number.parseInt(e.cor.slice(1), 16);
+      g.lineStyle(14, cor, 0.18).lineBetween(e.foco.x, e.foco.y + 40, pedestal.x, pedestal.y);
+      g.lineStyle(4, cor, 0.85).lineBetween(e.foco.x, e.foco.y + 40, pedestal.x, pedestal.y);
+      this.feixes.set(e.id, g);
+    }
     if (!reduzidas) {
       cena.tweens.add({ targets: this.coluna, alpha: { from: 0.65, to: 0.9 }, duration: 2400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       cena.tweens.add({ targets: this.base, alpha: { from: 0.4, to: 0.7 }, duration: 3100, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -569,14 +582,36 @@ class EfeitosSalao {
     }
   }
 
-  acenderTodas(sim: boolean) {
-    for (const [, b] of this.brilhos) this.m.cena.tweens.add({ targets: b, alpha: sim ? 0.55 : 0, duration: 400 });
-  }
-
   /** Uma estátua acende na cor do deus e as outras escurecem um pouco (null: tudo volta). */
   destacar(id: string | null) {
     this.m.cena.tweens.add({ targets: this.veu, fillAlpha: id ? 0.25 : 0, duration: 400 });
     for (const [k, b] of this.brilhos) this.m.cena.tweens.add({ targets: b, alpha: k === id ? 0.8 : 0, duration: 400 });
+  }
+
+  /** Fase 8A: uma voz da sequência: véu a 55%, só a estátua dela acesa, com o feixe até o pedestal (null: apaga). */
+  vozAcesa(id: string | null) {
+    const t = this.reduzidas ? 150 : 400;
+    this.acesas = new Set(id ? [id] : []);
+    this.m.cena.tweens.add({ targets: this.veu, fillAlpha: 0.55, duration: t });
+    for (const [k, b] of this.brilhos) this.m.cena.tweens.add({ targets: b, alpha: k === id ? 0.95 : 0, duration: t });
+    for (const [k, g] of this.feixes) this.m.cena.tweens.add({ targets: g, alpha: k === id ? 1 : 0, duration: t });
+  }
+
+  /** Fase 8A: depois do sétimo, as sete acendem juntas e os sete feixes se encontram no pedestal. */
+  vozesJuntas() {
+    const t = this.reduzidas ? 150 : 700;
+    this.acesas = new Set(this.estatuas.map((e) => e.id));
+    this.m.cena.tweens.add({ targets: this.veu, fillAlpha: 0.55, duration: t });
+    for (const [, b] of this.brilhos) this.m.cena.tweens.add({ targets: b, alpha: 0.75, duration: t });
+    for (const [, g] of this.feixes) this.m.cena.tweens.add({ targets: g, alpha: 1, duration: t });
+  }
+
+  /** Fase 8A: fim da sequência: o véu sai e as estátuas e os feixes apagam. */
+  vozesFim() {
+    this.acesas.clear();
+    this.m.cena.tweens.add({ targets: this.veu, fillAlpha: 0, duration: 600 });
+    for (const [, b] of this.brilhos) this.m.cena.tweens.add({ targets: b, alpha: 0, duration: 600 });
+    for (const [, g] of this.feixes) this.m.cena.tweens.add({ targets: g, alpha: 0, duration: 600 });
   }
 
   /** Seguiu a voz: a estátua acende de vez, as outras apagam devagar e a coluna toma a cor do deus. */
@@ -591,7 +626,7 @@ class EfeitosSalao {
   }
 
   estado() {
-    return { cor: `#${this.cor.toString(16).padStart(6, '0')}`, escolhido: this.escolhido, visivel: this.coluna.visible && this.coluna.alpha > 0.3 };
+    return { cor: `#${this.cor.toString(16).padStart(6, '0')}`, escolhido: this.escolhido, visivel: this.coluna.visible && this.coluna.alpha > 0.3, acesas: [...this.acesas], veu: Math.round(this.veu.fillAlpha * 100) / 100 };
   }
 
   destruir() { this.timer?.remove(); }

@@ -1,0 +1,114 @@
+/* Fase 8A: as sete vozes do Salão da Forja, um deus por vez (src/screens/seteVozes.ts). */
+
+.voz-camada {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--fade, 500ms) ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.voz-camada.visivel { opacity: 1; }
+/* No Compêndio não há mapa: a própria camada escurece (no Salão, o véu de 55% é do mapa, por baixo das estátuas). */
+.voz-camada.sozinha { position: fixed; z-index: 1000; background: radial-gradient(circle at 50% 40%, rgba(40, 30, 16, 0.9), rgba(0, 0, 0, 0.96) 70%); }
+.voz-palco { position: absolute; inset: 0; }
+
+/* Um deus: a imagem do lado da estátua (≈45% da altura), o nome e o domínio, e a frase. */
+.voz-deus {
+  position: absolute;
+  top: max(7dvh, calc(env(safe-area-inset-top) + 52px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  width: max-content;
+  max-width: min(92vw, 480px);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity var(--entra, 700ms) ease, transform var(--entra, 700ms) ease;
+}
+.voz-deus.lado-esquerda { left: max(4vw, env(safe-area-inset-left)); }
+.voz-deus.lado-direita { right: max(4vw, env(safe-area-inset-right)); }
+.voz-deus.lado-centro { left: 0; right: 0; margin-inline: auto; }
+.voz-deus.visivel { opacity: 1; transform: translateY(0); }
+.voz-deus.saindo { opacity: 0; transition: opacity var(--fade, 500ms) ease; }
+
+.voz-figura { position: relative; height: 45dvh; display: flex; justify-content: center; }
+/* O brilho suave atrás da imagem, na cor do deus. */
+.voz-figura::before {
+  content: '';
+  position: absolute;
+  inset: -12% -30%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cor) 55%, transparent), transparent);
+  filter: blur(6px);
+  pointer-events: none;
+}
+.voz-img { position: relative; display: block; height: 100%; width: auto; max-width: 46vw; min-width: 0; object-fit: contain; filter: drop-shadow(0 0 18px var(--cor)); user-select: none; }
+
+.voz-legenda { text-align: center; line-height: 1.15; }
+.voz-nome { margin: 0; font-family: var(--fonte-titulo); font-size: clamp(1.1rem, 4.2vw, 1.6rem); color: #fff3cf; text-shadow: 0 0 12px var(--cor); }
+.voz-dominio { margin: 0.1rem 0 0; font-size: 0.8rem; font-style: italic; color: var(--marmore-suave, #d9d2c3); }
+
+/* A frase, numa caixa no estilo das cenas, com as letras tremendo levemente. */
+.voz-frase {
+  box-sizing: border-box;
+  width: min(88vw, 440px);
+  min-height: 3.2em;
+  margin: 0.2rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border: 2px solid color-mix(in srgb, var(--cor) 70%, var(--borda-forte, #6b5430));
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(22, 17, 12, 0.93), rgba(12, 9, 7, 0.96));
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.6), 0 0 18px color-mix(in srgb, var(--cor) 25%, transparent);
+  color: #fff3cf;
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: center;
+}
+.voz-frase-texto { display: inline-block; text-shadow: 0 0 8px rgba(255, 230, 160, 0.6); animation: vozes-tremem 0.18s steps(2) infinite; }
+
+/* Compêndio: no fim, as sete juntas. */
+.voz-juntas { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2vmin; padding: 6vmin; }
+.voz-junta-img { height: min(28dvh, 22vw); width: auto; object-fit: contain; filter: drop-shadow(0 0 14px var(--cor)); }
+
+/* PULAR: embaixo à direita (em cima fica o MENU), 44 px. */
+.voz-pular {
+  position: absolute;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  right: max(0.75rem, env(safe-area-inset-right));
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.55);
+  color: #f4e7c8;
+  border: 1px solid rgba(214, 169, 74, 0.55);
+  border-radius: 6px;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+.voz-pular[hidden] { display: none; }
+
+/* Celular em pé: sempre ao centro, com 35% da altura. */
+@media (orientation: portrait) and (max-width: 700px) {
+  .voz-deus.lado-esquerda, .voz-deus.lado-direita { left: 0; right: 0; margin-inline: auto; }
+  .voz-figura { height: 35dvh; }
+  .voz-img { max-width: 80vw; }
+}
+/* Celular deitado (pouca altura): o texto um pouco menor para caber embaixo da imagem. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .voz-deus { top: max(3dvh, env(safe-area-inset-top)); gap: 0.15rem; }
+  .voz-frase { padding: 0.4rem 0.7rem; min-height: 0; }
+  .voz-deus.lado-esquerda { left: max(6vw, env(safe-area-inset-left)); }
+  .voz-deus.lado-direita { right: max(6vw, env(safe-area-inset-right)); }
+}
+
+/* Animações reduzidas (Opções ou o sistema): sem subida e sem tremor, só os fades. */
+.voz-camada.reduzidas .voz-deus, .animacoes-reduzidas .voz-deus { transform: none; }
+.voz-camada.reduzidas .voz-frase-texto, .animacoes-reduzidas .voz-frase-texto { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .voz-deus { transform: none; }
+  .voz-frase-texto { animation: none; }
+}

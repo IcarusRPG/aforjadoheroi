@@ -23,7 +23,9 @@ async function ouvirAsVozes(page: Page) {
   await semFala(page);
   const fp = (MAPA as any).pontos.frentePedestal;
   await f(page, 'andarAte', fp.x, fp.y);
-  await expect.poll(async () => ((await st(page)).baloes as unknown[]).length, { timeout: 20_000 }).toBe(7);
+  // Fase 8A: as sete vozes são uma sequência (um deus por vez); aqui, o PULAR vai direto para a caixa final.
+  await expect(page.locator('.voz-pular')).toBeVisible({ timeout: 20_000 });
+  await page.locator('.voz-pular').click();
 }
 /** Do juramento até o fim da Forja (com a contagem de poderes da classe). */
 async function juramento(page: Page) {
@@ -39,7 +41,7 @@ async function juramento(page: Page) {
   await forja.getByRole('button', { name: 'Continuar' }).click();
 }
 
-test('Parte 6: as 7 vozes aparecem ao lado das estátuas certas (Justar e Ardor trocados em relação ao sonho) e falam juntas', { tag: ['@ato1-p6'] }, async ({ page }, info) => {
+test('Parte 6: as 7 vozes, cada uma do lado da sua estátua (Justar e Ardor trocados em relação ao sonho), e a caixa final', { tag: ['@ato1-p6'] }, async ({ page }, info) => {
   test.setTimeout(240_000);
   await noSalao(page);
   await cenaLateral(page, 'f-entrada', 60_000);
@@ -53,16 +55,18 @@ test('Parte 6: as 7 vozes aparecem ao lado das estátuas certas (Justar e Ardor 
   if (fotoGrande(info.project.name)) await foto(page, info, 'salao-coluna');
   const fp = (MAPA as any).pontos.frentePedestal;
   await f(page, 'andarAte', fp.x, fp.y);
-  await expect.poll(async () => ((await st(page)).baloes as unknown[]).length, { timeout: 20_000 }).toBe(7);
-  await page.waitForTimeout(500);
-  if (fotoGrande(info.project.name)) await foto(page, info, 'sete-vozes');
+  // Fase 8A: a sequência das sete vozes (um deus por vez; o teste detalhado é o fase8a-forja.spec.ts).
+  await expect.poll(async () => (await st(page)).vozes?.fim ?? false, { timeout: 60_000 }).toBe(true);
   const s = await st(page);
-  for (const b of s.baloes as { deus: string; texto: string; x: number; y: number }[]) {
-    // A frase do sonho daquele deus, ao lado da estátua dele no Salão.
-    expect(b.texto).toBe(VOZES[b.deus].mensagem);
-    const e = s.estatuasTela[b.deus];
-    expect(Math.abs(b.x - e.x)).toBeLessThan(40);
+  expect((s.vozes.vistos as { deus: string }[]).map((v) => v.deus)).toEqual(['solem', 'justar', 'ardor', 'expiria', 'eternus', 'mentis', 'irae']);
+  for (const v of s.vozes.vistos as { deus: string; frase: string; lado: string }[]) {
+    // A frase do sonho daquele deus, do lado da estátua dele no Salão.
+    expect(v.frase).toBe(VOZES[v.deus].mensagem);
+    const e = s.estatuasTela[v.deus];
+    const meio = s.estatuasTela.solem.x;
+    expect(v.lado).toBe(v.deus === 'solem' ? 'centro' : e.x < meio ? 'esquerda' : 'direita');
   }
+  expect(s.vozes.pulou).toBe(false);
   // Ardor no alto à direita; Justar à direita (mais baixo que o Ardor).
   expect(s.estatuasTela.ardor.y).toBeLessThan(s.estatuasTela.justar.y);
   expect(s.estatuasTela.solem.y).toBeLessThan(s.estatuasTela.justar.y);

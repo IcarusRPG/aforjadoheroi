@@ -7,6 +7,7 @@ import { ITENS_FORJA, SELO_VINCULADA, TEXTO_RELIQUIA, classe3 } from '../regras/
 import { ICONE_ITEM } from './inventario';
 import { tocarVideoForja } from './videoForja';
 import { tocarCancao } from '../ato2/acoes';
+import { SFX_VOZES, tocarSeteVozes } from './seteVozes';
 import {
   COMPENDIO_DADOS, marcarCompendioVisto, nivelRelacao, nomeNivel, paragrafosLiberados, relacao, type FichaBestiario, type FichaPersonagem, type IdNivel,
 } from '../core/progresso';
@@ -214,6 +215,20 @@ export function abrirCompendio(aba: 'personagens' | 'bestiario' | 'vozes' | 'ben
     // Síncrono dentro do toque (o som no celular).
     b.addEventListener('click', () => { void tocarVideoForja(); });
     lista.replaceChildren(b);
+    // Fase 8A: "As sete vozes" (a sequência do Salão da Forja), depois de ouvi-las no Salão.
+    if (getEstado().campanha.coletados.includes('salao:vozes')) {
+      const v = item('As sete vozes', 'O Salão da Forja', h('img', { class: 'ci-img', src: src('img/panteao/solem.webp'), alt: '', draggable: 'false' }), false);
+      v.dataset.memoria = 'vozes';
+      v.addEventListener('click', () => {
+        void (async () => {
+          audio.volumeRelativo(0.4);
+          await audio.carregarEfeitos(SFX_VOZES);
+          await tocarSeteVozes({ raiz: document.body, sozinha: true });
+          audio.volumeRelativo(1);
+        })();
+      });
+      lista.append(v);
+    }
     // Fase 8: "A canção" (o fim do Ato II), de novo com os versos.
     if (temFlag('fim_ato2')) {
       const c = item('A canção', 'Fülmun', h('img', { class: 'ci-img', src: src(ASSETS.cena('cena-cancao-3')), alt: '', draggable: 'false' }), false);
