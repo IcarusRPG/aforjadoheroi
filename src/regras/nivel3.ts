@@ -196,7 +196,7 @@ export const CLASSES3: Record<IdClasse, DadosClasse3> = {
     },
     habilidades: [
       { id: 'ataque-furtivo', nome: 'Ataque Furtivo', nivel: 1, resumo: '+1d6 no 1º ataque da rodada contra alvo desprevenido ou impedido.', texto: 'O primeiro ataque que você faz em cada rodada causa dano extra de 1d6, do mesmo tipo da arma, se acertar e for um ataque corpo a corpo com uma arma Leve ou Ágil (ou um ataque à distância em alcance curto) contra um alvo desprevenido, flanqueado ou impedido (Agarrado, Caído, Cego, Enredado, Imóvel, Paralisado ou Pasmo). Os demais ataques da rodada não recebem o dano extra. O dano extra aumenta em 1d6 a cada 4 níveis (2d6 no 5º, 3d6 no 9º, 4d6 no 13º e 5d6 no 17º).' },
-      { id: 'duas-armas', nome: 'Duas Armas', nivel: 1, resumo: 'Ataca com as duas adagas; a segunda não soma o atributo no dano.', texto: 'Quando usa Agredir empunhando uma arma Leve ou Ágil em cada mão, você faz um ataque com cada uma, sem sofrer a penalidade geral de combate com duas armas. O segundo ataque não soma o modificador de atributo no dano.' },
+      { id: 'duas-armas', nome: 'Duas Armas', nivel: 1, resumo: 'Ataca com as duas adagas; as duas somam a Destreza no dano.', texto: 'Quando usa Agredir empunhando uma arma Leve ou Ágil em cada mão, você faz um ataque com cada uma, sem sofrer a penalidade geral de combate com duas armas. Nas duas, o Ladino soma a Destreza no dano (regra da mesa).' },
       { id: 'corpo-escorregadio', nome: 'Corpo Escorregadio', nivel: 3, resumo: 'Reflexos para metade do dano: passou, nada; falhou, metade.', texto: 'Quando você passa em um teste de Reflexos contra um efeito que causaria metade do dano, você não sofre dano algum. Se falhar, sofre apenas metade.' },
     ],
     poderes: [
@@ -514,8 +514,10 @@ export function escolhasPadrao(classe: IdClasse, base: MapaAtr, periciaOrigem: s
 /* ------------------------------------------------------------------ ataque (relíquia) */
 
 export interface PerfilAtaque {
-  /** Atributo do teste de ataque e do dano. */
+  /** Atributo do teste de ataque. */
   atributo: Atr;
+  /** Atributo somado no dano (FOR; Fé Marcial: CAR; o Ladino: DES). */
+  danoBase: Atr;
   /** Modificador somado no dano (Golpe Pesado: o dobro da Força). */
   danoAtributo: number;
   armas: Arma[];
@@ -524,18 +526,26 @@ export interface PerfilAtaque {
 }
 
 /** Como o herói ataca com a relíquia no nível 3. */
+/**
+ * Fase 8B (regra do Adam): o atributo da perícia Luta. O Ladino usa a Destreza no lugar da Força no teste
+ * de ataque corpo a corpo e no dano, antes e depois da Forja; as outras classes, a Força.
+ */
+export const atributoLuta = (classe: string | null | undefined): Atr => (classe === 'ladino' ? 'DES' : 'FOR');
+
 export function perfilAtaque(b: Pick<BaseFicha, 'classe' | 'atributos' | 'escolhas'>): PerfilAtaque {
   const c = CLASSES3[b.classe];
   const a = atributosNivel(b.atributos, b.escolhas);
   const armas = c.armas;
   const agil = armas.every((x) => x.agil);
-  let atributo: Atr = agil && a.DES > a.FOR ? 'DES' : 'FOR';
+  const ladino = b.classe === 'ladino';
+  let atributo: Atr = ladino ? 'DES' : agil && a.DES > a.FOR ? 'DES' : 'FOR';
   if (tem(b.escolhas, 'fe-marcial')) atributo = 'CAR';
-  // O dano soma a Força (Fé Marcial: o Carisma; armas Ágeis só trocam o teste de ataque).
-  const danoBase: Atr = tem(b.escolhas, 'fe-marcial') ? 'CAR' : 'FOR';
+  // O dano soma a Força (Fé Marcial: o Carisma; o Ladino: a Destreza; nas outras armas Ágeis, só o teste
+  // de ataque troca).
+  const danoBase: Atr = tem(b.escolhas, 'fe-marcial') ? 'CAR' : ladino ? 'DES' : 'FOR';
   let danoAtributo = a[danoBase];
   if (tem(b.escolhas, 'golpe-pesado') && armas[0].duasMaos && danoBase === 'FOR') danoAtributo = 2 * a.FOR;
-  return { atributo, danoAtributo, armas, danoExtra: tem(b.escolhas, 'punho-de-ferro') && armas[0].desarmado ? 2 : 0 };
+  return { atributo, danoBase, danoAtributo, armas, danoExtra: tem(b.escolhas, 'punho-de-ferro') && armas[0].desarmado ? 2 : 0 };
 }
 
 /** O crítico acontece na margem (19 ou 20 natural); 1 natural erra sempre. */

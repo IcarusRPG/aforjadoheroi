@@ -540,7 +540,7 @@ test('treino com Nyme: a Rasteira vence o teste oposto e encerra o treino; os PV
   await expect.poll(async () => (await st(page)).fim, { timeout: 15_000 }).toBe('rasteira');
   await expect(page.locator('.batalha-continuar')).toBeVisible({ timeout: 10_000 });
   const s = await st(page);
-  expect(s.log.join('\n')).toContain('Rasteira: 18 + FOR 1 = 19 × Fortitude de Nyme: 2 + 2 = 4 · ELA CAI!');
+  expect(s.log.join('\n')).toContain('Rasteira: 18 + Luta (FOR 1) = 19 × Fortitude de Nyme: 2 + 2 = 4 · ELA CAI!');
   expect(s.inimigos[0].pose).toBe('caida');
   expect(s.flags).toEqual(expect.arrayContaining(['venceu_treino_rasteira']));
   expect(s.flags).not.toContain('venceu_treino');

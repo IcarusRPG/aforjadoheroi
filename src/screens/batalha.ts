@@ -10,7 +10,7 @@ import { ITENS_DEF, curarCom, darItem, encontrarCriatura, mudarRelacao, pmAtual,
 import { definirTempoReacao, perguntarReacao, tempoReacao } from '../core/reacao';
 import {
   MAGIAS, REACOES, cdDe, curaFolego, curaFolegoFe, curaToque, custoToque, dadosDevastador, dadosFurtivo, dadosToque, danoGolpe, danoMagia, danoMisseis,
-  limitePunicao, penalidadeAtaque, perfilAtaque, pmSurto, reacoesDo, resolverAtaque, type Arma, type Magia,
+  atributoLuta, limitePunicao, penalidadeAtaque, perfilAtaque, pmSurto, reacoesDo, resolverAtaque, type Arma, type Magia,
 } from '../regras/nivel3';
 import { irPara, type Tela } from '../core/telas';
 import { fmt, textos } from '../core/textos';
@@ -32,7 +32,7 @@ import { ofertaPena, temPena } from '../segredos/pena';
  * faixa. Tudo vem dos dados: src/data/batalhas/*.json e src/data/inimigos/*.json.
  *
  * Regras (sistema Icarus, antes da Forja): iniciativa d20 + DES de cada um, ordem fixa; ataque d20 +
- * Luta (FOR) contra a Defesa; 20 natural acerta e dobra o dano, 1 natural erra. Não existe fugir.
+ * Luta (FOR; o Ladino, DES) contra a Defesa; 20 natural acerta e dobra o dano, 1 natural erra. Não existe fugir.
  * Rasteira (manobra): teste oposto d20 + Luta contra d20 + Fortitude do alvo; empate fica com o alvo.
  */
 
@@ -700,6 +700,9 @@ export function telaBatalha(params?: unknown): Tela {
   }
 
   // ---- ações do herói ----
+  /** Fase 8B: a Luta no registro, com o atributo dela: "Luta (DES 3, treino 2)". */
+  const contaLuta = (luta: { partes: { rotulo: string; valor: number }[] }) => `Luta (${luta.partes.map((x) => `${x.rotulo} ${x.valor}`).join(', ')})`;
+
   async function bicuda(alvo: Inimigo, prefixo = '') {
     const luta = bonusPericia(p, 'luta');
     let d = rolarD20();
@@ -714,11 +717,13 @@ export function telaBatalha(params?: unknown): Tela {
     let dano = 0;
     let rolagemDano = '';
     if (acerto) {
-      const forca = atributosDe(p).FOR;
+      // Fase 8B: o Ladino soma a Destreza no dano (as outras classes, a Força).
+      const atrDano = atributoLuta(p.classe);
+      const forca = atributosDe(p)[atrDano];
       const rolarDano = () => {
         const [dd] = rolar(1, 4);
         dano = Math.max(1, dd + forca) * (critico ? 2 : 1) + (tempestade ? 1 : 0);
-        rolagemDano = `1d4${sinal(forca)} = ${Math.max(1, dd + forca)}${critico ? ` × 2` : ''}${tempestade ? ' + 1' : ''}${critico || tempestade ? ` = ${dano}` : ''}`;
+        rolagemDano = `1d4 [${dd}] + ${atrDano} ${forca} = ${Math.max(1, dd + forca)}${critico ? ` × 2` : ''}${tempestade ? ' + 1' : ''}${critico || tempestade ? ` = ${dano}` : ''}`;
       };
       rolarDano();
       // A Pena também vale para o dano: o valor aparece e, se usar, rola de novo.
@@ -739,7 +744,7 @@ export function telaBatalha(params?: unknown): Tela {
       causouDano = true;
       await alvo.sprite.levarDano(alvo.dados.poses.atingido);
     });
-    registrar(`${T.cmd.bicuda}: ${r.conta} ${T.contra} ${T.defesa} ${defAlvo}${alvo.nome !== inimigos[0].nome || inimigos.length > 1 ? ` (${alvo.nome})` : ''} · ${acerto ? (critico ? T.critico : T.acerto) : T.erro}${acerto ? ` · ${rolagemDano}` : ''}`);
+    registrar(`${T.cmd.bicuda}: ${d} + ${contaLuta(luta)} = ${r.total} ${T.contra} ${T.defesa} ${defAlvo}${alvo.nome !== inimigos[0].nome || inimigos.length > 1 ? ` (${alvo.nome})` : ''} · ${acerto ? (critico ? T.critico : T.acerto) : T.erro}${acerto ? ` · ${rolagemDano}` : ''}`);
     if (!acerto && def.aoErrar) {
       sfx(def.aoErrar.som);
       iconeQuebrando(alvo.sprite, def.aoErrar.icone);
@@ -794,7 +799,9 @@ export function telaBatalha(params?: unknown): Tela {
   function bonusAtaque(i: Inimigo, certeiro: boolean): { total: number; partes: string } {
     const luta = bonusPericia(p, 'luta');
     const a = atributosFicha(p);
-    const troca = perfil && perfil.atributo !== 'FOR' ? a[perfil.atributo] - a.FOR : 0;
+    // A Luta já usa o atributo dela (o Ladino: DES); o perfil só troca quando é outro (Ágil, Fé Marcial).
+    const atrLuta = atributoLuta(p.classe);
+    const troca = perfil && perfil.atributo !== atrLuta ? a[perfil.atributo] - a[atrLuta] : 0;
     const extras: [string, number][] = [];
     if (troca) extras.push([perfil!.atributo, troca]);
     if (certeiro) extras.push(['Golpe Certeiro', 3]);
@@ -802,7 +809,7 @@ export function telaBatalha(params?: unknown): Tela {
     if (temPoder('estudo-do-inimigo') && i.cond.estudado) extras.push(['Estudo', 1]);
     if (i.exposto) extras.push(['Finta', 5]);
     const total = luta.total + extras.reduce((t, [, n]) => t + n, 0);
-    return { total, partes: `Luta ${sinal(luta.total)}${extras.map(([n, v]) => ` ${n} ${sinal(v)}`).join('')}` };
+    return { total, partes: `+ ${contaLuta(luta)}${extras.map(([n, v]) => ` ${v < 0 ? '−' : '+'} ${n} ${Math.abs(v)}`).join('')}` };
   }
 
   /**
@@ -817,7 +824,8 @@ export function telaBatalha(params?: unknown): Tela {
     const custoMods = mods.reduce((t, id) => t + (id === 'rajada-de-golpes' ? 1 : 2), 0);
     if (custoMods) { gastarPm(custoMods); registrar(`PM: ${mods.join(', ')} (−${custoMods})`); }
     const golpes: { arma: Arma; somaAtributo: boolean; nome: string }[] = [{ arma: perfil.armas[0], somaAtributo: true, nome: perfil.armas[0].nome }];
-    if (classe3 === 'ladino' && perfil.armas[1] && !o.semMods) golpes.push({ arma: perfil.armas[1], somaAtributo: false, nome: `${perfil.armas[1].nome} (2ª)` });
+    // Duas Armas: a segunda adaga também soma a Destreza no dano (regra do Adam, Fase 8B).
+    if (classe3 === 'ladino' && perfil.armas[1] && !o.semMods) golpes.push({ arma: perfil.armas[1], somaAtributo: true, nome: `${perfil.armas[1].nome} (2ª)` });
     if (mods.includes('rajada-de-golpes')) golpes.push({ arma: perfil.armas[0], somaAtributo: false, nome: 'Rajada' });
     msg(o.prefixo ?? `${p.nome} ataca ${alvo.nome}!`);
     for (const [k, g] of golpes.entries()) {
@@ -838,7 +846,7 @@ export function telaBatalha(params?: unknown): Tela {
       if (r.acerto && !bloqueou) {
         const dados = rolar(g.arma.qtd, g.arma.lados);
         dano = danoGolpe({ dados, atributo: perfil.danoAtributo, somaAtributo: g.somaAtributo, extra: perfil.danoExtra + (tempestade ? 1 : 0), critico: r.critico, mult: g.arma.mult });
-        conta = `${g.arma.qtd}d${g.arma.lados} [${dados.join(', ')}]${g.somaAtributo ? ` ${sinal(perfil.danoAtributo)}` : ''}${perfil.danoExtra ? ` +${perfil.danoExtra}` : ''}${tempestade ? ' +1' : ''}${r.critico ? ` × ${g.arma.mult}` : ''}`;
+        conta = `${g.arma.qtd}d${g.arma.lados} [${dados.join(', ')}]${g.somaAtributo ? ` + ${perfil.danoBase} ${perfil.danoAtributo}` : ''}${perfil.danoExtra ? ` +${perfil.danoExtra}` : ''}${tempestade ? ' +1' : ''}${r.critico ? ` × ${g.arma.mult}` : ''}`;
         if (k === 0 && mods.includes('golpe-devastador')) {
           const extra = rolar(dadosDevastador(nivel), g.arma.lados);
           dano += extra.reduce((t, x) => t + x, 0);
@@ -1102,7 +1110,7 @@ export function telaBatalha(params?: unknown): Tela {
     const venceu = tH > tA;
     const ela = ehEla(alvo);
     const veredito = venceu ? (ela ? T.elaCai : T.eleCai) : (ela ? T.elaAguenta : T.eleAguenta);
-    const linha = `${T.cmd.rasteira}: ${dH} + FOR ${atributosDe(p).FOR} = ${tH} × ${T.fortitudeDe.replace('{nome}', alvo.nome)}: ${dA} + ${forti} = ${tA} · ${veredito}`;
+    const linha = `${T.cmd.rasteira}: ${dH} + ${contaLuta(luta)} = ${tH} × ${T.fortitudeDe.replace('{nome}', alvo.nome)}: ${dA} + ${forti} = ${tA} · ${veredito}`;
     msg(fmt(T.rasteiraMsg, p.genero, { nome: p.nome }));
     sfx('rasteira');
     await heroi.rasteira(() => {

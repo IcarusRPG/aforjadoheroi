@@ -3,12 +3,12 @@ import ORIGENS_JSON from '../data/origens.json';
 import { aparenciaDoHeroi, ligarBusto } from '../core/aparencia';
 import { classePorId, nomeDaClasse } from '../core/classes';
 import { ATRIBUTOS, atributosDe, getEstado, type Atributo } from '../core/estado';
-import { PERICIAS, atributosFicha, baseFicha, bonusPericia, defesaDe, nivelDe, type IdPericia } from '../core/pericias';
+import { PERICIAS, atributoDaPericia, atributosFicha, baseFicha, bonusPericia, defesaDe, nivelDe, type IdPericia } from '../core/pericias';
 import { pmAtual, pmMaxAtual, pvAtual, pvMaxAtual } from '../core/progresso';
 import { racaPorId } from '../core/regras';
 import { abrirModal, h } from '../core/ui';
 import { dadosDeus } from '../narrativa/capitulo';
-import { CLASSES3, MAGIAS, VOTOS, treinadas, type IdClasse } from '../regras/nivel3';
+import { CLASSES3, MAGIAS, VOTOS, atributoLuta, perfilAtaque, treinadas, type IdClasse } from '../regras/nivel3';
 import { painelEquipado } from './inventario';
 
 /**
@@ -38,6 +38,32 @@ export function abrirFicha(abaInicial: Aba = 'resumo'): void {
   });
   const corpo = h('div', { class: 'ficha' }, h('div', { class: 'ficha-abas', role: 'tablist' }, ...botoes), painel);
 
+  /**
+   * Fase 8B: o ataque corpo a corpo e o dano, com o atributo de cada um ("Luta (DES) +5", "1d4 + DES").
+   * Antes da Forja, a Bicuda; no nível 3, as armas da relíquia.
+   */
+  function ataqueEDano(p2: NonNullable<typeof p>): [string, string][] {
+    const luta = bonusPericia(p2, 'luta').total;
+    const b = baseFicha(p2);
+    if (!b) {
+      const atr = atributoLuta(p2.classe);
+      return [['Ataque', `Bicuda · Luta (${atr}) ${sinal(luta)}`], ['Dano', `1d4 + ${atr} (${sinal(atributosDe(p2)[atr])})`]];
+    }
+    const perfil = perfilAtaque(b);
+    const a = atributosFicha(p2);
+    const atrLuta = atributoLuta(p2.classe);
+    const troca = perfil.atributo !== atrLuta ? a[perfil.atributo] - a[atrLuta] : 0;
+    const arma = perfil.armas[0];
+    const unicos = perfil.armas.map((x) => x.nome).filter((x, k, l) => l.indexOf(x) === k);
+    // As duas adagas do Ladino: "Adagas".
+    const nomes = unicos.length === 1 && perfil.armas.length > 1 ? `${unicos[0]}s` : unicos.join(' e ');
+    const duas = perfil.armas.length > 1 ? ' (cada uma)' : '';
+    return [
+      ['Ataque', `${nomes} · Luta (${perfil.atributo}) ${sinal(luta + troca)}`],
+      ['Dano', `${arma.qtd}d${arma.lados} + ${perfil.danoBase} (${sinal(perfil.danoAtributo)})${perfil.danoExtra ? ` + ${perfil.danoExtra}` : ''}${duas}`],
+    ];
+  }
+
   function mostrar(a: Aba) {
     for (const b of botoes) b.setAttribute('aria-selected', String(b.dataset.aba === a));
     painel.dataset.aba = a;
@@ -56,6 +82,7 @@ export function abrirFicha(abaInicial: Aba = 'resumo'): void {
         ['PV', `${pvAtual()} / ${pvMaxAtual()}`],
         ['PM', `${pmAtual()} / ${pmMaxAtual()}`],
         ['Defesa', String(defesaDe(p2))],
+        ...ataqueEDano(p2),
       ];
       return [
         h('div', { class: 'ficha-resumo-topo' },
@@ -81,7 +108,7 @@ export function abrirFicha(abaInicial: Aba = 'resumo'): void {
       const t = b ? treinadas(b) : new Map<string, string>();
       const ids = (Object.keys(PERICIAS) as IdPericia[]).sort((x, y) => PERICIAS[x].nome.localeCompare(PERICIAS[y].nome, 'pt'));
       return [h('table', { class: 'ficha-tabela' }, h('tbody', {}, ...ids.map((id) => h('tr', { 'data-pericia': id, class: t.has(id) ? 'treinada' : '' },
-        h('td', {}, PERICIAS[id].nome), h('td', {}, PERICIAS[id].atributo), h('td', {}, t.has(id) ? 'Treinada' : ''), h('td', { class: 'num' }, sinal(bonusPericia(p2, id).total))))))];
+        h('td', {}, PERICIAS[id].nome), h('td', {}, atributoDaPericia(p2, id)), h('td', {}, t.has(id) ? 'Treinada' : ''), h('td', { class: 'num' }, sinal(bonusPericia(p2, id).total))))))];
     }
     if (a === 'poderes') {
       const grupo = (titulo: string, itens: { nome: string; texto: string }[]) => itens.length

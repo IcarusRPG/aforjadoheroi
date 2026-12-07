@@ -2,7 +2,7 @@ import ORIGENS_JSON from '../data/origens.json';
 import { racaPorId } from './regras';
 import { atributosDe, bonusDe, type Atributo, type Personagem } from './estado';
 import { pmExtraDaRaca } from './regras';
-import { NIVEL_DA_FORJA, PERICIAS_NOVAS, atributosNivel, classe3, defesaNivel, periciaNivel, type BaseFicha, type IdClasse } from '../regras/nivel3';
+import { NIVEL_DA_FORJA, PERICIAS_NOVAS, atributoLuta, atributosNivel, classe3, defesaNivel, periciaNivel, type BaseFicha, type IdClasse } from '../regras/nivel3';
 
 /**
  * Perícias do sistema Icarus (as usadas até aqui) e o bônus do herói em cada uma.
@@ -45,9 +45,14 @@ const ORIGENS = ((ORIGENS_JSON as unknown as { origens?: Origem[] }).origens ?? 
 
 export interface ParteBonus { rotulo: string; valor: number }
 
+/** O atributo da perícia para este herói (Fase 8B: a Luta do Ladino usa a Destreza). */
+export function atributoDaPericia(p: Pick<Personagem, 'classe'>, pericia: IdPericia): Atributo {
+  return pericia === 'luta' ? atributoLuta(p.classe) : PERICIAS[pericia].atributo;
+}
+
 /** Partes do bônus do herói na perícia (sem o d20). `extra` = bônus do próximo teste. */
 export function bonusPericia(p: Personagem, pericia: IdPericia, extra = 0): { total: number; partes: ParteBonus[] } {
-  const def = PERICIAS[pericia];
+  const def = { ...PERICIAS[pericia], atributo: atributoDaPericia(p, pericia) };
   const partes: ParteBonus[] = [{ rotulo: def.atributo, valor: atributosDe(p)[def.atributo] }];
   const origem = ORIGENS.find((o) => o.id === p.origem);
   if (origem && origem.pericia === def.nome) partes.push({ rotulo: 'origem', valor: origem.bonusPericia });

@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  CLASSES3, MAGIAS, REACOES, atributosNivel, bloqueio, cdDe, curaFolego, curaFolegoFe, curaToque, custoToque, danoGolpe, danoMagia,
+  CLASSES3, MAGIAS, REACOES, atributoLuta, atributosNivel, bloqueio, cdDe, curaFolego, curaFolegoFe, curaToque, custoToque, danoGolpe, danoMagia,
   danoMisseis, dadosDevastador, dadosFurtivo, dadosToque, defesaNivel, escolhasPadrao, limitePunicao, magiaPorId, penalidadeAtaque,
   perfilAtaque, periciaNivel, pmNivel, pmSurto, pvNivel, quantasMagias, reacoesDo, resolverAtaque, sugestaoPericias, treinadas, validar,
 } from '../src/regras/nivel3.ts';
@@ -162,6 +162,32 @@ test('perfil de ataque: Montante com Golpe Pesado soma o dobro da Força; adagas
   const p = perfilAtaque({ classe: 'paladino', atributos: atr({ FOR: 1, CAR: 3 }), escolhas: { pericias: [], poderes: ['fe-marcial', 'guarda-subita'] } });
   assert.equal(p.atributo, 'CAR');
   assert.equal(p.danoAtributo, 3);
+});
+
+test('Fase 8B: o Ladino ataca e causa dano com a Destreza (FOR 0, DES 3: +3 no ataque e no dano); o Guerreiro continua com a Força', () => {
+  assert.equal(atributoLuta('ladino'), 'DES');
+  for (const c of ['guerreiro', 'paladino', 'monge', 'arcanista', null]) assert.equal(atributoLuta(c), 'FOR');
+  // Antes da Forja (a Bicuda): a Luta e o dano do Ladino usam a DES.
+  const b = base('ladino', { FOR: 0, DES: 3 });
+  assert.equal(periciaNivel(b, 'luta', atributoLuta('ladino')).atributo, 3);
+  const l = perfilAtaque(b);
+  assert.equal(l.atributo, 'DES');
+  assert.equal(l.danoBase, 'DES');
+  assert.equal(l.danoAtributo, 3);
+  // Duas Armas: as duas adagas somam a DES (1d4 + 3 cada uma).
+  assert.equal(danoGolpe({ dados: [2], atributo: l.danoAtributo, somaAtributo: true, extra: 0, critico: false }), 5);
+  assert.match(CLASSES3.ladino.habilidades.find((h) => h.id === 'duas-armas').resumo, /as duas somam a Destreza/);
+  // Guerreiro: a Força no ataque e no dano, mesmo com mais Destreza.
+  const g = perfilAtaque(base('guerreiro', { FOR: 2, DES: 3 }));
+  assert.equal(g.atributo, 'FOR');
+  assert.equal(g.danoBase, 'FOR');
+  assert.equal(g.danoAtributo, 2);
+  assert.equal(periciaNivel(base('guerreiro', { FOR: 2, DES: 3 }), 'luta', atributoLuta('guerreiro')).atributo, 2);
+  // Monge (pergunta em aberto para o Adam): nada muda; a DES só no teste, o dano com a Força.
+  const m = perfilAtaque(base('monge', { FOR: 1, DES: 2 }));
+  assert.equal(m.atributo, 'DES');
+  assert.equal(m.danoBase, 'FOR');
+  assert.equal(m.danoAtributo, 1);
 });
 
 test('crítico na margem: 19 com o Montante e as adagas; 20 com os punhos; 1 natural erra', () => {

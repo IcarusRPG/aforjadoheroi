@@ -124,7 +124,7 @@ test('Bashmu: "Fingir desequilíbrio" (sucesso) → ele ataca com −5, fica des
   expect((await st(page)).poseInimigo).toBe('desequilibrado');
   await f(page, 'forceRoll', [17]);
   await atacar(page);
-  await temLog(page, /^Montante: 17 .*Finta \+5 = 28 .* · crítico 17–20 · crítico!/);
+  await temLog(page, /^Montante: 17 \+ Luta \(FOR .*\) \+ Finta 5 = 28 .* · crítico 17–20 · crítico!/);
   await expect.poll(async () => (await st(page)).inimigos[0].exposto, { timeout: 20_000 }).toBe(false);
 });
 

@@ -298,7 +298,7 @@ test('Mirtilo: lutar → batalha contra o normal, com dano, ajoelhado e vitória
   await foto(page, info.project.name, '09-batalha-mirtilo-dano');
   await expect.poll(async () => (await estado(page)).pvHeroi < (await estado(page)).pvMax, { timeout: 15_000 }).toBe(true);
   await expect.poll(async () => (await estado(page)).log.join('\n'), { timeout: 15_000 }).toMatch(/Presas: 15 \+3 = 18 contra Defesa 12 · acerto · 1d4\+1 = \d/);
-  expect((await estado(page)).log.join('\n')).toMatch(/Bicuda: 1 \+ FOR 1 = 2 contra Defesa 10 · erro/);
+  expect((await estado(page)).log.join('\n')).toMatch(/Bicuda: 1 \+ Luta \(FOR 1\) = 2 contra Defesa 10 · erro/);
   // Com 25% dos PV ou menos, o herói fica ajoelhado
   await fdg(page, 'setPv', 3);
   expect((await estado(page)).poseHeroi).toBe('ferido');
