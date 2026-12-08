@@ -49,6 +49,9 @@ async function ateTexto(page: Page, trecho: string) {
   await expect.poll(async () => {
     const t = (await page.locator('.cena-texto').textContent()) ?? '';
     if (t.includes(trecho)) return true;
+    // Fase 8B: com a fala ainda digitando, o texto lido é parcial (avançar só a completaria e o próximo
+    // avanço pularia a fala pedida): espera a digitação acabar antes de decidir.
+    if ((await estado(page)).digitando) return false;
     await fdg(page, 'avancar');
     return false;
   }, { timeout: 40_000, intervals: [150] }).toBe(true);
@@ -115,6 +118,8 @@ test('quarto: Estudioso vê a pista do sonho; as escolhas "uma vez" somem e a ce
   // As anotações agora estão no Caderno de estudos (Fase 4E): abre em "Alfars e Baldurs".
   await expect(page.locator('.caderno-pagina[data-pagina="abertura"] .caderno-margem')).toContainText('Artho sempre muda de assunto', { timeout: 10_000 });
   await page.locator('.caderno-fechar').click();
+  // O caderno abre antes da troca de cena: avançar antes da cena nova pularia a primeira fala dela.
+  await expect.poll(async () => (await estado(page)).cena, { timeout: 15_000 }).toBe('c01-quarto-anotacoes');
   await ateTexto(page, 'todo herói das velhas canções começa com um sonho');
   await ateEscolhas(page);
   const s = await estado(page);
