@@ -1,11 +1,11 @@
 {
-  "_sobre": "Fase 8: os personagens novos do Ato II. busto → img/retratos/npc-<busto>.webp (expressões: npc-<busto>-<expressao>.webp); sprite → sprites/chibi-<sprite>.png (null: sem sprite de mapa; os arqueiros usam o primeiro quadro da folha de batalha nos telhados da praça). A mãe é a mesma com qualquer par: o nome dela vira o token {mae}. Quando o Adam definir o nome, só o campo nome muda aqui.",
+  "_sobre": "Fase 8: os personagens novos do Ato II. busto → img/retratos/npc-<busto>.webp (expressões: npc-<busto>-<expressao>.webp); sprite → sprites/chibi-<sprite>.png (null: sem sprite de mapa; os arqueiros usam o primeiro quadro da folha de batalha nos telhados da praça). A mãe é a mesma com qualquer par: o nome dela vira o token {mae}. Fase 8B: ela se chama Éliz (o nome feminino: \"a Éliz\", \"dela\").",
   "personagens": {
     "bashmu": { "nome": "Bashmu", "busto": "bashmu", "sprite": "bashmu", "genero": "m" },
     "kusarikku": { "nome": "Kusarikku", "busto": "kusarikku", "sprite": "kusarikku", "genero": "m" },
     "lahmu": { "nome": "Lahmu", "busto": "lahmu", "sprite": null, "genero": "m" },
     "lahamu": { "nome": "Lahamu", "busto": "lahamu", "sprite": null, "genero": "f" },
     "sentinela-karuun": { "nome": "Sentinela Ka'Ruun", "busto": null, "sprite": "sentinela-karuun", "genero": "m" },
-    "mae-aylin": { "nome": "Mãe de Aylin", "nomeDefinitivo": "<<ADAM: nome>>", "busto": "mae-aylin", "sprite": "mae-aylin", "genero": "f" }
+    "mae-aylin": { "nome": "Éliz", "busto": "mae-aylin", "sprite": "mae-aylin", "genero": "f" }
   }
 }

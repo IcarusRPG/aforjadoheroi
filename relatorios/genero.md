@@ -11,7 +11,7 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 
 | | Total |
 |---|---|
-| Textos lidos | 2203 |
+| Textos lidos | 2208 |
 | Flexões (lista 1) | 126 |
 | Flexões com par proibido (ERRO) | 0 |
 | Textos sem flexão com suspeita (lista 2) | 56 |
@@ -71,9 +71,9 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - Um raio cinzento drena a força do alvo, que fica Fraco pela duração.
 - **src/screens/batalha.ts:430** — **REVISAR** · _fica desequilibrado_
   - Enganação contra CD 13. Se ele cair, ataca com −5 e fica desequilibrado: seu próximo ataque ganha +5 e mais chance de crítico.
-- **src/screens/batalha.ts:1035** — **REVISAR** · _está pasmo_
+- **src/screens/batalha.ts:1043** — **REVISAR** · _está pasmo_
   - ${i.nome} está pasmo e perde o turno.
-- **src/screens/batalha.ts:1052** — **REVISAR** · _continua preso_
+- **src/screens/batalha.ts:1060** — **REVISAR** · _continua preso_
   - ${i.nome}: Enredado · ${d} ${sinal(i.dados.fortitude ?? 0)} = ${t} · CD ${cd} · ${c.enredado ? 'continua preso' : 'livre'}
 
 ## Lista 1: cada flexão, nas duas versões
@@ -123,43 +123,43 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
 - **src/data/capitulos/ato2-ruas.json:35** (vo-hulda)
   - herói: Ah, meu menino… Deixe a velha aqui, vá! Leve isto.
   - heroína: Ah, minha menina… Deixe a velha aqui, vá! Leve isto.
-- **src/data/capitulos/ato2.json:242**
+- **src/data/capitulos/ato2.json:243**
   - herói: Chamou-a. Primeiro baixo. Depois, com desespero. Nenhuma resposta veio.
   - heroína: Chamou-o. Primeiro baixo. Depois, com desespero. Nenhuma resposta veio.
-- **src/data/capitulos/ato2.json:253**
+- **src/data/capitulos/ato2.json:254**
   - herói: Fechar os olhos dela.
   - heroína: Fechar os olhos dele.
-- **src/data/capitulos/ato2.json:260**
+- **src/data/capitulos/ato2.json:261**
   - herói: Cobri-la com a sua capa.
   - heroína: Cobri-lo com a sua capa.
-- **src/data/capitulos/ato2.json:267**
+- **src/data/capitulos/ato2.json:268**
   - herói: Rezar a Sólem por ela.
   - heroína: Rezar a Sólem por ele.
-- **src/data/capitulos/ato2.json:684** (lahamu)
+- **src/data/capitulos/ato2.json:685** (lahamu)
   - herói: Derruba-o!
   - heroína: Derruba-a!
-- **src/data/capitulos/ato2.json:906** (bashmu)
+- **src/data/capitulos/ato2.json:912** (bashmu)
   - herói: Você não sabe com quem está lidando, garoto.
   - heroína: Você não sabe com quem está lidando, garota.
-- **src/data/capitulos/ato2.json:2588** (mae-aylin)
+- **src/data/capitulos/ato2.json:2595** (mae-aylin)
   - herói: Você a cobriu… obrigada.
   - heroína: Você o cobriu… obrigada.
-- **src/data/capitulos/ato2.json:2596** (mae-aylin)
+- **src/data/capitulos/ato2.json:2603** (mae-aylin)
   - herói: Você fechou os olhos dela…
   - heroína: Você fechou os olhos dele…
-- **src/data/capitulos/ato2.json:2604** (mae-aylin)
+- **src/data/capitulos/ato2.json:2611** (mae-aylin)
   - herói: Você rezou por ela…
   - heroína: Você rezou por ele…
-- **src/data/capitulos/ato2.json:2743** (pensamento)
+- **src/data/capitulos/ato2.json:2750** (pensamento)
   - herói: Você fica afastado. Se tivesse chegado antes, talvez Nyme ainda estivesse aqui.
   - heroína: Você fica afastada. Se tivesse chegado antes, talvez Lino ainda estivesse aqui.
-- **src/data/capitulos/ato2.json:2777** (osric)
+- **src/data/capitulos/ato2.json:2784** (osric)
   - herói: Viu o que ele fez com os draconatos?
   - heroína: Viu o que ela fez com os draconatos?
-- **src/data/capitulos/ato2.json:2808** (aylin)
+- **src/data/capitulos/ato2.json:2815** (aylin)
   - herói: Você não precisa ficar aí sozinho.
   - heroína: Você não precisa ficar aí sozinha.
-- **src/data/capitulos/ato2.json:2835**
+- **src/data/capitulos/ato2.json:2842**
   - herói: À noite, você volta sozinho aos túmulos. Não sabe como se despedir. Então, em voz baixa, começa a cantar.
   - heroína: À noite, você volta sozinha aos túmulos. Não sabe como se despedir. Então, em voz baixa, começa a cantar.
 - **src/data/capitulos/cap01.json:29**
@@ -469,11 +469,11 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - Sólem, Justar, Ardor, Expiria, Eternus, Mentis, Irae. Você reconhece todos.
 - **src/data/capitulos/ato1.json:715** — OK: o sol · _sozinho_
   - No fim do corredor, uma porta imensa, entalhada com padrões sagrados. No centro, um sol dourado brilha sozinho, como se esperasse por você.
-- **src/data/capitulos/ato2.json:422** — OK: Aylin · _sozinha, Você vê Artho_
+- **src/data/capitulos/ato2.json:423** — OK: Aylin · _sozinha, Você vê Artho_
   - Você vê Artho caído. E Aylin, sozinha, diante de Bashmu.
-- **src/data/capitulos/ato2.json:1016** — OK: o silêncio · _tão repentino_
+- **src/data/capitulos/ato2.json:1022** — OK: o silêncio · _tão repentino_
   - O silêncio que se segue é tão repentino que você ouve a própria respiração.
-- **src/data/capitulos/ato2.json:1314** — OK: o herói fala com Kusarikku · _vivo_
+- **src/data/capitulos/ato2.json:1320** — OK: o herói fala com Kusarikku · _vivo_
   - “Você ainda pode sair vivo daqui.”
 - **src/data/capitulos/cap01.json:33** — OK: "a salvo" é invariável · _está a salvo_
   - A Aylin está a salvo.
@@ -505,9 +505,9 @@ Gerado por `node scripts/revisar-genero.mjs`, que percorre `src/data/**/*.json` 
   - Vocês dois trabalham bem juntos.
 - **src/data/capitulos/cap02.json:1006** — OK: o herói e o Artho: "nenhum dos dois" vale nos dois gêneros · _Você e Artho_
   - Você e Artho se olham. Nenhum dos dois diz nada. Vocês correm.
-- **src/data/compendio.json:118** — OK: Kusarikku (Bestiário) · _fica desequilibrado_
+- **src/data/compendio.json:119** — OK: Kusarikku (Bestiário) · _fica desequilibrado_
   - Depois do Golpe Esmagador, fica desequilibrado. É a hora de atacar.
-- **src/data/compendio.json:123** — OK: Lahmu (Bestiário) · _Sozinho_
+- **src/data/compendio.json:124** — OK: Lahmu (Bestiário) · _Sozinho_
   - Sozinho, erra mais. Junto com Lahamu, cobre os ângulos.
 - **src/data/conta.json:114** — OK: interjeição · _Pronto_
   - Pronto! Sua jornada agora está salva.

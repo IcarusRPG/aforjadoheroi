@@ -203,7 +203,8 @@
         },
         {
           "quem": "mae-aylin",
-          "texto": "Não! Ela é só uma criança!"
+          "texto": "Não! Ela é só uma criança!",
+          "expressao": "medo"
         },
         {
           "quem": "bashmu",
@@ -885,7 +886,7 @@
       ],
       "falas": [
         {
-          "texto": "Bashmu empurra Aylin para longe. A mãe corre e a abraça.",
+          "texto": "Bashmu empurra Aylin para longe. {mae} corre e a abraça.",
           "ambiente": {
             "som": "multidao",
             "ganho": 0.25
@@ -900,6 +901,11 @@
             "y": 0.72,
             "ms": 1400
           }
+        },
+        {
+          "quem": "mae-aylin",
+          "texto": "Aylin! Vem cá, filha. Fica comigo!",
+          "expressao": "medo"
         },
         {
           "quem": "bashmu",
@@ -2561,6 +2567,7 @@
         {
           "quem": "mae-aylin",
           "texto": "{nome}… onde está {par}?",
+          "expressao": "medo",
           "musica": "lamento@0*0.5"
         },
         {

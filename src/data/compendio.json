@@ -86,7 +86,8 @@
     {
       "id": "mae-aylin", "nome": "{mae}", "raca": "Humana", "papel": "Mãe de Aylin",
       "paragrafos": [
-        { "texto": "Mãe de Aylin. Na praça, se pôs entre a filha e Bashmu sem arma nenhuma." },
+        { "texto": "{mae}. Mãe de Aylin e de {par}." },
+        { "texto": "Na praça, se pôs entre a filha e Bashmu sem arma nenhuma." },
         { "gatilho": { "flag": "fim_ato2" }, "texto": "No enterro, ficou ajoelhada no túmulo de {par}." }
       ]
     }
